@@ -2,11 +2,7 @@
 set -euo pipefail
 IFS=$'\n\t'
 
-cmd() {
-    echo ">>> running $@"
-    $@
-    echo ">>> command exited with status $?"
-}
+source ci/utils.sh
 
 cmd java -version
 cmd ./gradlew build
