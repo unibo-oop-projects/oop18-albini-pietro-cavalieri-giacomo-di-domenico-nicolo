@@ -31,6 +31,10 @@ SKIP_COMMITS = [
     "58fa8f0a65b4935046e28fbe6a435dde95c6551f",
     "53ceccf2c4bd025f02e6c051c1fa0e833baf5093",
 ]
+TRACK_EMAILS = [
+    "pietro@pietroalbini.org",
+    "ndido98@gmail.com",
+]
 TARGET_HOURS = 80
 
 _minutes_spent_re = re.compile("^Minutes-Spent: ([0-9]+)$")
@@ -90,7 +94,7 @@ def track_time():
     malformed_commits = []
 
     for commit in parse_log(get_log()):
-        if commit.hash in SKIP_COMMITS:
+        if commit.hash in SKIP_COMMITS or commit.author not in TRACK_EMAILS:
             pass
         elif commit.minutes_spent is None:
             malformed_commits.append(commit)
