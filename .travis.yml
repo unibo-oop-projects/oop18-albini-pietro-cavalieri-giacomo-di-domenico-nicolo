@@ -1,6 +1,15 @@
 matrix:
   include:
 
+    - name: Lints
+      os: linux
+      dist: xenial
+      language: python
+      python: 3.7
+      env:
+        PLATFORM: linux-lints
+      if: type = pull_request OR branch = master
+
     - name: OpenJDK 8 on Ubuntu 16.04 LTS
       os: linux
       dist: xenial
@@ -10,14 +19,14 @@ matrix:
         PLATFORM: linux-openjdk8
       if: type = pull_request OR branch = master
 
-    - name: OpenJDK 8 on macOS 10.13
+    - name: Oracle JDK 8 on macOS 10.13
       os: osx
-      # This is the latest image with OpenJDK 8
+      # This is the latest image with Oracle JDK 8
       # https://docs.travis-ci.com/user/reference/osx/#jdk-and-macos
       osx_image: xcode9.3
       language: java
       env:
-        PLATFORM: macos-openjdk8
+        PLATFORM: macos-oraclejdk8
       if: type = pull_request OR branch = master
 
     - name: Oracle JDK 8 on Windows Server 1803
