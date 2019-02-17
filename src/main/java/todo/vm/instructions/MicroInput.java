@@ -4,10 +4,11 @@ import todo.vm.Action;
 import todo.vm.Register;
 import todo.vm.Value;
 import todo.vm.VmState;
+import todo.vm.exceptions.VmRuntimeException;
 
 class MicroInput implements MicroInstruction {
     @Override
-    public Action execute(final VmState state) {
+    public Action execute(final VmState state) throws VmRuntimeException {
         final Value next = state.getInput();
         if (next.isPresent()) {
             state.setRegister(Register.MAIN_HAND, next);

@@ -12,12 +12,12 @@ public class MicroDropMainHandTest extends BaseMicroInstructionTest {
     @Test
     public void testWithMainHandContent() {
         this.state.setRegister(Register.MAIN_HAND, Value.number(10));
-        assertEquals(Action.dropMainHand(), new MicroDropMainHand().execute(this.state));
+        assertEquals(Action.dropMainHand(), execute(new MicroDropMainHand()));
         assertEquals(Value.empty(), this.state.getRegister(Register.MAIN_HAND));
     }
 
     @Test
     public void testWithoutMainHandContent() {
-        assertEquals(Action.none(), new MicroDropMainHand().execute(this.state));
+        assertEquals(Action.none(), execute(new MicroDropMainHand()));
     }
 }

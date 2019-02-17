@@ -1,10 +1,13 @@
 package todo.vm.instructions;
 
+import static org.junit.Assert.fail;
+
 import java.util.ArrayList;
 import java.util.List;
 
 import todo.vm.Action;
 import todo.vm.DummyVmState;
+import todo.vm.exceptions.VmRuntimeException;
 
 abstract class BaseInstructionTest {
     protected final List<Action> executedActions;
@@ -15,7 +18,7 @@ abstract class BaseInstructionTest {
         this.state = new DummyVmState();
     }
 
-    protected void execute(final Instruction instr) {
+    protected void fallibleExecute(final Instruction instr) throws VmRuntimeException {
         final List<MicroInstruction> microcode = new ArrayList<>();
         instr.buildMicrocode(micro -> microcode.add(micro));
         for (final MicroInstruction micro : microcode) {
@@ -23,6 +26,14 @@ abstract class BaseInstructionTest {
             if (!result.equals(Action.none())) {
                 this.executedActions.add(result);
             }
+        }
+    }
+
+    protected void execute(final Instruction instr) {
+        try {
+            fallibleExecute(instr);
+        } catch (final VmRuntimeException e) {
+            fail(e.toString());
         }
     }
 }
