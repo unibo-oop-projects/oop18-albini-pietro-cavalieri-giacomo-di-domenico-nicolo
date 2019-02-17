@@ -30,6 +30,13 @@ public interface VmState {
     public Value getInput();
 
     /**
+     * Add a value to the output.
+     *
+     * @param value the new output value
+     */
+    public void addOutput(Value value);
+
+    /**
      * Terminate the execution of the program.
      */
     public void endProgram();
