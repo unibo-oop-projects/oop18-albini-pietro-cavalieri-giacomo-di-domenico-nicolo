@@ -1,0 +1,35 @@
+package todo.vm;
+
+import java.util.List;
+
+public interface Vm {
+    /**
+     * Execute the program until it finishes. If the execution has already started
+     * this method will *not* restart the execution from scratch, but it will resume
+     * it from where it stopped.
+     */
+    public void execute();
+
+    /**
+     * Execute the program until an Action is done, then return that action.
+     * Multiple instructions can be executed before an Action is done, but an
+     * instruction can also yield more than one Action.
+     *
+     * @return Action the executed action
+     */
+    public Action step();
+
+    /**
+     * Get the list of values stored by the program on the output. The method can be
+     * called at any time during the execution, but if it's called before the end of
+     * the program it will not return the final results.
+     *
+     * @return the list of values stored on the output
+     */
+    public List<Value> getOutput();
+
+    /**
+     * @return true if the execution of the program finished
+     */
+    public boolean hasFinished();
+}
