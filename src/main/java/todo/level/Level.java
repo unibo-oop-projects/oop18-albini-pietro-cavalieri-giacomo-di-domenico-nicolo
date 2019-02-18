@@ -5,6 +5,8 @@ package todo.level;
 
 import java.util.List;
 
+import todo.vm.instructions.Instruction;
+
 /**
  * This interface models a game's level. It has almost entirely getters for all
  * the level's related informations. In order to build a new Level, it contains
