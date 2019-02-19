@@ -4,3 +4,6 @@
 
 # Eclipse stuff
 /bin
+
+#
+.DS_Store
