@@ -1,0 +1,42 @@
+package todo.controller.program;
+
+import java.util.List;
+
+import todo.vm.instructions.Instruction;
+
+/**
+ * This interface represents the program being built by the user, that is a
+ * sequence of instructions that can be modified by adding, moving or removing
+ * an instruction.
+ */
+public interface Program {
+
+    /**
+     * @return the list of instructions currently stored by the program
+     */
+    List<Instruction> getInstructions();
+
+    /**
+     * @param from the index of the instruction to be moved
+     * @param to   the index where the instruction will be placed, causing the shift
+     *             to the right of all instructions previously to the right of the
+     *             index 'to'
+     */
+    void move(int from, int to);
+
+    /**
+     *
+     * @param to          the index where the instruction will be placed
+     *                    substituting (if any) the previous instruction at that
+     *                    index
+     * @param instruction the instruction to be added
+     */
+    void add(int to, Instruction instruction);
+
+    /**
+     *
+     * @param from the index of the instruction to be removed
+     */
+    void remove(int from);
+
+}
