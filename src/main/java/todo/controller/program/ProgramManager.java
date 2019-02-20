@@ -11,11 +11,6 @@ import todo.vm.instructions.Instruction;
  */
 public interface ProgramManager {
     /**
-     * TODO: decide wether to keep, remove or change the javadoc of the wrapper
-     * methods
-     */
-
-    /**
      * @return the list of instructions currently stored by the program
      */
     List<Instruction> getInstructions();
@@ -50,5 +45,4 @@ public interface ProgramManager {
      * Redo the last undone action
      */
     void redo();
-
 }

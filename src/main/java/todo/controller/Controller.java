@@ -1,7 +1,6 @@
 package todo.controller;
 
 public interface Controller {
-
     /**
      * @param levelName the name of the level to be loaded
      * @return a {@link LevelController} of the level identified by the parameter
@@ -25,5 +24,4 @@ public interface Controller {
      * @return the current gameSpeed
      */
     float getGameSpeed();
-
 }
