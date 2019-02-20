@@ -2,6 +2,7 @@ package todo.vm;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Deque;
 import java.util.EnumMap;
 import java.util.List;
@@ -25,7 +26,7 @@ public class DummyVmState implements VmState {
     }
 
     public List<Value> getOutput() {
-        return new ArrayList<>(this.output);
+        return Collections.unmodifiableList(this.output);
     }
 
     public boolean isRunning() {
@@ -34,11 +35,7 @@ public class DummyVmState implements VmState {
 
     @Override
     public Value getRegister(final Register register) {
-        if (this.registers.containsKey(register)) {
-            return this.registers.get(register);
-        } else {
-            return Value.empty();
-        }
+        return this.registers.containsKey(register) ? this.registers.get(register) : Value.empty();
     }
 
     @Override

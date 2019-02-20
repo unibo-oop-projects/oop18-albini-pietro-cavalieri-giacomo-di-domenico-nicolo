@@ -35,7 +35,7 @@ public class InputTest extends BaseInstructionTest {
     @Test
     public void testWithoutInput() {
         execute(new Input());
-        assertEquals(Arrays.asList(), this.executedActions);
+        assertTrue(this.executedActions.isEmpty());
         assertEquals(Value.empty(), this.state.getRegister(Register.MAIN_HAND));
         assertFalse(this.state.isRunning());
     }

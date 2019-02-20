@@ -4,8 +4,8 @@ import todo.vm.MicrocodeBuilder;
 
 /**
  * The input instruction takes a value from the input queue, and if that's empty
- * it ends the program. When there is a value in the main hand the existing
- * value will be discarded.
+ * it ends the program. Any pre-existing value in the main hand will be
+ * discarded.
  */
 public class Input implements Instruction {
     @Override

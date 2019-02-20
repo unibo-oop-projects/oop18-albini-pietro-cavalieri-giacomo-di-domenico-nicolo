@@ -20,7 +20,7 @@ abstract class BaseInstructionTest {
 
     protected void fallibleExecute(final Instruction instr) throws VmRuntimeException {
         final List<MicroInstruction> microcode = new ArrayList<>();
-        instr.buildMicrocode(micro -> microcode.add(micro));
+        instr.buildMicrocode(microcode::add);
         for (final MicroInstruction micro : microcode) {
             final Action result = micro.execute(this.state);
             if (!result.equals(Action.none())) {
