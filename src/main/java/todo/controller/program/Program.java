@@ -6,8 +6,8 @@ import todo.vm.instructions.Instruction;
 
 /**
  * This interface represents the program being built by the user, that is a
- * sequence of instructions that can be modified by adding, moving or removing
- * an instruction.
+ * sequence of {@link Instruction} that can be modified by adding, moving or
+ * removing one.
  */
 public interface Program {
 
@@ -25,7 +25,6 @@ public interface Program {
     void move(int from, int to);
 
     /**
-     *
      * @param to          the index where the instruction will be placed
      *                    substituting (if any) the previous instruction at that
      *                    index
@@ -34,7 +33,6 @@ public interface Program {
     void add(int to, Instruction instruction);
 
     /**
-     *
      * @param from the index of the instruction to be removed
      */
     void remove(int from);
