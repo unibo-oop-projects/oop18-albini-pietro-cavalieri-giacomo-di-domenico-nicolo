@@ -10,7 +10,7 @@ import java.util.List;
  * the levels and it has methods to get access to all the levels' related
  * informations.
  */
-public interface LevelsList {
+public interface AllLevels {
 
     /**
      * @return the levels' list
@@ -20,12 +20,14 @@ public interface LevelsList {
     /**
      * @param levelTitle the title of the queried level
      * @return the queried level
+     * @throws IllegalArgumentException if levelTitle is not one of the levels
      */
     Level getLevel(String levelTitle);
 
     /**
      * @param number the progressive number of the queried level
      * @return the queried level
+     * @throws IndexOutOfBoundsException if there's no level with that number
      */
     String getTitle(int number);
 
