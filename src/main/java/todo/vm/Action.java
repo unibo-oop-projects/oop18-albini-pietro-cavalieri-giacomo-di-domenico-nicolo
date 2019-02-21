@@ -33,6 +33,13 @@ public class Action {
     }
 
     /**
+     * @return an Action representing the currently held value being dropped
+     */
+    public static Action dropMainHand() {
+        return new Action(ActionKind.DROP_MAIN_HAND);
+    }
+
+    /**
      * @return the ActionKind representing the action
      */
     public ActionKind getKind() {
