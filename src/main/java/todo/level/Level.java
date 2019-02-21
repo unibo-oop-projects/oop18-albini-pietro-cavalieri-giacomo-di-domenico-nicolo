@@ -20,7 +20,7 @@ public interface Level {
     String getTitle();
 
     /**
-     * @return the level's progressive number
+     * @return the level's progressive number, useful for the menu view
      */
     int getNumber();
 

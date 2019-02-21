@@ -67,7 +67,7 @@ public class LevelImpl implements Level {
         private List<Instruction> solution;
 
         public LevelBuilder(final String title, final int number, final int registers) {
-            if (registers <= 0) {
+            if (registers <= 0 || number <= 0) {
                 throw new IllegalArgumentException();
             }
             this.title = title;
@@ -86,7 +86,8 @@ public class LevelImpl implements Level {
         }
 
         public Level build() {
-            if (this.allowedInstructions == null) {
+            if (this.allowedInstructions == null
+                    || this.allowedInstructions.stream().distinct().count() > this.allowedInstructions.size()) {
                 throw new IllegalArgumentException();
             }
             if (this.solution == null) {
