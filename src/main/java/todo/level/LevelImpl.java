@@ -1,6 +1,3 @@
-/**
- *
- */
 package todo.level;
 
 import java.util.Collections;
@@ -8,9 +5,6 @@ import java.util.List;
 
 import todo.vm.instructions.Instruction;
 
-/**
- *
- */
 public class LevelImpl implements Level {
 
     private final String title;
@@ -19,10 +13,10 @@ public class LevelImpl implements Level {
     private final List<Instruction> allowedIntructions;
     private final List<Instruction> solution;
 
+//    private final String toString = "Level " + this.number + ": " + this.title;
     /**
      * Private constructor allowing Builder Pattern to work. Builder allows for
      * better creation of levels.
-     *
      */
     private LevelImpl(final String title, final int number, final int registers, final List<Instruction> allowed,
             final List<Instruction> solution) {
@@ -44,7 +38,7 @@ public class LevelImpl implements Level {
     }
 
     @Override
-    public int getRegisterCount() {
+    public int getMemoryAddressCount() {
         return this.registers;
     }
 
@@ -63,22 +57,17 @@ public class LevelImpl implements Level {
         if (other instanceof Level) {
             final Level obj = (Level) other;
             if (obj.getTitle() == this.title && obj.getNumber() == getNumber()
-                    && obj.getRegisterCount() == getRegisterCount()
+                    && obj.getMemoryAddressCount() == getMemoryAddressCount()
                     && obj.getAllowedInstructions().equals(getAllowedInstructions())) {
                 return true;
-            } else {
-                return false;
             }
-        } else {
-            return false;
         }
-
+        return false;
     }
 
     @Override
     public String toString() {
-        return "Level" + getNumber() + ": " + this.title;
-
+        return "Level " + getNumber() + ": " + this.title;
     }
 
     public static class LevelBuilder {
@@ -90,7 +79,7 @@ public class LevelImpl implements Level {
         private List<Instruction> solution;
 
         public LevelBuilder(final String title, final int number, final int registers) {
-            if (registers <= 0 || number <= 0) {
+            if (registers <= 0 || number < 0) {
                 throw new IllegalArgumentException();
             }
             this.title = title;
@@ -98,12 +87,12 @@ public class LevelImpl implements Level {
             this.registers = registers;
         }
 
-        public LevelBuilder addAllowedInstructions(final List<Instruction> instructions) {
+        public LevelBuilder setAllowedInstructions(final List<Instruction> instructions) {
             this.allowedInstructions = instructions;
             return this;
         }
 
-        public LevelBuilder addSolution(final List<Instruction> solution) {
+        public LevelBuilder setSolution(final List<Instruction> solution) {
             this.solution = solution;
             return this;
         }
@@ -119,5 +108,4 @@ public class LevelImpl implements Level {
             return new LevelImpl(this.title, this.number, this.registers, this.allowedInstructions, this.solution);
         }
     }
-
 }

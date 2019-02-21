@@ -4,15 +4,16 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.NoSuchElementException;
 
 import todo.level.LevelImpl.LevelBuilder;
-import todo.vm.MicrocodeBuilder;
-import todo.vm.instructions.Instruction;
+import todo.vm.instructions.Input;
+import todo.vm.instructions.Output;
 
 /**
  * Simple implementation of the LevelsList interface.
  */
-public class LevelsListImpl implements AllLevels {
+public class LevelsListImpl implements LevelsManager {
 
     private final List<Level> levels;
 
@@ -25,16 +26,11 @@ public class LevelsListImpl implements AllLevels {
      */
     public LevelsListImpl() {
         this.levels = new ArrayList<>();
-        final Instruction instr = new Instruction() {
-
-            @Override
-            public void buildMicrocode(final MicrocodeBuilder builder) {
-            }
-        };
-        this.levels.add(new LevelBuilder("Post Office", 1, 2).addAllowedInstructions(Arrays.asList(instr))
-                .addSolution(Arrays.asList(instr)).build());
-        this.levels.add(new LevelBuilder("Copy Floor", 2, 3).addAllowedInstructions(Arrays.asList(instr))
-                .addSolution(Arrays.asList(instr)).build());
+        this.levels.add(
+                new LevelBuilder("Post Office", 0, 2).setAllowedInstructions(Arrays.asList(new Input(), new Output()))
+                        .setSolution(Arrays.asList(new Input())).build());
+        this.levels.add(new LevelBuilder("Copy Floor", 1, 3).setAllowedInstructions(Arrays.asList(new Input()))
+                .setSolution(Arrays.asList(new Input())).build());
     }
 
     @Override
@@ -45,12 +41,12 @@ public class LevelsListImpl implements AllLevels {
     @Override
     public Level getLevel(final String levelTitle) {
         return this.levels.stream().filter(lev -> lev.getTitle().equals(levelTitle)).findFirst()
-                .orElseThrow(IllegalArgumentException::new);
+                .orElseThrow(NoSuchElementException::new);
     }
 
     @Override
-    public String getTitle(final int number) {
-        return this.levels.get(number - 1).getTitle();
+    public String getTitle(final int index) {
+        return this.levels.get(index).getTitle();
     }
 
 }
