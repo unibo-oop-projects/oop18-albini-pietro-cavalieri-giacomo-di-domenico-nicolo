@@ -2,6 +2,7 @@ package todo.level;
 
 import java.util.List;
 
+import todo.vm.Value;
 import todo.vm.instructions.Instruction;
 
 /**
@@ -24,6 +25,12 @@ public interface Level {
      * @return this level's number of available registers
      */
     int getMemoryAddressCount();
+
+    /**
+     * @param index the memory address' index to get the Value from
+     * @return the memory address' Value
+     */
+    Value getMemoryAddressValue(int index);
 
     /**
      * @return this level's list of allowed instructions

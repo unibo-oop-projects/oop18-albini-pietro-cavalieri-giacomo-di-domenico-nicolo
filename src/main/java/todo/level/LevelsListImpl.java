@@ -1,7 +1,6 @@
 package todo.level;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -26,11 +25,10 @@ public class LevelsListImpl implements LevelsManager {
      */
     public LevelsListImpl() {
         this.levels = new ArrayList<>();
-        this.levels.add(
-                new LevelBuilder("Post Office", 0, 2).setAllowedInstructions(Arrays.asList(new Input(), new Output()))
-                        .setSolution(Arrays.asList(new Input())).build());
-        this.levels.add(new LevelBuilder("Copy Floor", 1, 3).setAllowedInstructions(Arrays.asList(new Input()))
-                .setSolution(Arrays.asList(new Input())).build());
+        this.levels.add(new LevelBuilder("Post Office", 0, 2).addAllowedInstruction(new Input())
+                .addAllowedInstruction(new Output()).addToSolution(new Input()).build());
+        this.levels.add(new LevelBuilder("Copy Floor", 1, 3).addAllowedInstruction(new Input())
+                .addToSolution(new Input()).build());
     }
 
     @Override
