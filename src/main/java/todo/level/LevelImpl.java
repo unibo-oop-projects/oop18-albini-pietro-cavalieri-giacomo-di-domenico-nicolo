@@ -58,6 +58,29 @@ public class LevelImpl implements Level {
         return Collections.unmodifiableList(this.solution);
     }
 
+    @Override
+    public boolean equals(final Object other) {
+        if (other instanceof Level) {
+            final Level obj = (Level) other;
+            if (obj.getTitle() == this.title && obj.getNumber() == getNumber()
+                    && obj.getRegisterCount() == getRegisterCount()
+                    && obj.getAllowedInstructions().equals(getAllowedInstructions())) {
+                return true;
+            } else {
+                return false;
+            }
+        } else {
+            return false;
+        }
+
+    }
+
+    @Override
+    public String toString() {
+        return "Level" + getNumber() + ": " + this.title;
+
+    }
+
     public static class LevelBuilder {
 
         private final String title;
