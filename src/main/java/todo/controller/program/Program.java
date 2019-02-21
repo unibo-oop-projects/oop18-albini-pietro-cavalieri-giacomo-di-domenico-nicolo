@@ -1,5 +1,9 @@
 package todo.controller.program;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
 import todo.vm.instructions.Instruction;
 
 /**
@@ -8,5 +12,25 @@ import todo.vm.instructions.Instruction;
  * one.
  */
 class Program {
-    // TODO
+    private final List<Instruction> instructions;
+
+    public Program() {
+        this.instructions = new ArrayList<>();
+    }
+
+    List<Instruction> getInstructions() {
+        return Collections.unmodifiableList(this.instructions);
+    }
+
+    void move(final int from, final int to) {
+        this.instructions.add(to, this.instructions.remove(from));
+    }
+
+    void add(final int to, final Instruction instruction) {
+        this.instructions.add(to, instruction);
+    }
+
+    void remove(final int from) {
+        this.instructions.remove(from);
+    }
 }
