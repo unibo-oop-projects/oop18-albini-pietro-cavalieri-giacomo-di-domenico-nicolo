@@ -27,5 +27,4 @@ public interface LevelsManager {
      * @throws IndexOutOfBoundsException if there's no level with that number
      */
     String getTitle(int index);
-
 }

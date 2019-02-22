@@ -2,8 +2,12 @@ package todo.level;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.IntStream;
 
 import todo.vm.Value;
 import todo.vm.instructions.Instruction;
@@ -13,7 +17,7 @@ public class LevelImpl implements Level {
     private final String title;
     private final int number;
     private final int memoryAddresses;
-    private final List<Instruction> allowedIntructions;
+    private final Set<Instruction> allowedIntructions;
     private final List<Instruction> solution;
     private final List<Value> addressValue;
 
@@ -21,7 +25,7 @@ public class LevelImpl implements Level {
      * Private constructor allowing Builder Pattern to work. Builder allows for
      * better creation of levels.
      */
-    private LevelImpl(final String title, final int number, final int registers, final List<Instruction> allowed,
+    private LevelImpl(final String title, final int number, final int registers, final Set<Instruction> allowed,
             final List<Instruction> solution, final List<Optional<Value>> values) {
         this.title = title;
         this.number = number;
@@ -48,8 +52,8 @@ public class LevelImpl implements Level {
     }
 
     @Override
-    public List<Instruction> getAllowedInstructions() {
-        return Collections.unmodifiableList(this.allowedIntructions);
+    public Set<Instruction> getAllowedInstructions() {
+        return Collections.unmodifiableSet(this.allowedIntructions);
     }
 
     @Override
@@ -85,29 +89,30 @@ public class LevelImpl implements Level {
         private final String title;
         private final int number;
         private final int registers;
-        private final List<Instruction> allowedInstructions = new ArrayList<>();
-        private final List<Instruction> solution = new ArrayList<>();
-        private final List<Optional<Value>> addressValue = new ArrayList<>();
+        private final Set<Instruction> allowedInstructions;
+        private final List<Instruction> solution;
+        private final List<Optional<Value>> addressValue;
 
         public LevelBuilder(final String title, final int number, final int registers) {
-            if (registers <= 0 || number < 0) {
+            if (registers < 0 || number < 0) {
                 throw new IllegalArgumentException();
             }
-            this.title = title;
+            this.title = Objects.requireNonNull(title);
             this.number = number;
             this.registers = registers;
-            for (int i = 0; i < registers; i++) {
-                this.addressValue.add(Optional.empty());
-            }
+            this.allowedInstructions = new HashSet<>();
+            this.solution = new ArrayList<>();
+            this.addressValue = new ArrayList<>();
+            IntStream.range(0, registers).forEach(i -> this.addressValue.add(Optional.empty()));
         }
 
         public LevelBuilder addAllowedInstruction(final Instruction instruction) {
-            this.allowedInstructions.add(instruction);
+            this.allowedInstructions.add(Objects.requireNonNull(instruction));
             return this;
         }
 
         public LevelBuilder addToSolution(final Instruction solution) {
-            this.solution.add(solution);
+            this.solution.add(Objects.requireNonNull(solution));
             return this;
         }
 
@@ -117,20 +122,19 @@ public class LevelImpl implements Level {
         }
 
         public Level build() {
-            if (this.allowedInstructions.equals(Collections.emptyList())
-                    || this.allowedInstructions.stream().distinct().count() > this.allowedInstructions.size()) {
-                throw new IllegalArgumentException();
-            }
-            if (this.solution.equals(Collections.emptyList())) {
-                throw new IllegalArgumentException();
-            }
+            checkArgument(this.allowedInstructions.isEmpty());
+            checkArgument(this.solution.isEmpty());
             this.solution.forEach(instr -> {
-                if (!this.allowedInstructions.contains(instr)) {
-                    throw new IllegalArgumentException();
-                }
+                checkArgument(!this.allowedInstructions.contains(instr));
             });
             return new LevelImpl(this.title, this.number, this.registers, this.allowedInstructions, this.solution,
                     this.addressValue);
+        }
+
+        private void checkArgument(final boolean condition) {
+            if (condition) {
+                throw new IllegalArgumentException();
+            }
         }
     }
 

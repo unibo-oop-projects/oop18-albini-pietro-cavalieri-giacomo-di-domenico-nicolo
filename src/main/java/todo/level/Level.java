@@ -1,6 +1,7 @@
 package todo.level;
 
 import java.util.List;
+import java.util.Set;
 
 import todo.vm.Value;
 import todo.vm.instructions.Instruction;
@@ -35,10 +36,10 @@ public interface Level {
     /**
      * @return this level's list of allowed instructions
      */
-    List<Instruction> getAllowedInstructions();
+    Set<Instruction> getAllowedInstructions();
 
     /**
-     * @return one of this level's solutions, expressed a list of instructions
+     * @return this level's solutions, expressed by a list of instructions
      */
     List<Instruction> getSolution();
 }

@@ -46,5 +46,4 @@ public class LevelsListImpl implements LevelsManager {
     public String getTitle(final int index) {
         return this.levels.get(index).getTitle();
     }
-
 }
