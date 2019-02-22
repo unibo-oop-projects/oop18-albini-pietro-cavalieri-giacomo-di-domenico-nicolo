@@ -1,11 +1,21 @@
 package todo;
 
+import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Application;
+import com.badlogic.gdx.backends.lwjgl3.Lwjgl3ApplicationConfiguration;
+
 public class App {
-    public String getGreeting() {
-        return "Hello world.";
+    public static void main(final String[] args) {
+        createApplication();
     }
 
-    public static void main(String[] args) {
-        System.out.println(new App().getGreeting());
+    private static Lwjgl3Application createApplication() {
+        return new Lwjgl3Application(new TodoGame(), getDefaultConfiguration());
+    }
+
+    private static Lwjgl3ApplicationConfiguration getDefaultConfiguration() {
+        final Lwjgl3ApplicationConfiguration configuration = new Lwjgl3ApplicationConfiguration();
+        configuration.setTitle("TODO");
+        configuration.setWindowedMode(640, 480);
+        return configuration;
     }
 }
