@@ -10,7 +10,7 @@ public interface Controller {
      */
     LevelController loadLevel(String levelName);
 
-    // TODO: List<Level> getAvailableLevels();
+    // TODO: Set<Level> getAvailableLevels();
 
     /**
      * @param gameSpeed a float (between 0 and 1) which represents the speed of

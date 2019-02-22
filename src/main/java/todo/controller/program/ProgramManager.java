@@ -17,7 +17,7 @@ public interface ProgramManager {
 
     /**
      * @param from the index of the instruction to be moved
-     * @param to   the index where the instruction will be placed, causing the shift
+     * @param to   the index where the instruction will be placed, causing a shift
      *             to the right of all instructions previously to the right of the
      *             index 'to'
      */
