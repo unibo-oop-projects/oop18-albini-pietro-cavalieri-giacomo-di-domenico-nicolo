@@ -34,12 +34,12 @@ public class LevelTest {
 
     @Test(expected = IllegalArgumentException.class)
     public void testNullExceptionOnAllowed() {
-        new LevelBuilder("Post Office", 0, 1).build();
+        new LevelBuilder("Post Office", 0, 1).addToSolution(new Input()).build();
     }
 
     @Test(expected = IllegalArgumentException.class)
     public void testNullExceptionOnSolution() {
-        new LevelBuilder("Post Office", 0, 1).addToSolution(null).build();
+        new LevelBuilder("Post Office", 0, 1).addAllowedInstruction(new Output()).build();
     }
 
     @Test(expected = IllegalArgumentException.class)

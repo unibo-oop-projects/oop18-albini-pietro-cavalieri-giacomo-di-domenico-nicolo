@@ -94,9 +94,7 @@ public class LevelImpl implements Level {
         private final List<Optional<Value>> addressValue;
 
         public LevelBuilder(final String title, final int number, final int registers) {
-            if (registers < 0 || number < 0) {
-                throw new IllegalArgumentException();
-            }
+            checkArgument(registers < 0 || number < 0);
             this.title = Objects.requireNonNull(title);
             this.number = number;
             this.registers = registers;
@@ -124,9 +122,9 @@ public class LevelImpl implements Level {
         public Level build() {
             checkArgument(this.allowedInstructions.isEmpty());
             checkArgument(this.solution.isEmpty());
-            this.solution.forEach(instr -> {
-                checkArgument(!this.allowedInstructions.contains(instr));
-            });
+//            this.solution.forEach(instr -> {
+//                checkArgument(!this.allowedInstructions.contains(instr));
+//            });
             return new LevelImpl(this.title, this.number, this.registers, this.allowedInstructions, this.solution,
                     this.addressValue);
         }
