@@ -14,7 +14,7 @@ public class App {
 
     private static Lwjgl3ApplicationConfiguration getDefaultConfiguration() {
         final Lwjgl3ApplicationConfiguration configuration = new Lwjgl3ApplicationConfiguration();
-        configuration.setTitle("TODO");
+        configuration.setTitle("//TODO");
         configuration.setWindowedMode(640, 480);
         return configuration;
     }
