@@ -11,4 +11,9 @@ public class Output implements Instruction {
     public void buildMicrocode(final MicrocodeBuilder builder) {
         builder.add(new MicroOutput());
     }
+
+    @Override
+    public boolean equals(final Object other) {
+        return other instanceof Output;
+    }
 }
