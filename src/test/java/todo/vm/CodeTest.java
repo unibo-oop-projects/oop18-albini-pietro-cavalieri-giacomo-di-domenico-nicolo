@@ -1,0 +1,28 @@
+package todo.vm;
+
+import static org.junit.Assert.assertEquals;
+
+import org.junit.Test;
+
+import todo.vm.instructions.DummyInstruction;
+import todo.vm.instructions.MicroInstruction;
+
+public class CodeTest {
+    @Test
+    public void testAddInstruction() {
+        final MicroInstruction dummy1 = state -> Action.none();
+        final MicroInstruction dummy2 = state -> Action.none();
+        final Code code = new Code();
+        code.addInstruction(new DummyInstruction(dummy1, dummy2));
+        assertEquals(2, code.size());
+        assertEquals(dummy1, code.get(0));
+        assertEquals(dummy2, code.get(1));
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testGetOutOfBounds() {
+        final Code code = new Code();
+        assertEquals(0, code.size());
+        code.get(0);
+    }
+}
