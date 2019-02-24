@@ -1,0 +1,119 @@
+package todo.vm;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+import java.util.Arrays;
+import java.util.Collections;
+
+import org.junit.Test;
+
+import todo.vm.exceptions.EmptyValueInOutputException;
+import todo.vm.exceptions.VmRuntimeException;
+import todo.vm.instructions.DummyInstruction;
+import todo.vm.instructions.Input;
+import todo.vm.instructions.MicroInstruction;
+import todo.vm.instructions.Output;
+
+public class VmTest {
+    @Test
+    public void testStepByStep() throws VmRuntimeException {
+        final Vm vm = presetSimpleIO();
+        for (final Action action : Arrays.asList(Action.pickInput(), Action.dropOutput())) {
+            assertFalse(vm.hasFinished());
+            assertEquals(action, vm.step());
+        }
+        assertTrue(vm.hasFinished());
+        assertEquals(Action.none(), vm.step());
+        assertEquals(Arrays.asList(Value.number(1)), vm.getOutput());
+    }
+
+    @Test
+    public void testExecute() throws VmRuntimeException {
+        final Vm vm = presetSimpleIO();
+        vm.execute();
+        assertTrue(vm.hasFinished());
+        assertEquals(Arrays.asList(Value.number(1)), vm.getOutput());
+    }
+
+    @Test
+    public void testHasFinishedWhenInstructionsEnd() throws VmRuntimeException {
+        testHasFinished(state -> {
+            state.setRegister(Register.PROGRAM_COUNTER, Value.number(1000));
+            return Action.pickInput();
+        });
+    }
+
+    @Test
+    public void testHasFinishedWhenEndProgramIsCalled() throws VmRuntimeException {
+        testHasFinished(state -> {
+            state.endProgram();
+            return Action.pickInput();
+        });
+    }
+
+    private void testHasFinished(final MicroInstruction micro) throws VmRuntimeException {
+        final Vm vm = presetDummy(micro, state -> Action.none());
+        assertEquals(Action.pickInput(), vm.step());
+        // There is an extra instruction after the custom one, so the execution
+        // *shouldn't* be finished. The custom microinstruction executed earlier
+        // overrides this though.
+        assertTrue(vm.hasFinished());
+    }
+
+    @Test
+    public void testStateManipulateRegisters() throws VmRuntimeException {
+        presetDummy(state -> {
+            assertEquals(Value.empty(), state.getRegister(Register.MAIN_HAND));
+            state.setRegister(Register.MAIN_HAND, Value.number(1));
+            assertEquals(Value.number(1), state.getRegister(Register.MAIN_HAND));
+            return Action.none();
+        }).execute();
+    }
+
+    @Test(expected = NullPointerException.class)
+    public void testStateSetNullRegister() throws VmRuntimeException {
+        presetDummy(state -> {
+            state.setRegister(Register.MAIN_HAND, null);
+            return Action.none();
+        }).execute();
+    }
+
+    @Test
+    public void testStateGetInput() throws VmRuntimeException {
+        new VmImpl(Arrays.asList(new DummyInstruction(state -> {
+            assertEquals(Value.number(1), state.getInput());
+            assertEquals(Value.empty(), state.getInput());
+            return Action.none();
+        })), Arrays.asList(Value.number(1))).execute();
+    }
+
+    @Test
+    public void testStateAddCorrectOutput() throws VmRuntimeException {
+        testStateAddOutput(Value.number(1));
+    }
+
+    @Test(expected = EmptyValueInOutputException.class)
+    public void testStateAddEmptyOutput() throws VmRuntimeException {
+        testStateAddOutput(Value.empty());
+    }
+
+    private void testStateAddOutput(final Value value) throws VmRuntimeException {
+        final Vm vm = presetDummy(state -> {
+            state.addOutput(value);
+            return Action.none();
+        });
+        assertTrue(vm.getOutput().isEmpty());
+        vm.execute();
+        assertEquals(Arrays.asList(value), vm.getOutput());
+    }
+
+    private Vm presetSimpleIO() {
+        return new VmImpl(Arrays.asList(new Input(), new Output()), Arrays.asList(Value.number(1)));
+    }
+
+    private Vm presetDummy(final MicroInstruction... micros) {
+        return new VmImpl(Arrays.asList(new DummyInstruction(micros)), Collections.emptyList());
+    }
+}

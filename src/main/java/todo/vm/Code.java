@@ -39,7 +39,7 @@ class Code {
      * @return the microinstruction at the provided index
      */
     public MicroInstruction get(final int idx) {
-        if (idx < this.microcode.size()) {
+        if (idx >= 0 && idx < this.microcode.size()) {
             return this.microcode.get(idx);
         } else {
             throw new IllegalArgumentException("invalid instruction index: " + idx);
