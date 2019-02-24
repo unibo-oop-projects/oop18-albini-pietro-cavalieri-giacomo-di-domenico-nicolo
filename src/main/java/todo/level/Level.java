@@ -23,15 +23,9 @@ public interface Level {
     int getNumber();
 
     /**
-     * @return this level's number of available registers
+     * @return the list of memory addresses' values
      */
-    int getMemoryAddressCount();
-
-    /**
-     * @param index the memory address' index to get the Value from
-     * @return the memory address' Value
-     */
-    Value getMemoryAddressValue(int index);
+    List<Value> getMemoryAddresses();
 
     /**
      * @return this level's list of allowed instructions
