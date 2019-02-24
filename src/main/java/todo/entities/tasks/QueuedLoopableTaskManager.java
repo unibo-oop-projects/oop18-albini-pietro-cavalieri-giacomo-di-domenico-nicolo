@@ -9,7 +9,7 @@ import java.util.Optional;
  * only one task is run each frame, i.e. the first not-yet-done task inserted.
  * When that task has done, the next one gets run.
  */
-public class QueuedLoopableTaskManager extends BaseLoopableTaskManager<Deque<LoopableTask>>
+public final class QueuedLoopableTaskManager extends BaseLoopableTaskManager<Deque<LoopableTask>>
         implements SequentialLoopableTaskManager {
 
     /**
