@@ -13,7 +13,7 @@ public class QueuedLoopableTaskTest {
 
     private LoopableTask countUp;
     private LoopableTask countDown;
-    private LoopableTaskManager manager;
+    private SequentialLoopableTaskManager manager;
     private List<Integer> numbers;
 
     @Before
@@ -62,6 +62,55 @@ public class QueuedLoopableTaskTest {
             this.manager.tick(1 / 60d); // Delta time is not used here
         }
         assertTrue(this.numbers.equals(Arrays.asList(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 20, 18, 16, 14, 12)));
+        // The tasks should be now deleted
+        assertTrue(this.manager.getTasksCount() == 0);
+    }
+
+    @Test
+    public void testSwitchToTask() {
+        this.manager.add(this.countUp);
+        // Simulate 100 ticks
+        for (int i = 0; i < 100; i++) {
+            this.manager.tick(1 / 60d); // Delta time is not used here
+            if (i == 5) {
+                // At 5th tick, switch to another task
+                this.manager.switchToTask(this.countDown);
+            }
+        }
+        assertTrue(this.numbers.equals(Arrays.asList(0, 1, 2, 3, 4, 5, 20, 18, 16, 14, 12)));
+        // The tasks should be now deleted
+        assertTrue(this.manager.getTasksCount() == 0);
+    }
+
+    @Test
+    public void testAbortTaskWithAnotherQueuedUp() {
+        this.manager.add(this.countUp);
+        this.manager.add(this.countDown);
+        // Simulate 100 ticks
+        for (int i = 0; i < 100; i++) {
+            this.manager.tick(1 / 60d); // Delta time is not used here
+            if (i == 5) {
+                // At 5th tick, abort this task
+                this.manager.abortCurrentTask();
+            }
+        }
+        assertTrue(this.numbers.equals(Arrays.asList(0, 1, 2, 3, 4, 5, 20, 18, 16, 14, 12)));
+        // The tasks should be now deleted
+        assertTrue(this.manager.getTasksCount() == 0);
+    }
+
+    @Test
+    public void testAbortTaskWithEmptyQueue() {
+        this.manager.add(this.countUp);
+        // Simulate 100 ticks
+        for (int i = 0; i < 100; i++) {
+            this.manager.tick(1 / 60d); // Delta time is not used here
+            if (i == 5) {
+                // At 5th tick, abort this task
+                this.manager.abortCurrentTask();
+            }
+        }
+        assertTrue(this.numbers.equals(Arrays.asList(0, 1, 2, 3, 4, 5)));
         // The tasks should be now deleted
         assertTrue(this.manager.getTasksCount() == 0);
     }
