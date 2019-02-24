@@ -16,22 +16,23 @@ public class LevelImpl implements Level {
 
     private final String title;
     private final int number;
-    private final Set<Instruction> allowedIntructions;
+    private final Set<Class<? extends Instruction>> allowedIntructions;
     private final List<Instruction> solution;
-    private final List<Value> memoryAddress;
+    private final List<Value> memoryAddresses;
 
     /**
      * Private constructor allowing Builder Pattern to work. Builder allows for
      * better creation of levels.
      */
-    private LevelImpl(final String title, final int number, final int registers, final Set<Instruction> allowed,
-            final List<Instruction> solution, final List<Optional<Value>> values) {
+    private LevelImpl(final String title, final int number, final int registers,
+            final Set<Class<? extends Instruction>> allowed, final List<Instruction> solution,
+            final List<Optional<Value>> values) {
         this.title = title;
         this.number = number;
         this.allowedIntructions = allowed;
         this.solution = solution;
-        this.memoryAddress = new ArrayList<>();
-        values.forEach(opt -> this.memoryAddress.add(opt.orElseGet(Value::empty)));
+        this.memoryAddresses = new ArrayList<>();
+        values.forEach(opt -> this.memoryAddresses.add(opt.orElseGet(Value::empty)));
     }
 
     @Override
@@ -45,7 +46,7 @@ public class LevelImpl implements Level {
     }
 
     @Override
-    public Set<Instruction> getAllowedInstructions() {
+    public Set<Class<? extends Instruction>> getAllowedInstructions() {
         return Collections.unmodifiableSet(this.allowedIntructions);
     }
 
@@ -56,7 +57,7 @@ public class LevelImpl implements Level {
 
     @Override
     public List<Value> getMemoryAddresses() {
-        return this.memoryAddress;
+        return this.memoryAddresses;
     }
 
     @Override
@@ -64,7 +65,7 @@ public class LevelImpl implements Level {
         if (other instanceof Level) {
             final Level obj = (Level) other;
             if (obj.getTitle() == this.title && obj.getNumber() == this.number
-                    && obj.getMemoryAddresses() == this.memoryAddress
+                    && obj.getMemoryAddresses() == this.memoryAddresses
                     && obj.getAllowedInstructions().equals(this.allowedIntructions)) {
                 return true;
             }
@@ -82,7 +83,7 @@ public class LevelImpl implements Level {
         private final String title;
         private final int number;
         private final int registers;
-        private final Set<Instruction> allowedInstructions;
+        private final Set<Class<? extends Instruction>> allowedInstructions;
         private final List<Instruction> solution;
         private final List<Optional<Value>> addressValue;
 
@@ -98,7 +99,7 @@ public class LevelImpl implements Level {
         }
 
         public LevelBuilder addAllowedInstruction(final Instruction instruction) {
-            this.allowedInstructions.add(Objects.requireNonNull(instruction));
+            this.allowedInstructions.add(Objects.requireNonNull(instruction.getClass()));
             return this;
         }
 

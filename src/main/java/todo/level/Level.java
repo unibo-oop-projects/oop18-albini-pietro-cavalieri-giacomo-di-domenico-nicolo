@@ -30,7 +30,7 @@ public interface Level {
     /**
      * @return this level's list of allowed instructions
      */
-    Set<Instruction> getAllowedInstructions();
+    Set<Class<? extends Instruction>> getAllowedInstructions();
 
     /**
      * @return this level's solutions, expressed by a list of instructions
