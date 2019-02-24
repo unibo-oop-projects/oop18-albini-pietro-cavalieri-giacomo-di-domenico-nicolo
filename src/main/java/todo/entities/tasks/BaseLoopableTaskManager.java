@@ -1,6 +1,7 @@
 package todo.entities.tasks;
 
 import java.util.Collection;
+import java.util.Objects;
 
 /**
  * This abstract class represents the base skeleton for a loopable task manager,
@@ -33,10 +34,7 @@ public abstract class BaseLoopableTaskManager<T extends Collection<LoopableTask>
      */
     @Override
     public final void add(final LoopableTask task) {
-        if (task == null) {
-            throw new IllegalArgumentException("Task must not be null");
-        }
-        this.container.add(task);
+        this.container.add(Objects.requireNonNull(task));
         task.onInit();
     }
 
@@ -45,10 +43,7 @@ public abstract class BaseLoopableTaskManager<T extends Collection<LoopableTask>
      */
     @Override
     public final void remove(final LoopableTask task) {
-        if (task == null) {
-            throw new IllegalArgumentException("Task must not be null");
-        }
-        task.onDestroy();
+        Objects.requireNonNull(task).onDestroy();
         this.container.remove(task);
     }
 
