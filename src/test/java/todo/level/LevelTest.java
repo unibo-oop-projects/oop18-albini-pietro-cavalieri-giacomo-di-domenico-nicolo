@@ -13,11 +13,10 @@ public class LevelTest {
     @Test
     public void testBuilderAndGetters() {
         final LevelBuilder builder = new LevelBuilder("Post Office", 1, 2);
-        final Level lev = builder.addAllowedInstruction(new Input()).addAllowedInstruction(new Output())
-                .addToSolution(new Input()).build();
+        final Level lev = builder.addAllowedInstruction(new Input().getClass())
+                .addAllowedInstruction(new Output().getClass()).addToSolution(new Input()).build();
         assertEquals("Post Office", lev.getTitle());
         assertEquals(1, lev.getNumber());
-        assertEquals(2, lev.getMemoryAddressCount());
         assertEquals(2, lev.getAllowedInstructions().size());
         assertEquals(1, lev.getSolution().size());
     }
@@ -39,12 +38,12 @@ public class LevelTest {
 
     @Test(expected = IllegalArgumentException.class)
     public void testNullExceptionOnSolution() {
-        new LevelBuilder("Post Office", 0, 1).addAllowedInstruction(new Output()).build();
+        new LevelBuilder("Post Office", 0, 1).addAllowedInstruction(new Output().getClass()).build();
     }
 
     @Test(expected = IllegalArgumentException.class)
     public void testMultipleAllowedInstruction() {
-        new LevelBuilder("Post Office", 0, 1).addAllowedInstruction(new Input()).addAllowedInstruction(new Input())
-                .build();
+        new LevelBuilder("Post Office", 0, 1).addAllowedInstruction(new Input().getClass())
+                .addAllowedInstruction(new Input().getClass()).build();
     }
 }

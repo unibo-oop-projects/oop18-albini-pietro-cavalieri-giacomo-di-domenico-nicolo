@@ -24,9 +24,8 @@ public class LevelImpl implements Level {
      * Private constructor allowing Builder Pattern to work. Builder allows for
      * better creation of levels.
      */
-    private LevelImpl(final String title, final int number, final int registers,
-            final Set<Class<? extends Instruction>> allowed, final List<Instruction> solution,
-            final List<Optional<Value>> values) {
+    private LevelImpl(final String title, final int number, final Set<Class<? extends Instruction>> allowed,
+            final List<Instruction> solution, final List<Optional<Value>> values) {
         this.title = title;
         this.number = number;
         this.allowedIntructions = allowed;
@@ -82,7 +81,6 @@ public class LevelImpl implements Level {
 
         private final String title;
         private final int number;
-        private final int registers;
         private final Set<Class<? extends Instruction>> allowedInstructions;
         private final List<Instruction> solution;
         private final List<Optional<Value>> addressValue;
@@ -91,15 +89,14 @@ public class LevelImpl implements Level {
             checkArgument(registers < 0 || number < 0);
             this.title = Objects.requireNonNull(title);
             this.number = number;
-            this.registers = registers;
             this.allowedInstructions = new HashSet<>();
             this.solution = new ArrayList<>();
             this.addressValue = new ArrayList<>();
             IntStream.range(0, registers).forEach(i -> this.addressValue.add(Optional.empty()));
         }
 
-        public LevelBuilder addAllowedInstruction(final Instruction instruction) {
-            this.allowedInstructions.add(Objects.requireNonNull(instruction.getClass()));
+        public LevelBuilder addAllowedInstruction(final Class<? extends Instruction> instruction) {
+            this.allowedInstructions.add(Objects.requireNonNull(instruction));
             return this;
         }
 
@@ -119,8 +116,7 @@ public class LevelImpl implements Level {
 //            this.solution.forEach(instr -> {
 //                checkArgument(!this.allowedInstructions.contains(instr));
 //            });
-            return new LevelImpl(this.title, this.number, this.registers, this.allowedInstructions, this.solution,
-                    this.addressValue);
+            return new LevelImpl(this.title, this.number, this.allowedInstructions, this.solution, this.addressValue);
         }
 
         private void checkArgument(final boolean condition) {

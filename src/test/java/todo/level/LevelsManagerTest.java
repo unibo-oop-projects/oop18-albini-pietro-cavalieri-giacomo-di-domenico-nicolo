@@ -14,10 +14,10 @@ public class LevelsManagerTest {
     @Test
     public void testGetLevelFromTitle() {
         final LevelsManager levels = new LevelsListImpl();
-        assertEquals(new LevelBuilder("Post Office", 0, 2).addAllowedInstruction(new Input()).addToSolution(new Input())
-                .build().toString(), levels.getLevel("Post Office").toString());
-        assertEquals(new LevelBuilder("Copy Floor", 1, 3).addAllowedInstruction(new Input()).addToSolution(new Input())
-                .build().toString(), levels.getLevel("Copy Floor").toString());
+        assertEquals(new LevelBuilder("Post Office", 0, 2).addAllowedInstruction(new Input().getClass())
+                .addToSolution(new Input()).build().toString(), levels.getLevel("Post Office").toString());
+        assertEquals(new LevelBuilder("Copy Floor", 1, 3).addAllowedInstruction(new Input().getClass())
+                .addToSolution(new Input()).build().toString(), levels.getLevel("Copy Floor").toString());
     }
 
     @Test

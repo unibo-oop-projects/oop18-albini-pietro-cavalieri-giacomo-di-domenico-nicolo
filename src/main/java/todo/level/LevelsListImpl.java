@@ -25,9 +25,9 @@ public class LevelsListImpl implements LevelsManager {
      */
     public LevelsListImpl() {
         this.levels = new ArrayList<>();
-        this.levels.add(new LevelBuilder("Post Office", 0, 2).addAllowedInstruction(new Input())
-                .addAllowedInstruction(new Output()).addToSolution(new Input()).build());
-        this.levels.add(new LevelBuilder("Copy Floor", 1, 3).addAllowedInstruction(new Input())
+        this.levels.add(new LevelBuilder("Post Office", 0, 2).addAllowedInstruction(new Input().getClass())
+                .addAllowedInstruction(new Output().getClass()).addToSolution(new Input()).build());
+        this.levels.add(new LevelBuilder("Copy Floor", 1, 3).addAllowedInstruction(new Input().getClass())
                 .addToSolution(new Input()).build());
     }
 
