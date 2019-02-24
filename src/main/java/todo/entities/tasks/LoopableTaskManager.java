@@ -21,7 +21,7 @@ public interface LoopableTaskManager {
      * Remove the specified loopable task from the manager. The task's onDestroy()
      * method will be called.
      *
-     * @param task
+     * @param task to be removed
      */
     void remove(LoopableTask task);
 

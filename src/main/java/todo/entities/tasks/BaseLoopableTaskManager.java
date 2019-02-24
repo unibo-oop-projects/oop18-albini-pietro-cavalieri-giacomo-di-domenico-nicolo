@@ -21,7 +21,7 @@ public abstract class BaseLoopableTaskManager<T extends Collection<LoopableTask>
 
     /**
      * Create a new base loopable task manager with the given task container
-     * 
+     *
      * @param container is a collection of tasks
      */
     public BaseLoopableTaskManager(final T container) {
@@ -32,7 +32,7 @@ public abstract class BaseLoopableTaskManager<T extends Collection<LoopableTask>
      * {@inheritDoc}
      */
     @Override
-    public void add(final LoopableTask task) {
+    public final void add(final LoopableTask task) {
         if (task == null) {
             throw new IllegalArgumentException("Task must not be null");
         }
@@ -44,7 +44,7 @@ public abstract class BaseLoopableTaskManager<T extends Collection<LoopableTask>
      * {@inheritDoc}
      */
     @Override
-    public void remove(final LoopableTask task) {
+    public final void remove(final LoopableTask task) {
         if (task == null) {
             throw new IllegalArgumentException("Task must not be null");
         }
@@ -56,7 +56,7 @@ public abstract class BaseLoopableTaskManager<T extends Collection<LoopableTask>
      * {@inheritDoc}
      */
     @Override
-    public void removeAll() {
+    public final void removeAll() {
         this.container.stream().forEach(LoopableTask::onDestroy);
         this.container.clear();
     }
@@ -65,16 +65,16 @@ public abstract class BaseLoopableTaskManager<T extends Collection<LoopableTask>
      * {@inheritDoc}
      */
     @Override
-    public int getTasksCount() {
+    public final int getTasksCount() {
         return this.container.size();
     }
 
     /**
      * Get the container used for storing the tasks.
-     * 
+     *
      * @return the task container
      */
-    protected T getContainer() {
+    protected final T getContainer() {
         return this.container;
     }
 }
