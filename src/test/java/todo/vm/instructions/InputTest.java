@@ -14,6 +14,11 @@ import todo.vm.Value;
 
 public class InputTest extends BaseInstructionTest {
     @Test
+    public void testEquals() {
+        assertEquals(new Input(), new Input());
+    }
+
+    @Test
     public void testWithInput() {
         this.state.setInput(Arrays.asList(Value.number(10)));
         execute(new Input());

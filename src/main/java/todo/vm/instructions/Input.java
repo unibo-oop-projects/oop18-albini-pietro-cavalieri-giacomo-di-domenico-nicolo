@@ -13,4 +13,9 @@ public class Input implements Instruction {
         builder.add(new MicroDropMainHand());
         builder.add(new MicroInput());
     }
+
+    @Override
+    public boolean equals(final Object other) {
+        return other instanceof Input;
+    }
 }

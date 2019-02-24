@@ -14,6 +14,11 @@ import todo.vm.exceptions.VmRuntimeException;
 
 public class OutputTest extends BaseInstructionTest {
     @Test
+    public void testEquals() {
+        assertEquals(new Output(), new Output());
+    }
+
+    @Test
     public void testWithHandContent() {
         this.state.setRegister(Register.MAIN_HAND, Value.number(10));
         execute(new Output());
