@@ -2,10 +2,11 @@ package todo.entities.tasks;
 
 import static org.junit.Assert.assertEquals;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -29,10 +30,9 @@ public abstract class BaseLoopableTaskManagerTest<T extends LoopableTaskManager>
     @Before
     public void setup() {
         this.resultBuilder = new StringBuilder();
-        this.tasks = new ArrayList<>();
-        for (int i = 0; i < this.tasksCount; i++) {
-            this.tasks.add(makeStringBuilderTask(i, this.loops));
-        }
+        this.tasks = IntStream.range(0, this.tasksCount)
+                              .mapToObj(i -> makeStringBuilderTask(i, this.loops))
+                              .collect(Collectors.toList());
     }
 
     @Test
@@ -68,9 +68,8 @@ public abstract class BaseLoopableTaskManagerTest<T extends LoopableTaskManager>
     public void testPartialSingleTask() {
         this.manager.add(this.tasks.get(0));
         // Simulate half the ticks
-        for (int i = 0; i < this.loops / 2; i++) {
-            this.manager.tick(1 / 60d);
-        }
+        IntStream.range(0, this.loops / 2)
+                 .forEach(i -> this.manager.tick(1 / 60d));
         // The output produced by the tasks must match the one produced by the template
         // method with no destruction of the task
         assertEquals(getExpectedSingleTaskOutput(0, this.loops / 2, false), this.resultBuilder.toString());
@@ -88,14 +87,26 @@ public abstract class BaseLoopableTaskManagerTest<T extends LoopableTaskManager>
         assertEquals(getExpectedMultipleTasksOutput(this.tasksCount, this.loops), this.resultBuilder.toString());
     }
 
+    /**
+     * Get the expected output for a single task execution. The syntax for the
+     * events is: ID:Action, where ID is the ID of the task (0 to the number
+     * specified in the constructor) and Action is I
+     * ({@link todo.entities.tasks.LoopableTask#onInit()} called), T
+     * ({@link todo.entities.tasks.LoopableTask#onTick()} called), D
+     * ({@link todo.entities.tasks.LoopableTask#onDestroy()} called).
+     *
+     * @param id     of the task
+     * @param loops  is the number of ticks the task will make before exiting
+     * @param isDone is true if the task gets terminated normally
+     * @return the expected string
+     */
     public String getExpectedSingleTaskOutput(final int id, final int loops, final boolean isDone) {
         final StringBuilder result = new StringBuilder();
         // Initialize
         appendWithID(result, id, "I");
         // Tick
-        for (int i = 0; i < loops; i++) {
-            appendWithID(result, id, "T");
-        }
+        IntStream.range(0, loops)
+                 .forEach(i -> appendWithID(result, id, "T"));
         // Destroy
         if (isDone) {
             appendWithID(result, id, "D");
@@ -103,6 +114,20 @@ public abstract class BaseLoopableTaskManagerTest<T extends LoopableTaskManager>
         return result.toString();
     }
 
+    /**
+     * Get the expected output for multiple task executions. The syntax for the
+     * events is: ID:Action, where ID is the ID of the task (0 to the number
+     * specified in the constructor) and Action is I
+     * ({@link todo.entities.tasks.LoopableTask#onInit()} called), T
+     * ({@link todo.entities.tasks.LoopableTask#onTick()} called), D
+     * ({@link todo.entities.tasks.LoopableTask#onDestroy()} called).
+     *
+     * @param tasksCount is the number of tasks being tested. The IDs of the tasks
+     *                   are in the range 0..tasksCount, and there are no skipped
+     *                   tests.
+     * @param loops      is the number of ticks the task will make before exiting
+     * @return the expected string
+     */
     public abstract String getExpectedMultipleTasksOutput(int tasksCount, int loops);
 
     protected T getManager() {
@@ -118,7 +143,7 @@ public abstract class BaseLoopableTaskManagerTest<T extends LoopableTaskManager>
     }
 
     protected void addAllTasksToManager() {
-        this.tasks.stream().forEach(t -> this.manager.add(t));
+        this.tasks.forEach(this.manager::add);
     }
 
     private LoopableTask makeStringBuilderTask(final int id, final int loops) {

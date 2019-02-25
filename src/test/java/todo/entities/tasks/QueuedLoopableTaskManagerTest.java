@@ -2,6 +2,8 @@ package todo.entities.tasks;
 
 import static org.junit.Assert.assertEquals;
 
+import java.util.stream.IntStream;
+
 import org.junit.Test;
 
 public class QueuedLoopableTaskManagerTest extends BaseLoopableTaskManagerTest<SequentialLoopableTaskManager> {
@@ -44,9 +46,8 @@ public class QueuedLoopableTaskManagerTest extends BaseLoopableTaskManagerTest<S
         // Add all the tasks to the manager
         super.addAllTasksToManager();
         // Initialize all
-        for (int i = 0; i < super.getGeneratedTasksList().size(); i++) {
-            appendWithID(result, i, "I");
-        }
+        IntStream.range(0, super.getGeneratedTasksList().size())
+                 .forEach(i -> appendWithID(result, i, "I"));
         // Simulate half the ticks, then abort the current task
         for (int i = 0; i < TICKS_PER_TASK / 2; i++) {
             super.getManager().tick(1 / 60d);
@@ -85,9 +86,8 @@ public class QueuedLoopableTaskManagerTest extends BaseLoopableTaskManagerTest<S
     public String getExpectedMultipleTasksOutput(final int tasksCount, final int loops) {
         final StringBuilder result = new StringBuilder();
         // Initialize all
-        for (int i = 0; i < tasksCount; i++) {
-            appendWithID(result, i, "I");
-        }
+        IntStream.range(0, tasksCount)
+                 .forEach(i -> appendWithID(result, i, "I"));
         for (int i = 0; i < tasksCount; i++) {
             // Tick
             for (int j = 0; j < loops; j++) {
