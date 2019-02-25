@@ -1,6 +1,7 @@
 package todo.vm.instructions;
 
 import todo.vm.Action;
+import todo.vm.VmCode;
 import todo.vm.VmState;
 import todo.vm.exceptions.VmRuntimeException;
 
@@ -18,5 +19,5 @@ public interface MicroInstruction {
      * @param state the mutable state of the VM
      * @return the executed action
      */
-    public Action execute(VmState state) throws VmRuntimeException;
+    public Action execute(VmState state, VmCode code) throws VmRuntimeException;
 }
