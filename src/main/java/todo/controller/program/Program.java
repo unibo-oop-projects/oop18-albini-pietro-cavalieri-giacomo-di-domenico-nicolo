@@ -29,8 +29,12 @@ class Program {
         }
     }
 
-    void add(final Instruction instruction) {
-        this.instructions.add(Objects.requireNonNull(instruction));
+    void add(final int to, final Instruction instruction) {
+        if (to >= this.instructions.size()) {
+            this.instructions.add(Objects.requireNonNull(instruction));
+        } else {
+            this.instructions.add(to, Objects.requireNonNull(instruction));
+        }
     }
 
     void remove(final int from) {
