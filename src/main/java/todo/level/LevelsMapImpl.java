@@ -1,0 +1,47 @@
+package todo.level;
+
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.NoSuchElementException;
+import java.util.Set;
+
+import todo.utils.UniqueId;
+import todo.utils.UniqueIdGenerator;
+import todo.vm.instructions.Input;
+
+/**
+ * See {@link LevelsManager}.
+ */
+public class LevelsMapImpl implements LevelsManager {
+
+    private final Map<UniqueId, Level> levels;
+
+    /**
+     * TODO When LevelsListImpl is created it has to load all the levels from the
+     * XML files. Still working on it. Right now it creates a default set to run
+     * some tests and see if the class works, forgive me the magic numbers. The
+     * constructor is also going to check that no two levels have the same id.
+     */
+    public LevelsMapImpl() {
+        this.levels = new HashMap<>();
+        final UniqueIdGenerator idGenerator = UniqueIdGenerator.getInstance();
+        this.levels.put(idGenerator.next(), new LevelFactoryImpl("Mail Room", 2).addAllowedInstruction(Input.class)
+                .addToSolution(new Input()).build());
+        this.levels.put(idGenerator.next(), new LevelFactoryImpl("Busy Mail Room", 3).addAllowedInstruction(Input.class)
+                .addToSolution(new Input()).build());
+    }
+
+    @Override
+    public Set<Level> getAllLevels() {
+        return new HashSet<>(this.levels.values());
+    }
+
+    @Override
+    public Level getLevel(final UniqueId uniqueId) {
+        if (!this.levels.containsKey(uniqueId)) {
+            throw new NoSuchElementException("There is no level with that id");
+        }
+        return this.levels.get(uniqueId);
+    }
+}

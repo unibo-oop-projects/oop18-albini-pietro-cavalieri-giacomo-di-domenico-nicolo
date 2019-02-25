@@ -18,11 +18,6 @@ public interface Level {
     String getTitle();
 
     /**
-     * @return the level's progressive number, useful for the menu view
-     */
-    int getNumber();
-
-    /**
      * @return the list of memory addresses' values
      */
     List<Value> getMemoryAddresses();

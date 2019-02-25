@@ -1,10 +1,14 @@
 package todo.level;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertTrue;
+
+import java.util.Arrays;
 
 import org.junit.Test;
 
-import todo.level.LevelImpl.LevelBuilder;
+import todo.vm.Value;
 import todo.vm.instructions.Input;
 import todo.vm.instructions.Output;
 
@@ -12,38 +16,44 @@ public class LevelTest {
 
     @Test
     public void testBuilderAndGetters() {
-        final LevelBuilder builder = new LevelBuilder("Post Office", 1, 2);
-        final Level lev = builder.addAllowedInstruction(new Input().getClass())
-                .addAllowedInstruction(new Output().getClass()).addToSolution(new Input()).build();
-        assertEquals("Post Office", lev.getTitle());
-        assertEquals(1, lev.getNumber());
-        assertEquals(2, lev.getAllowedInstructions().size());
-        assertEquals(1, lev.getSolution().size());
+        final Level lev1 = new LevelFactoryImpl("Mail Room", 2).addAllowedInstruction(Input.class)
+                .addAllowedInstruction(Output.class).addToSolution(new Input()).build();
+        assertEquals("Mail Room", lev1.getTitle());
+        assertTrue(lev1.getAllowedInstructions().contains(Input.class));
+        assertEquals(2, lev1.getAllowedInstructions().size());
+        assertEquals(new Input(), lev1.getSolution().get(0));
+        assertEquals(1, lev1.getSolution().size());
+        final Level lev2 = new LevelFactoryImpl("Busy Mail Room", 3).addAllowedInstruction(Input.class)
+                .addAllowedInstruction(Output.class).addToSolution(new Input()).build();
+        assertEquals("Busy Mail Room", lev2.getTitle());
+        assertNotEquals(lev1, lev2);
+    }
+
+    @Test
+    public void testMemoryAddresses() {
+        final Level lev = new LevelFactoryImpl("Mail Room", 1).addToSolution(new Input())
+                .addAllowedInstruction(Input.class).addValueToAddress(Value.number(0), 0).build();
+        assertEquals(Arrays.asList(Value.number(0)), lev.getMemoryAddresses());
     }
 
     @Test(expected = IllegalArgumentException.class)
     public void testExceptionOnRegister() {
-        new LevelBuilder("Post Office", 0, -5);
-    }
-
-    @Test(expected = IllegalArgumentException.class)
-    public void testExceptionOnIndex() {
-        new LevelBuilder("Post Office", -5, 2);
+        new LevelFactoryImpl("Post Office", -5);
     }
 
     @Test(expected = IllegalArgumentException.class)
     public void testNullExceptionOnAllowed() {
-        new LevelBuilder("Post Office", 0, 1).addToSolution(new Input()).build();
+        new LevelFactoryImpl("Post Office", 1).addToSolution(new Input()).build();
     }
 
     @Test(expected = IllegalArgumentException.class)
     public void testNullExceptionOnSolution() {
-        new LevelBuilder("Post Office", 0, 1).addAllowedInstruction(new Output().getClass()).build();
+        new LevelFactoryImpl("Post Office", 1).addAllowedInstruction(new Output().getClass()).build();
     }
 
     @Test(expected = IllegalArgumentException.class)
     public void testMultipleAllowedInstruction() {
-        new LevelBuilder("Post Office", 0, 1).addAllowedInstruction(new Input().getClass())
-                .addAllowedInstruction(new Input().getClass()).build();
+        new LevelFactoryImpl("Post Office", 1).addAllowedInstruction(new Input().getClass())
+                .addAllowedInstruction(Input.class).build();
     }
 }

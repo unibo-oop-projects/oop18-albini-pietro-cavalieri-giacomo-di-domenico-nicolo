@@ -1,35 +1,21 @@
 package todo.level;
 
-import static org.junit.Assert.assertEquals;
-
-import java.util.NoSuchElementException;
+import static org.hamcrest.CoreMatchers.hasItems;
+import static org.junit.Assert.assertThat;
 
 import org.junit.Test;
 
-import todo.level.LevelImpl.LevelBuilder;
 import todo.vm.instructions.Input;
 
 public class LevelsManagerTest {
 
     @Test
-    public void testGetLevelFromTitle() {
-        final LevelsManager levels = new LevelsListImpl();
-        assertEquals(new LevelBuilder("Post Office", 0, 2).addAllowedInstruction(new Input().getClass())
-                .addToSolution(new Input()).build().toString(), levels.getLevel("Post Office").toString());
-        assertEquals(new LevelBuilder("Copy Floor", 1, 3).addAllowedInstruction(new Input().getClass())
-                .addToSolution(new Input()).build().toString(), levels.getLevel("Copy Floor").toString());
-    }
-
-    @Test
-    public void testGetTitle() {
-        final LevelsManager levels = new LevelsListImpl();
-        assertEquals("Post Office", levels.getTitle(0));
-        assertEquals("Copy Floor", levels.getTitle(1));
-    }
-
-    @Test(expected = NoSuchElementException.class)
-    public void testExceptionOnTitle() {
-        final LevelsManager levels = new LevelsListImpl();
-        levels.getLevel("Bubble Sort");
+    public void testAllLevels() {
+        assertThat(new LevelsMapImpl().getAllLevels(),
+                hasItems(
+                        new LevelFactoryImpl("Mail Room", 2).addAllowedInstruction(Input.class)
+                                .addToSolution(new Input()).build(),
+                        new LevelFactoryImpl("Busy Mail Room", 3).addAllowedInstruction(Input.class)
+                                .addToSolution(new Input()).build()));
     }
 }

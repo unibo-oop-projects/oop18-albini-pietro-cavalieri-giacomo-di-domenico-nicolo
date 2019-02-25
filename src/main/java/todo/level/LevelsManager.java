@@ -1,30 +1,25 @@
 package todo.level;
 
-import java.util.List;
 import java.util.NoSuchElementException;
+import java.util.Set;
+
+import todo.utils.UniqueId;
 
 /**
- * This interface models all the game's levels. It has a list containing all of
+ * This interface models all the game's levels. It has a set containing all of
  * the levels and it has methods to get access to all the levels' related
  * informations.
  */
 public interface LevelsManager {
     /**
-     * @return the levels' list
+     * @return the levels' set
      */
-    List<Level> getAllLevels();
+    Set<Level> getAllLevels();
 
     /**
-     * @param levelTitle the title of the queried level
+     * @param uniqueId the id of the queried level
      * @return the queried level
-     * @throws NoSuchElementException if levelTitle is not one of the levels
+     * @throws NoSuchElementException if there is no level with that id
      */
-    Level getLevel(String levelTitle);
-
-    /**
-     * @param number the progressive number of the queried level
-     * @return the queried level's title
-     * @throws IndexOutOfBoundsException if there's no level with that number
-     */
-    String getTitle(int index);
+    Level getLevel(UniqueId uniqueId);
 }
