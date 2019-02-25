@@ -7,7 +7,7 @@ import todo.vm.MicrocodeBuilder;
  * it ends the program. Any pre-existing value in the main hand will be
  * discarded.
  */
-public class Input implements Instruction {
+public class Input extends BaseInstruction implements Instruction {
     @Override
     public void buildMicrocode(final MicrocodeBuilder builder) {
         builder.add(new MicroDropMainHand());
