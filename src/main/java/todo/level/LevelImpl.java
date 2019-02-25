@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
+import todo.level.inputs.InputGenerator;
 import todo.vm.Value;
 import todo.vm.instructions.Instruction;
 
@@ -17,17 +18,19 @@ public class LevelImpl implements Level {
     private final Set<Class<? extends Instruction>> allowedIntructions;
     private final List<Instruction> solution;
     private final List<Value> memoryAddresses;
+    private final InputGenerator inputGenerator;
 
     /**
      * Protected constructor because only {@link LevelFactoryImpl} can create new
      * instances of Level
      */
     protected LevelImpl(final String title, final Set<Class<? extends Instruction>> allowed,
-            final List<Instruction> solution, final List<Optional<Value>> values) {
+            final List<Instruction> solution, final List<Optional<Value>> values, final InputGenerator inputGenerator) {
         this.title = title;
         this.allowedIntructions = allowed;
         this.solution = solution;
         this.memoryAddresses = new ArrayList<>();
+        this.inputGenerator = inputGenerator;
         values.forEach(opt -> this.memoryAddresses.add(opt.orElseGet(Value::empty)));
     }
 
@@ -60,6 +63,11 @@ public class LevelImpl implements Level {
     @Override
     public String toString() {
         return "Level: " + this.title;
+    }
+
+    @Override
+    public List<Value> getInput() {
+        return this.inputGenerator.getNewInput();
     }
 
 }

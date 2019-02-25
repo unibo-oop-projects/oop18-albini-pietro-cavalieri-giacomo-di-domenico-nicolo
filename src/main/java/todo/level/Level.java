@@ -31,4 +31,9 @@ public interface Level {
      * @return this level's solutions, expressed by a list of instructions
      */
     List<Instruction> getSolution();
+
+    /**
+     * @return a new list of inputs for this specific level
+     */
+    List<Value> getInput();
 }

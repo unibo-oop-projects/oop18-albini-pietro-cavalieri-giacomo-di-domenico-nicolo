@@ -8,6 +8,9 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.IntStream;
 
+import todo.level.inputs.InputGenerator;
+import todo.level.inputs.InputType;
+import todo.level.inputs.RandomNaturalsGenerator;
 import todo.vm.Value;
 import todo.vm.instructions.Instruction;
 
@@ -17,14 +20,17 @@ public class LevelFactoryImpl implements LevelFactory {
     private final Set<Class<? extends Instruction>> allowedInstructions;
     private final List<Instruction> solution;
     private final List<Optional<Value>> addressValue;
+    private final InputGenerator inputGenerator;
 
-    public LevelFactoryImpl(final String title, final int registers) {
+    public LevelFactoryImpl(final String title, final int registers, final InputType inputType) {
         checkArgument(registers < 0);
         this.title = Objects.requireNonNull(title);
         this.allowedInstructions = new HashSet<>();
         this.solution = new ArrayList<>();
         this.addressValue = new ArrayList<>();
+        this.inputGenerator = initializeInputGenerator(inputType);
         IntStream.range(0, registers).forEach(i -> this.addressValue.add(Optional.empty()));
+
     }
 
     @Override
@@ -52,12 +58,22 @@ public class LevelFactoryImpl implements LevelFactory {
         this.solution.forEach(instr -> {
             checkArgument(!this.allowedInstructions.contains(instr.getClass()));
         });
-        return new LevelImpl(this.title, this.allowedInstructions, this.solution, this.addressValue);
+        return new LevelImpl(this.title, this.allowedInstructions, this.solution, this.addressValue,
+                this.inputGenerator);
     }
 
     private void checkArgument(final boolean condition) {
         if (condition) {
             throw new IllegalArgumentException();
+        }
+    }
+
+    private InputGenerator initializeInputGenerator(final InputType inputType) {
+        switch (inputType) {
+        case RANDOM_NATURALS:
+            return new RandomNaturalsGenerator();
+        default:
+            throw new IllegalArgumentException("Can't have that input type");
         }
     }
 }
