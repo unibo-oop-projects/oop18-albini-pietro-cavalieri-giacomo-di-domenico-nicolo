@@ -1,5 +1,7 @@
 package todo.controller;
 
+import com.badlogic.gdx.Screen;
+
 import todo.controller.program.ProgramManager;
 import todo.vm.Action;
 
@@ -26,4 +28,9 @@ public interface LevelController {
      * @return the {@link ProgramManager} of the program of the current level
      */
     ProgramManager getProgramManager();
+
+    /**
+     * @return the {@link Screen} corresponding to the current {@link Level}
+     */
+    Screen getLevelScreen();
 }
