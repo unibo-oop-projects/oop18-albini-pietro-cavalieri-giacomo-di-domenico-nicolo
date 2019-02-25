@@ -2,12 +2,13 @@ package todo.entities.tasks;
 
 import java.util.Deque;
 import java.util.LinkedList;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
  * This is a loopable task manager with a queued task policy. That means that
  * only one task is run each frame, i.e. the first not-yet-done task inserted.
- * When that task has done, the next one gets run.
+ * When that task is done, the next one gets run.
  */
 public final class QueuedLoopableTaskManager extends BaseLoopableTaskManager<Deque<LoopableTask>>
         implements SequentialLoopableTaskManager {
@@ -27,12 +28,11 @@ public final class QueuedLoopableTaskManager extends BaseLoopableTaskManager<Deq
         // Get the task at the top of the queue
         final Optional<LoopableTask> toBeRun = getCurrentTask();
         if (toBeRun.isPresent()) {
-            if (!toBeRun.get().isDone()) {
-                // It hasn't done yet, run it
-                toBeRun.get().onTick(deltaTime);
-            } else {
-                // It's done, dequeue it
-                getContainer().poll();
+            toBeRun.get().onTick(deltaTime);
+            // Check if the task is done: if so, remove it
+            if (toBeRun.get().isDone()) {
+                toBeRun.get().onDestroy();
+                super.getContainer().poll();
             }
         }
     }
@@ -42,11 +42,13 @@ public final class QueuedLoopableTaskManager extends BaseLoopableTaskManager<Deq
      */
     @Override
     public void switchToTask(final LoopableTask task) {
+        // Ensure the task is not null
+        Objects.requireNonNull(task);
         // Remove the currently running task
         abortCurrentTask();
         // Force the insertion/move of the specified task to the head
-        getContainer().remove(task);
-        getContainer().addFirst(task);
+        super.getContainer().remove(task);
+        super.getContainer().addFirst(task);
         task.onInit();
     }
 
@@ -59,7 +61,7 @@ public final class QueuedLoopableTaskManager extends BaseLoopableTaskManager<Deq
         final Optional<LoopableTask> currentTask = getCurrentTask();
         if (currentTask.isPresent()) {
             currentTask.get().onDestroy();
-            getContainer().remove(currentTask.get());
+            super.getContainer().remove(currentTask.get());
         }
     }
 

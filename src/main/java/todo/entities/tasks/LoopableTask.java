@@ -18,15 +18,15 @@ public interface LoopableTask {
     void onTick(double deltaTime);
 
     /**
-     * This method gets called when the task has done or gets manually removed by
-     * the task manager.
+     * This method gets called when the task ends or is removed from the
+     * {@link todo.entities.tasks.LoopableTaskManager}.
      */
     void onDestroy();
 
     /**
      * This method gets called right before the onTick method by the manager.
      *
-     * @return true if the task has done (the manager will then remove it),
+     * @return true if the task has ended (the manager will then remove it),
      *         otherwise false
      */
     boolean isDone();

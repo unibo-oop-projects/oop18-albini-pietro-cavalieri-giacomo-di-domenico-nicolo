@@ -26,7 +26,7 @@ public abstract class BaseLoopableTaskManager<T extends Collection<LoopableTask>
      * @param container is a collection of tasks
      */
     public BaseLoopableTaskManager(final T container) {
-        this.container = container;
+        this.container = Objects.requireNonNull(container);
     }
 
     /**
@@ -43,8 +43,12 @@ public abstract class BaseLoopableTaskManager<T extends Collection<LoopableTask>
      */
     @Override
     public final void remove(final LoopableTask task) {
-        Objects.requireNonNull(task).onDestroy();
-        this.container.remove(task);
+        if (this.container.contains(task)) {
+            Objects.requireNonNull(task).onDestroy();
+            this.container.remove(task);
+        } else {
+            throw new IllegalStateException("Trying to remove a task that doesn't exist in this manager");
+        }
     }
 
     /**
