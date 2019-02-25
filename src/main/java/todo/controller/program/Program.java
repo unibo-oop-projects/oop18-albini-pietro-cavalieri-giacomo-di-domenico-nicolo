@@ -3,6 +3,7 @@ package todo.controller.program;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 import todo.vm.instructions.Instruction;
 
@@ -23,11 +24,13 @@ class Program {
     }
 
     void move(final int from, final int to) {
-        this.instructions.add(to, this.instructions.remove(from));
+        if (from != to) {
+            this.instructions.add(to, this.instructions.remove(from));
+        }
     }
 
-    void add(final int to, final Instruction instruction) {
-        this.instructions.add(to, instruction);
+    void add(final Instruction instruction) {
+        this.instructions.add(Objects.requireNonNull(instruction));
     }
 
     void remove(final int from) {
