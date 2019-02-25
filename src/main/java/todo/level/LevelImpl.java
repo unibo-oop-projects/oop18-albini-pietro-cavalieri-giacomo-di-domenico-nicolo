@@ -12,6 +12,8 @@ import todo.vm.instructions.Instruction;
 public class LevelImpl implements Level {
 
     private final String title;
+    // reflection used because allowed instructions can't be instances, it would
+    // cause problems for instructions with variables
     private final Set<Class<? extends Instruction>> allowedIntructions;
     private final List<Instruction> solution;
     private final List<Value> memoryAddresses;
