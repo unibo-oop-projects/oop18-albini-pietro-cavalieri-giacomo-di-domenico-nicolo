@@ -1,16 +1,34 @@
 package todo.controller;
 
+import java.util.List;
+import java.util.Set;
+
 import com.badlogic.gdx.Screen;
 
 import todo.controller.program.ProgramManager;
 import todo.vm.Action;
+import todo.vm.Value;
+import todo.vm.instructions.Instruction;
 
 /**
  * A LevelController is used to wrap a Level and access its data or modify the
  * current program being written by the user through a {@link ProgramManager}
  */
 public interface LevelController {
-    // TODO: wrapper methods to obtain the level's data
+    /**
+     * @return the level's title
+     */
+    String getLevelTitle();
+
+    /**
+     * @return the level's starting memory addresses
+     */
+    List<Value> getLevelMemoryAddresses();
+
+    /**
+     * @return the level's allowed instructions
+     */
+    Set<Class<? extends Instruction>> getLevelAllowedInstructions();
 
     /**
      * Performs a step executing the next instruction in the level's current program
