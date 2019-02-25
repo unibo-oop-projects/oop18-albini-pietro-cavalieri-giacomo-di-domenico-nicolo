@@ -2,13 +2,15 @@ package todo.vm;
 
 import java.util.List;
 
+import todo.vm.exceptions.VmRuntimeException;
+
 public interface Vm {
     /**
      * Execute the program until it finishes. If the execution has already started
      * this method will *not* restart the execution from scratch, but it will resume
      * it from where it stopped.
      */
-    public void execute();
+    public void execute() throws VmRuntimeException;
 
     /**
      * Execute the program until an Action is done, then return that action.
@@ -17,7 +19,7 @@ public interface Vm {
      *
      * @return Action the executed action
      */
-    public Action step();
+    public Action step() throws VmRuntimeException;
 
     /**
      * Get the list of values stored by the program on the output. The method can be

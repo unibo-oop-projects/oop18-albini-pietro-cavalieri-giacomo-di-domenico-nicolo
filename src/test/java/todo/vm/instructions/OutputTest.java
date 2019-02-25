@@ -9,7 +9,7 @@ import org.junit.Test;
 import todo.vm.Action;
 import todo.vm.Register;
 import todo.vm.Value;
-import todo.vm.exceptions.EmptyHandException;
+import todo.vm.exceptions.EmptyValueInOutputException;
 import todo.vm.exceptions.VmRuntimeException;
 
 public class OutputTest extends BaseInstructionTest {
@@ -27,7 +27,7 @@ public class OutputTest extends BaseInstructionTest {
         assertEquals(Value.empty(), this.state.getRegister(Register.MAIN_HAND));
     }
 
-    @Test(expected = EmptyHandException.class)
+    @Test(expected = EmptyValueInOutputException.class)
     public void testWithoutHandContent() throws VmRuntimeException {
         fallibleExecute(new Output());
     }

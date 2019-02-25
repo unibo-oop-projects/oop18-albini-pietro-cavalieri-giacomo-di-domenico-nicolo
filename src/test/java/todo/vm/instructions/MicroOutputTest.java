@@ -9,7 +9,7 @@ import org.junit.Test;
 import todo.vm.Action;
 import todo.vm.Register;
 import todo.vm.Value;
-import todo.vm.exceptions.EmptyHandException;
+import todo.vm.exceptions.EmptyValueInOutputException;
 import todo.vm.exceptions.VmRuntimeException;
 
 public class MicroOutputTest extends BaseMicroInstructionTest {
@@ -20,7 +20,7 @@ public class MicroOutputTest extends BaseMicroInstructionTest {
         assertEquals(Arrays.asList(Value.number(10)), this.state.getOutput());
     }
 
-    @Test(expected = EmptyHandException.class)
+    @Test(expected = EmptyValueInOutputException.class)
     public void testWithoutHandContent() throws VmRuntimeException {
         fallibleExecute(new MicroOutput());
     }
