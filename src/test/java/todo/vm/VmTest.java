@@ -6,6 +6,9 @@ import static org.junit.Assert.assertTrue;
 
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import org.junit.Test;
 
@@ -13,6 +16,7 @@ import todo.vm.exceptions.EmptyValueInOutputException;
 import todo.vm.exceptions.VmRuntimeException;
 import todo.vm.instructions.DummyInstruction;
 import todo.vm.instructions.Input;
+import todo.vm.instructions.Jump;
 import todo.vm.instructions.MicroInstruction;
 import todo.vm.instructions.Output;
 
@@ -107,6 +111,24 @@ public class VmTest {
         assertTrue(vm.getOutput().isEmpty());
         vm.execute();
         assertEquals(Arrays.asList(value), vm.getOutput());
+    }
+
+    @Test
+    public void testLoop() throws VmRuntimeException {
+        final List<Value> data = IntStream.range(0, 10).mapToObj(n -> Value.number(n)).collect(Collectors.toList());
+        final Jump jump = new Jump();
+        final Vm vm = new VmImpl(Arrays.asList(jump.getTarget(), new Input(), new Output(), jump), data);
+        vm.execute();
+        assertTrue(vm.hasFinished());
+        assertEquals(data, vm.getOutput());
+    }
+
+    @Test
+    public void testJumpOutsideTheProgram() throws VmRuntimeException {
+        final Jump jump = new Jump();
+        final Vm vm = new VmImpl(Arrays.asList(jump, jump.getTarget()), Collections.emptyList());
+        vm.execute();
+        assertTrue(vm.hasFinished());
     }
 
     private Vm presetSimpleIO() {
