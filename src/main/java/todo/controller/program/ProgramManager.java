@@ -17,16 +17,16 @@ public interface ProgramManager {
 
     /**
      * @param from the index of the instruction to be moved
-     * @param to   the index where the instruction will be placed, causing a shift
-     *             to the right of all instructions previously to the right of the
-     *             index 'to'
+     * @param to   the index where the instruction will be placed. Shifts the
+     *             element currently at that position (if any) and any subsequent
+     *             elements to the right
      */
     void move(int from, int to);
 
     /**
-     * @param to          the index where the instruction will be placed
-     *                    substituting (if any) the previous instruction at that
-     *                    index
+     * @param to          the index where the instruction will be placed causing a
+     *                    shift of the element currently at that position (if any)
+     *                    and any subsequent elements to the right
      * @param instruction the instruction to be added
      */
     void add(int to, Instruction instruction);
