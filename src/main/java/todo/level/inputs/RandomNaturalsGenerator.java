@@ -1,6 +1,3 @@
-/**
- *
- */
 package todo.level.inputs;
 
 import java.util.List;

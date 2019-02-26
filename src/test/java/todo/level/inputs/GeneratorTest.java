@@ -1,9 +1,6 @@
 package todo.level.inputs;
 
-import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
-
-import java.util.Arrays;
 
 import org.junit.Test;
 
@@ -23,7 +20,6 @@ public class GeneratorTest {
         final Level lev = new LevelFactoryImpl("Mail Room", 1, InputType.RANDOM_NATURALS)
                 .addAllowedInstruction(Input.class).addAllowedInstruction(Output.class).addToSolution(new Input())
                 .addToSolution(new Output()).addValueToAddress(Value.number(0), 0).build();
-        assertEquals(Arrays.asList(Input.class, Output.class), lev.getAllowedInstructions());
         lev.getInput().stream().map(Value::asNumber).forEach(nat -> {
             assertTrue(nat >= NATURAL_MIN && nat <= NATURAL_MAX);
         });
