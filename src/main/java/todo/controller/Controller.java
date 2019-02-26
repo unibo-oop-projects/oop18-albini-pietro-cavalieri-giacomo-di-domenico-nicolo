@@ -2,8 +2,6 @@ package todo.controller;
 
 import java.util.Set;
 
-import com.badlogic.gdx.Screen;
-
 import todo.level.Level;
 
 public interface Controller {
@@ -33,9 +31,4 @@ public interface Controller {
      * @return the current gameSpeed
      */
     float getGameSpeed();
-
-    /**
-     * @return the {@link Screen} corresponding to the game's main menu
-     */
-    Screen getMainMenuScreen();
 }

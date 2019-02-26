@@ -3,8 +3,6 @@ package todo.controller;
 import java.util.List;
 import java.util.Set;
 
-import com.badlogic.gdx.Screen;
-
 import todo.controller.program.ProgramManager;
 import todo.vm.Action;
 import todo.vm.Value;
@@ -46,9 +44,4 @@ public interface LevelController {
      * @return the {@link ProgramManager} of the program of the current level
      */
     ProgramManager getProgramManager();
-
-    /**
-     * @return the {@link Screen} corresponding to the current {@link Level}
-     */
-    Screen getLevelScreen();
 }
