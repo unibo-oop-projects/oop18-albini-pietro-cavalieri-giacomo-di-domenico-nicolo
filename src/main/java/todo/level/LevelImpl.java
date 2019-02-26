@@ -15,19 +15,25 @@ public class LevelImpl implements Level {
     private final String title;
     // reflection used because allowed instructions can't be instances, it would
     // cause problems for instructions with variables
-    private final Set<Class<? extends Instruction>> allowedIntructions;
+    private final Set<Class<? extends Instruction>> allowedInstructions;
     private final List<Instruction> solution;
     private final List<Value> memoryAddresses;
     private final InputGenerator inputGenerator;
 
     /**
-     * Protected constructor because only {@link LevelFactoryImpl} can create new
+     * Protected constructor because only {@link LevelBuilderImpl} can create new
      * instances of Level
      */
     protected LevelImpl(final String title, final Set<Class<? extends Instruction>> allowed,
             final List<Instruction> solution, final List<Optional<Value>> values, final InputGenerator inputGenerator) {
+        // this checks are here since the constructor is protected
+        checkArgument(allowed.isEmpty());
+        checkArgument(solution.isEmpty());
+        solution.forEach(instr -> {
+            checkArgument(!allowed.contains(instr.getClass()));
+        });
         this.title = title;
-        this.allowedIntructions = allowed;
+        this.allowedInstructions = allowed;
         this.solution = solution;
         this.memoryAddresses = new ArrayList<>();
         this.inputGenerator = inputGenerator;
@@ -41,7 +47,7 @@ public class LevelImpl implements Level {
 
     @Override
     public Set<Class<? extends Instruction>> getAllowedInstructions() {
-        return Collections.unmodifiableSet(this.allowedIntructions);
+        return Collections.unmodifiableSet(this.allowedInstructions);
     }
 
     @Override
@@ -68,6 +74,12 @@ public class LevelImpl implements Level {
     @Override
     public List<Value> getInput() {
         return this.inputGenerator.getNewInput();
+    }
+
+    private void checkArgument(final boolean condition) {
+        if (condition) {
+            throw new IllegalStateException();
+        }
     }
 
 }

@@ -6,9 +6,8 @@ import java.util.Set;
 import todo.utils.UniqueId;
 
 /**
- * This interface models all the game's levels. It has a set containing all of
- * the levels and it has methods to get access to all the levels' related
- * informations.
+ * This interface manages all the game's levels. It has a map containing all of
+ * the levels.
  */
 public interface LevelsManager {
     /**

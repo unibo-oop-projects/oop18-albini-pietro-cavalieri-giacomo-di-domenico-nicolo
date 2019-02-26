@@ -14,22 +14,21 @@ public class LevelsManagerTest {
 
     @Test
     public void testAllLevels() {
-        assertThat(new LevelsMapImpl().getAllLevels(),
+        assertThat(new LevelsManagerImpl().getAllLevels(),
                 hasItems(
-                        new LevelFactoryImpl("Mail Room", 2, InputType.RANDOM_NATURALS)
+                        new LevelBuilderImpl("Mail Room", 2, InputType.RANDOM_NATURALS)
                                 .addAllowedInstruction(Input.class).addToSolution(new Input()).build(),
-                        new LevelFactoryImpl("Busy Mail Room", 3, InputType.RANDOM_NATURALS)
+                        new LevelBuilderImpl("Busy Mail Room", 3, InputType.RANDOM_NATURALS)
                                 .addAllowedInstruction(Input.class).addToSolution(new Input()).build()));
     }
 
     @Test
     public void testGetLevel() {
-        final LevelsManager levels = new LevelsMapImpl();
-        final UniqueIdGenerator idGenerator = UniqueIdGenerator.getInstance();
-        assertEquals(new LevelFactoryImpl("Mail Room", 2, InputType.RANDOM_NATURALS).addAllowedInstruction(Input.class)
-                .addToSolution(new Input()).build(), levels.getLevel(idGenerator.next()));
-        assertEquals(new LevelFactoryImpl("Busy Mail Room", 3, InputType.RANDOM_NATURALS)
-                .addAllowedInstruction(Input.class).addToSolution(new Input()).build(),
-                levels.getLevel(idGenerator.next()));
+        final LevelsManager levels = new LevelsManagerImpl();
+        final UniqueIdGenerator idGen = UniqueIdGenerator.getInstance();
+        assertEquals(new LevelBuilderImpl("Mail Room", 2, InputType.RANDOM_NATURALS).addAllowedInstruction(Input.class)
+                .addToSolution(new Input()).build(), levels.getLevel(idGen.next()));
+        assertEquals(new LevelBuilderImpl("Busy Mail Room", 3, InputType.RANDOM_NATURALS)
+                .addAllowedInstruction(Input.class).addToSolution(new Input()).build(), levels.getLevel(idGen.next()));
     }
 }

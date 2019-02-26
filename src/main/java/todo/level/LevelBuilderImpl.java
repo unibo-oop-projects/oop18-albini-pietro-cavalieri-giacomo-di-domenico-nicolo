@@ -14,58 +14,53 @@ import todo.level.inputs.RandomNaturalsGenerator;
 import todo.vm.Value;
 import todo.vm.instructions.Instruction;
 
-public class LevelFactoryImpl implements LevelFactory {
+public class LevelBuilderImpl implements LevelBuilder {
 
     private final String title;
     private final Set<Class<? extends Instruction>> allowedInstructions;
     private final List<Instruction> solution;
-    private final List<Optional<Value>> addressValue;
+    private final List<Optional<Value>> addressesValues;
     private final InputGenerator inputGenerator;
+    private boolean alreadyBuilt = false;
 
-    public LevelFactoryImpl(final String title, final int registers, final InputType inputType) {
-        checkArgument(registers < 0);
+    public LevelBuilderImpl(final String title, final int registers, final InputType inputType) {
+        if (registers < 0) {
+            throw new IllegalArgumentException();
+        }
         this.title = Objects.requireNonNull(title);
         this.allowedInstructions = new HashSet<>();
         this.solution = new ArrayList<>();
-        this.addressValue = new ArrayList<>();
-        this.inputGenerator = initializeInputGenerator(inputType);
-        IntStream.range(0, registers).forEach(i -> this.addressValue.add(Optional.empty()));
-
+        this.addressesValues = new ArrayList<>();
+        this.inputGenerator = initializeInputGenerator(Objects.requireNonNull(inputType));
+        IntStream.range(0, registers).forEach(i -> this.addressesValues.add(Optional.empty()));
     }
 
     @Override
-    public LevelFactoryImpl addAllowedInstruction(final Class<? extends Instruction> instruction) {
+    public LevelBuilderImpl addAllowedInstruction(final Class<? extends Instruction> instruction) {
         this.allowedInstructions.add(Objects.requireNonNull(instruction));
         return this;
     }
 
     @Override
-    public LevelFactoryImpl addToSolution(final Instruction solution) {
+    public LevelBuilderImpl addToSolution(final Instruction solution) {
         this.solution.add(Objects.requireNonNull(solution));
         return this;
     }
 
     @Override
-    public LevelFactoryImpl addValueToAddress(final Value value, final int index) {
-        this.addressValue.set(index, Optional.of(value));
+    public LevelBuilderImpl addValueToAddress(final Value value, final int index) {
+        this.addressesValues.set(index, Optional.of(value));
         return this;
     }
 
     @Override
     public Level build() {
-        checkArgument(this.allowedInstructions.isEmpty());
-        checkArgument(this.solution.isEmpty());
-        this.solution.forEach(instr -> {
-            checkArgument(!this.allowedInstructions.contains(instr.getClass()));
-        });
-        return new LevelImpl(this.title, this.allowedInstructions, this.solution, this.addressValue,
-                this.inputGenerator);
-    }
-
-    private void checkArgument(final boolean condition) {
-        if (condition) {
-            throw new IllegalArgumentException();
+        if (this.alreadyBuilt) {
+            throw new UnsupportedOperationException("Can't build twice with the same Builder");
         }
+        this.alreadyBuilt = true;
+        return new LevelImpl(this.title, this.allowedInstructions, this.solution, this.addressesValues,
+                this.inputGenerator);
     }
 
     private InputGenerator initializeInputGenerator(final InputType inputType) {

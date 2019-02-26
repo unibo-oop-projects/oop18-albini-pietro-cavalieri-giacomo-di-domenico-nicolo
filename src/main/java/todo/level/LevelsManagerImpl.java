@@ -14,7 +14,7 @@ import todo.vm.instructions.Input;
 /**
  * See {@link LevelsManager}.
  */
-public class LevelsMapImpl implements LevelsManager {
+public class LevelsManagerImpl implements LevelsManager {
 
     private final Map<UniqueId, Level> levels;
 
@@ -24,12 +24,12 @@ public class LevelsMapImpl implements LevelsManager {
      * some tests and see if the class works, forgive me the magic numbers. The
      * constructor is also going to check that no two levels have the same id.
      */
-    public LevelsMapImpl() {
+    public LevelsManagerImpl() {
         this.levels = new HashMap<>();
         final UniqueIdGenerator idGenerator = UniqueIdGenerator.getInstance();
-        this.levels.put(idGenerator.next(), new LevelFactoryImpl("Mail Room", 2, InputType.RANDOM_NATURALS)
+        this.levels.put(idGenerator.next(), new LevelBuilderImpl("Mail Room", 2, InputType.RANDOM_NATURALS)
                 .addAllowedInstruction(Input.class).addToSolution(new Input()).build());
-        this.levels.put(idGenerator.next(), new LevelFactoryImpl("Busy Mail Room", 3, InputType.RANDOM_NATURALS)
+        this.levels.put(idGenerator.next(), new LevelBuilderImpl("Busy Mail Room", 3, InputType.RANDOM_NATURALS)
                 .addAllowedInstruction(Input.class).addToSolution(new Input()).build());
     }
 
