@@ -11,20 +11,18 @@ import todo.vm.instructions.Instruction;
 public class ProgramManagerImpl implements ProgramManager {
     private final static Supplier<RuntimeException> ILLEGAL_STATE_SUPPLIER = () -> new IllegalStateException();
     private final Program program;
-    private final List<Instruction> instructions;
     private final List<ProgramCommand> commands;
     private int historyPosition;
 
     public ProgramManagerImpl() {
         this.program = new Program();
-        this.instructions = new ArrayList<>();
         this.commands = new ArrayList<>();
         this.historyPosition = 0;
     }
 
     @Override
     public List<Instruction> getInstructions() {
-        return Collections.unmodifiableList(this.instructions);
+        return Collections.unmodifiableList(this.program.getInstructions());
     }
 
     private void addNewCommand(final ProgramCommand command) {

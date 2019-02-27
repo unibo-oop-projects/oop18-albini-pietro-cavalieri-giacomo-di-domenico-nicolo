@@ -15,7 +15,6 @@ import todo.vm.instructions.Output;
 
 public class CommandTest {
     private final static List<Instruction> BASE_INSTRUCTIONS = Arrays.asList(new Input(), new Output());
-
     private Program testProgram;
 
     @Before
