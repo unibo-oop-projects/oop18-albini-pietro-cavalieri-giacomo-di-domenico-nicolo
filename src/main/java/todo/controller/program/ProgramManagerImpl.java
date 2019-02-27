@@ -4,12 +4,10 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
-import java.util.function.Supplier;
 
 import todo.vm.instructions.Instruction;
 
 public class ProgramManagerImpl implements ProgramManager {
-    private final static Supplier<RuntimeException> ILLEGAL_STATE_SUPPLIER = () -> new IllegalStateException();
     private final Program program;
     private final List<ProgramCommand> commands;
     private int historyPosition;
@@ -52,21 +50,21 @@ public class ProgramManagerImpl implements ProgramManager {
 
     @Override
     public void undo() {
-        require(this.historyPosition > 0, ILLEGAL_STATE_SUPPLIER);
+        require(this.historyPosition > 0, new IllegalStateException());
         this.historyPosition--;
         this.commands.get(this.historyPosition).unexecute();
     }
 
     @Override
     public void redo() {
-        require(this.historyPosition < this.commands.size(), ILLEGAL_STATE_SUPPLIER);
+        require(this.historyPosition < this.commands.size(), new IllegalStateException());
         this.commands.get(this.historyPosition).execute();
         this.historyPosition++;
     }
 
-    private void require(final boolean condition, final Supplier<RuntimeException> s) {
+    private void require(final boolean condition, final RuntimeException exception) {
         if (!condition) {
-            throw s.get();
+            throw exception;
         }
     }
 }
