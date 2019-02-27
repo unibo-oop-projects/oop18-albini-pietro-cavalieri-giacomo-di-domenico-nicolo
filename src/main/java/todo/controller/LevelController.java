@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.Set;
 
 import todo.controller.program.ProgramManager;
-import todo.vm.Action;
 import todo.vm.Value;
 import todo.vm.instructions.Instruction;
 
@@ -29,16 +28,13 @@ public interface LevelController {
     Set<Class<? extends Instruction>> getLevelAllowedInstructions();
 
     /**
-     * Performs a step executing the next instruction in the level's current program
+     * Start the execution of the vm giving it the current program written by the
+     * user
      *
-     * @return the {@link Action} performed
+     * @return the {@link ExecutionController} linked to the vm, used to control the
+     *         execution of the program
      */
-    Action step();
-
-    /**
-     * Resets the current level
-     */
-    void stop();
+    ExecutionController start();
 
     /**
      * @return the {@link ProgramManager} of the program of the current level
