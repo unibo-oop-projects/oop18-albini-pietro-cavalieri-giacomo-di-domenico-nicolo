@@ -2,10 +2,8 @@ package todo.controller.program;
 
 import static org.junit.Assert.assertEquals;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.stream.IntStream;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -15,40 +13,49 @@ import todo.vm.instructions.Instruction;
 import todo.vm.instructions.Output;
 
 public class ProgramTest {
+    private final static List<Instruction> BASE_INSTRUCTIONS = Arrays.asList(new Input(), new Output());
     private Program testProgram;
-    private List<Instruction> instructions;
-
-    private Program buildFromInstructions(final List<Instruction> instructions) {
-        final Program program = new Program();
-        IntStream.range(0, this.instructions.size()).forEach(i -> program.add(i, instructions.get(i)));
-        return program;
-    }
 
     @Before
     public void prepareProgram() {
-        this.instructions = new ArrayList<>(Arrays.asList(new Input(), new Output(), new Input()));
-        this.testProgram = buildFromInstructions(this.instructions);
+        this.testProgram = new Program();
+        appendToProgram(BASE_INSTRUCTIONS, this.testProgram);
+    }
+
+    private void appendToProgram(final List<Instruction> instructions, final Program program) {
+        instructions.forEach(instr -> program.add(program.getInstructions().size(), instr));
     }
 
     @Test
-    public void testInsertion() {
-        assertEquals(this.instructions, this.testProgram.getInstructions());
+    public void testAdd() {
+        assertEquals(BASE_INSTRUCTIONS, this.testProgram.getInstructions());
         // Testing an "out of bound" insertion that results in appending the element
-        this.testProgram.add(this.instructions.size(), new Output());
-        this.instructions.add(new Output());
-        assertEquals(this.instructions, this.testProgram.getInstructions());
+        this.testProgram.add(this.testProgram.getInstructions().size(), new Output());
         // Testing an insertion that results in a shift
-        this.testProgram.add(1, new Input());
-        this.instructions.add(1, new Input());
-        assertEquals(this.instructions, this.testProgram.getInstructions());
+        this.testProgram.add(2, new Input());
+        assertEquals(Arrays.asList(new Input(), new Output(), new Input(), new Output()),
+                this.testProgram.getInstructions());
     }
 
     @Test
     public void testMove() {
         this.testProgram.move(1, 1);
-        assertEquals(this.instructions, this.testProgram.getInstructions());
-        this.testProgram.move(0, 2);
-        assertEquals(Arrays.asList(new Output(), new Input(), new Input()), this.testProgram.getInstructions());
+        assertEquals(BASE_INSTRUCTIONS, this.testProgram.getInstructions());
+        this.testProgram.move(0, 1);
+        assertEquals(Arrays.asList(new Output(), new Input()), this.testProgram.getInstructions());
+        this.testProgram.move(1, 0);
+        assertEquals(BASE_INSTRUCTIONS, this.testProgram.getInstructions());
+    }
+
+    @Test
+    public void testRemove() {
+        this.testProgram.remove(0);
+        assertEquals(Arrays.asList(new Output()), this.testProgram.getInstructions());
+    }
+
+    @Test(expected = NullPointerException.class)
+    public void testNullAdd() {
+        this.testProgram.add(0, null);
     }
 
     @Test(expected = IndexOutOfBoundsException.class)
@@ -56,9 +63,13 @@ public class ProgramTest {
         this.testProgram.move(0, -1);
     }
 
-    @Test
-    public void testRemove() {
-        this.testProgram.remove(0);
-        assertEquals(this.instructions.subList(1, this.instructions.size()), this.testProgram.getInstructions());
+    @Test(expected = IndexOutOfBoundsException.class)
+    public void testOutOfBoundAdd() {
+        this.testProgram.add(-1, new Input());
+    }
+
+    @Test(expected = IndexOutOfBoundsException.class)
+    public void testOutOfBoundRemove() {
+        this.testProgram.remove(-1);
     }
 }

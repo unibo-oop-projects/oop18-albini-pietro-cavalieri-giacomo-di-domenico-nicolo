@@ -40,4 +40,9 @@ class Program {
     void remove(final int from) {
         this.instructions.remove(from);
     }
+
+    @Override
+    public boolean equals(final Object obj) {
+        return obj instanceof Program && this.instructions.equals(((Program) obj).getInstructions());
+    }
 }
