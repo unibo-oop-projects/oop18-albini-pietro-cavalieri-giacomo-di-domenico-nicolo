@@ -6,7 +6,7 @@ import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Set;
 
-import todo.level.inputs.InputType;
+import todo.level.inputs.RandomNaturalsGenerator;
 import todo.utils.UniqueId;
 import todo.utils.UniqueIdGenerator;
 import todo.vm.instructions.Input;
@@ -27,9 +27,9 @@ public class LevelsManagerImpl implements LevelsManager {
     public LevelsManagerImpl() {
         this.levels = new HashMap<>();
         final UniqueIdGenerator idGenerator = UniqueIdGenerator.getInstance();
-        this.levels.put(idGenerator.next(), new LevelBuilderImpl("Mail Room", 2, InputType.RANDOM_NATURALS)
+        this.levels.put(idGenerator.next(), new LevelBuilderImpl("Mail Room", 2, new RandomNaturalsGenerator(10))
                 .addAllowedInstruction(Input.class).addToSolution(new Input()).build());
-        this.levels.put(idGenerator.next(), new LevelBuilderImpl("Busy Mail Room", 3, InputType.RANDOM_NATURALS)
+        this.levels.put(idGenerator.next(), new LevelBuilderImpl("Busy Mail Room", 3, new RandomNaturalsGenerator(10))
                 .addAllowedInstruction(Input.class).addToSolution(new Input()).build());
     }
 

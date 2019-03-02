@@ -8,21 +8,20 @@ import java.util.stream.IntStream;
 import todo.vm.Value;
 
 /**
- * This version of the InputGenerator creates a list of random {@link Value}
- * ranging from 0 to 100;
+ * This version of the InputGenerator creates a list of random integer
+ * {@link Value}.
  */
-public class RandomNaturalsGenerator extends AbstractInputGenerator implements InputGenerator {
+public class RandomNaturalsGenerator implements InputGenerator {
 
-    private static final int MAX = 101;
-    private static final int SIZE = 100;
+    private final int range;
 
-    public RandomNaturalsGenerator() {
-        super();
+    public RandomNaturalsGenerator(final int range) {
+        this.range = range;
     }
 
     @Override
-    protected List<Value> createNewInput() {
-        return IntStream.range(0, SIZE).map(i -> new Random().nextInt(MAX)).mapToObj(Value::number)
+    public List<Value> getNewInput(final int limit) {
+        return IntStream.range(0, limit).map(i -> new Random().nextInt(this.range)).mapToObj(Value::number)
                 .collect(Collectors.toList());
     }
 }

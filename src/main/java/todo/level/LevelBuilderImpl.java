@@ -9,13 +9,10 @@ import java.util.Set;
 import java.util.stream.IntStream;
 
 import todo.level.inputs.InputGenerator;
-import todo.level.inputs.InputType;
-import todo.level.inputs.RandomNaturalsGenerator;
 import todo.vm.Value;
 import todo.vm.instructions.Instruction;
 
 public class LevelBuilderImpl implements LevelBuilder {
-
     private final String title;
     private final Set<Class<? extends Instruction>> allowedInstructions;
     private final List<Instruction> solution;
@@ -23,16 +20,16 @@ public class LevelBuilderImpl implements LevelBuilder {
     private final InputGenerator inputGenerator;
     private boolean alreadyBuilt = false;
 
-    public LevelBuilderImpl(final String title, final int registers, final InputType inputType) {
-        if (registers < 0) {
+    public LevelBuilderImpl(final String title, final int memoryAddresses, final InputGenerator generator) {
+        if (memoryAddresses < 0) {
             throw new IllegalArgumentException();
         }
         this.title = Objects.requireNonNull(title);
         this.allowedInstructions = new HashSet<>();
         this.solution = new ArrayList<>();
         this.addressesValues = new ArrayList<>();
-        this.inputGenerator = initializeInputGenerator(Objects.requireNonNull(inputType));
-        IntStream.range(0, registers).forEach(i -> this.addressesValues.add(Optional.empty()));
+        this.inputGenerator = Objects.requireNonNull(generator);
+        IntStream.range(0, memoryAddresses).forEach(i -> this.addressesValues.add(Optional.empty()));
     }
 
     @Override
@@ -61,14 +58,5 @@ public class LevelBuilderImpl implements LevelBuilder {
         this.alreadyBuilt = true;
         return new LevelImpl(this.title, this.allowedInstructions, this.solution, this.addressesValues,
                 this.inputGenerator);
-    }
-
-    private InputGenerator initializeInputGenerator(final InputType inputType) {
-        switch (inputType) {
-        case RANDOM_NATURALS:
-            return new RandomNaturalsGenerator();
-        default:
-            throw new IllegalArgumentException("Can't have that input type");
-        }
     }
 }

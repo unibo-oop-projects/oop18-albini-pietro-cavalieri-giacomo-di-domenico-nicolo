@@ -8,8 +8,7 @@ import todo.vm.instructions.Instruction;
 
 /**
  * This interface models a game's level. It has almost entirely getters for all
- * the level-related informations. In order to build a new Level, it contains
- * the Builder static inner class.
+ * the level-related informations.
  */
 public interface Level {
     /**
@@ -33,7 +32,8 @@ public interface Level {
     List<Instruction> getSolution();
 
     /**
+     * @param limit the number of series of inputs requested
      * @return a new list of inputs for this specific level
      */
-    List<Value> getInput();
+    List<Value> getInput(int limit);
 }

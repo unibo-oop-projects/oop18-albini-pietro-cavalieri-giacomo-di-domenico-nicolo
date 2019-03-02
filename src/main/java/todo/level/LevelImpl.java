@@ -11,7 +11,6 @@ import todo.vm.Value;
 import todo.vm.instructions.Instruction;
 
 public class LevelImpl implements Level {
-
     private final String title;
     // reflection used because allowed instructions can't be instances, it would
     // cause problems for instructions with variables
@@ -72,8 +71,8 @@ public class LevelImpl implements Level {
     }
 
     @Override
-    public List<Value> getInput() {
-        return this.inputGenerator.getNewInput();
+    public List<Value> getInput(final int limit) {
+        return this.inputGenerator.getNewInput(limit);
     }
 
     private void checkArgument(final boolean condition) {
