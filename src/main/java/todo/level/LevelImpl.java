@@ -3,6 +3,7 @@ package todo.level;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 
@@ -35,7 +36,7 @@ public class LevelImpl implements Level {
         this.allowedInstructions = allowed;
         this.solution = solution;
         this.memoryAddresses = new ArrayList<>();
-        this.inputGenerator = inputGenerator;
+        this.inputGenerator = Objects.requireNonNull(inputGenerator);
         values.forEach(opt -> this.memoryAddresses.add(opt.orElseGet(Value::empty)));
     }
 

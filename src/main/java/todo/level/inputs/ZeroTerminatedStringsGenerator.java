@@ -7,6 +7,10 @@ import java.util.stream.IntStream;
 
 import todo.vm.Value;
 
+/**
+ * This version of the {@link InputGenerator} creates a series of number
+ * {@link Value} with zeros scattered inside.
+ */
 public class ZeroTerminatedStringsGenerator implements InputGenerator {
 
     private final int range;
