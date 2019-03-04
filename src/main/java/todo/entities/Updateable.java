@@ -7,8 +7,8 @@ package todo.entities;
 public interface Updateable {
     /**
      * This function is called every frame.
-     * 
+     *
      * @param deltaTime represents the time in seconds since the last frame
      */
-    void update(double deltaTime);
+    void update(float deltaTime);
 }

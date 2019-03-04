@@ -15,7 +15,7 @@ public interface LoopableTask {
      *
      * @param deltaTime represents the time in seconds since the last frame
      */
-    void onTick(double deltaTime);
+    void onTick(float deltaTime);
 
     /**
      * This method gets called when the task ends or is removed from the

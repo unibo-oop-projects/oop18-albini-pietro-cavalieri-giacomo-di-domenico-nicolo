@@ -24,7 +24,7 @@ public final class QueuedLoopableTaskManager extends BaseLoopableTaskManager<Deq
      * {@inheritDoc}
      */
     @Override
-    public void tick(final double deltaTime) {
+    public void tick(final float deltaTime) {
         // Get the task at the top of the queue
         final Optional<LoopableTask> toBeRun = getCurrentTask();
         if (toBeRun.isPresent()) {
