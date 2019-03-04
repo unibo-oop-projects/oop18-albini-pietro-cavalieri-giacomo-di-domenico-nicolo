@@ -15,5 +15,5 @@ public interface TaskAcceptingEntity<M extends LoopableTaskManager> extends Enti
      *
      * @param deltaTime represents the time in seconds since the last frame
      */
-    void fallbackUpdate(double deltaTime);
+    void fallbackUpdate(float deltaTime);
 }

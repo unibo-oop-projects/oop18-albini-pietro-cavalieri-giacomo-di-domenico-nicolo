@@ -10,7 +10,7 @@ public abstract class BaseTaskAcceptingEntity<M extends LoopableTaskManager> ext
     }
 
     @Override
-    public void update(final double deltaTime) {
+    public void update(final float deltaTime) {
         final LoopableTaskManager manager = getLoopableTaskManager();
         if (manager.getTasksCount() == 0) {
             fallbackUpdate(deltaTime);

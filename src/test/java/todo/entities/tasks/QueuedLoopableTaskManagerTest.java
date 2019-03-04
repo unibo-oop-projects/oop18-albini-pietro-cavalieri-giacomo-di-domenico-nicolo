@@ -25,7 +25,7 @@ public class QueuedLoopableTaskManagerTest extends BaseLoopableTaskManagerTest<S
         appendWithID(result, INITIAL_SWITCH_TASK_ID, "I");
         // Simulate half the ticks, then switch to another task
         for (int i = 0; i < TICKS_PER_TASK / 2; i++) {
-            super.getManager().tick(1 / 60d);
+            super.getManager().tick(1 / 60f);
             appendWithID(result, INITIAL_SWITCH_TASK_ID, "T");
         }
         // Switch to another task
@@ -34,7 +34,7 @@ public class QueuedLoopableTaskManagerTest extends BaseLoopableTaskManagerTest<S
         appendWithID(result, NEXT_SWITCH_TASK_ID, "I");
         // Simulate half the ticks
         for (int i = 0; i < TICKS_PER_TASK / 2; i++) {
-            super.getManager().tick(1 / 60d);
+            super.getManager().tick(1 / 60f);
             appendWithID(result, NEXT_SWITCH_TASK_ID, "T");
         }
         assertEquals(result.toString(), super.getOutputString());
@@ -50,14 +50,14 @@ public class QueuedLoopableTaskManagerTest extends BaseLoopableTaskManagerTest<S
                  .forEach(i -> appendWithID(result, i, "I"));
         // Simulate half the ticks, then abort the current task
         for (int i = 0; i < TICKS_PER_TASK / 2; i++) {
-            super.getManager().tick(1 / 60d);
+            super.getManager().tick(1 / 60f);
             appendWithID(result, 0, "T");
         }
         super.getManager().abortCurrentTask();
         appendWithID(result, 0, "D");
         // Simulate half the ticks for the next task
         for (int i = 0; i < TICKS_PER_TASK / 2; i++) {
-            super.getManager().tick(1 / 60d);
+            super.getManager().tick(1 / 60f);
             appendWithID(result, 1, "T");
         }
         assertEquals(result.toString(), super.getOutputString());
@@ -73,7 +73,7 @@ public class QueuedLoopableTaskManagerTest extends BaseLoopableTaskManagerTest<S
         appendWithID(result, ABORT_TASK_ID, "I");
         // Simulate half the ticks, then abort the current task
         for (int i = 0; i < TICKS_PER_TASK / 2; i++) {
-            super.getManager().tick(1 / 60d);
+            super.getManager().tick(1 / 60f);
             appendWithID(result, ABORT_TASK_ID, "T");
         }
         super.getManager().abortCurrentTask();

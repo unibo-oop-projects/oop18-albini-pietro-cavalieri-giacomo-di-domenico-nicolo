@@ -44,5 +44,5 @@ public interface LoopableTaskManager {
      *
      * @param deltaTime represents the time in seconds since the last frame
      */
-    void tick(double deltaTime);
+    void tick(float deltaTime);
 }

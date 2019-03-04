@@ -25,12 +25,12 @@ public interface Entity extends Updateable {
     /**
      * @return the absolute rotation in radians
      */
-    double getRotation();
+    float getRotation();
 
     /**
      * @param radians is the new absolute rotation
      */
-    void setRotation(double radians);
+    void setRotation(float radians);
 
     /**
      * @return the absolute scale
@@ -55,17 +55,17 @@ public interface Entity extends Updateable {
     /**
      * @return the relative rotation in radians
      */
-    double getRelativeRotation();
+    float getRelativeRotation();
 
     /**
      * @param relativeRadians is the new relative rotation in radians
      */
-    void setRelativeRotation(double relativeRadians);
+    void setRelativeRotation(float relativeRadians);
 
     /**
      * Get the relative scale of the entity. If the parent has a scale value of (0,
      * 0), the relative scale is also (0, 0).
-     * 
+     *
      * @return the relative scale
      */
     Vector2 getRelativeScale();

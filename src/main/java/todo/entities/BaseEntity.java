@@ -13,7 +13,7 @@ import com.badlogic.gdx.math.Vector2;
  */
 public abstract class BaseEntity implements Entity {
     private Vector2 position;
-    private double rotation;
+    private float rotation;
     private Vector2 scale;
     private Optional<Entity> parent;
 
@@ -41,7 +41,7 @@ public abstract class BaseEntity implements Entity {
      * {@inheritDoc}
      */
     @Override
-    public final double getRotation() {
+    public final float getRotation() {
         return this.rotation;
     }
 
@@ -49,7 +49,7 @@ public abstract class BaseEntity implements Entity {
      * {@inheritDoc}
      */
     @Override
-    public final void setRotation(final double radians) {
+    public final void setRotation(final float radians) {
         this.rotation = radians;
     }
 
@@ -93,7 +93,7 @@ public abstract class BaseEntity implements Entity {
      * {@inheritDoc}
      */
     @Override
-    public final double getRelativeRotation() {
+    public final float getRelativeRotation() {
         return this.parent.isPresent() ? this.rotation - this.parent.get().getRotation() : getRotation();
     }
 
@@ -101,7 +101,7 @@ public abstract class BaseEntity implements Entity {
      * {@inheritDoc}
      */
     @Override
-    public final void setRelativeRotation(final double relativeRadians) {
+    public final void setRelativeRotation(final float relativeRadians) {
         if (this.parent.isPresent()) {
             this.rotation = this.parent.get().getRotation() + relativeRadians;
         } else {
@@ -163,7 +163,7 @@ public abstract class BaseEntity implements Entity {
 
         private Vector2 position = Vector2.Zero;
         private boolean isPositionRelative = false;
-        private double rotation = 0d;
+        private float rotation = 0f;
         private boolean isRotationRelative = false;
         private Vector2 scale = ONE;
         private boolean isScaleRelative = false;
@@ -175,7 +175,7 @@ public abstract class BaseEntity implements Entity {
             return (B) this;
         }
 
-        public final B rotation(final double radians) {
+        public final B rotation(final float radians) {
             this.rotation = radians;
             this.isRotationRelative = false;
             return (B) this;
@@ -193,7 +193,7 @@ public abstract class BaseEntity implements Entity {
             return (B) this;
         }
 
-        public final B relativeRotation(final double radians) {
+        public final B relativeRotation(final float radians) {
             this.rotation = radians;
             this.isRotationRelative = true;
             return (B) this;

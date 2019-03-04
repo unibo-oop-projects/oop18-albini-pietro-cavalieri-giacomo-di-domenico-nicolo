@@ -21,7 +21,7 @@ public final class ParallelLoopableTaskManager extends BaseLoopableTaskManager<L
      * {@inheritDoc}
      */
     @Override
-    public void tick(final double deltaTime) {
+    public void tick(final float deltaTime) {
         // Using iterator so we can remove tasks on the go
         final Iterator<LoopableTask> iterator = getContainer().iterator();
         while (iterator.hasNext()) {
