@@ -16,6 +16,7 @@ import todo.vm.exceptions.EmptyValueInOutputException;
 import todo.vm.exceptions.VmRuntimeException;
 import todo.vm.instructions.DummyInstruction;
 import todo.vm.instructions.Input;
+import todo.vm.instructions.Instruction;
 import todo.vm.instructions.Jump;
 import todo.vm.instructions.MicroInstruction;
 import todo.vm.instructions.Output;
@@ -132,7 +133,8 @@ public class VmTest {
     }
 
     private Vm presetSimpleIO() {
-        return new VmImpl(Arrays.asList(new Input(), new Output()), Arrays.asList(Value.number(1)));
+        return new VmImpl(Arrays.asList((Instruction) new Input(), (Instruction) new Output()),
+                Arrays.asList(Value.number(1)));
     }
 
     private Vm presetDummy(final MicroInstruction... micros) {

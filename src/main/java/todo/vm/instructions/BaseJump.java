@@ -2,7 +2,7 @@ package todo.vm.instructions;
 
 import todo.vm.MicrocodeBuilder;
 
-class BaseJump extends BaseInstruction {
+abstract class BaseJump extends BaseInstruction {
     private final Instruction target;
 
     public BaseJump() {
@@ -13,7 +13,7 @@ class BaseJump extends BaseInstruction {
         return this.target;
     }
 
-    private static class JumpTarget extends BaseInstruction implements Instruction {
+    private static class JumpTarget extends BaseInstruction {
         @Override
         public void buildMicrocode(final MicrocodeBuilder builder) {
             // No microcode is generated for a jump target.
