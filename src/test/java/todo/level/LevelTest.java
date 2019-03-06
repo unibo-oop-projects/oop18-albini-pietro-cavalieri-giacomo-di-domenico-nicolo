@@ -55,6 +55,19 @@ public class LevelTest {
         assertEquals(Arrays.asList(Value.number(0)), lev.getMemoryAddresses());
     }
 
+    @Test
+    public void testEmptyMemoryAddresses() {
+        final Level lev = new LevelBuilderImpl(LEVEL_1_NAME, 0, new RandomNaturalsGenerator(RANGE))
+                .addAllowedInstruction(Input.class).addToSolution(new Input()).build();
+        assertTrue(lev.getMemoryAddresses().isEmpty());
+    }
+
+    @Test(expected = IndexOutOfBoundsException.class)
+    public void testEmptyMemoryAdressesCantAdd() {
+        new LevelBuilderImpl(LEVEL_1_NAME, 0, new RandomNaturalsGenerator(RANGE)).addAllowedInstruction(Input.class)
+                .addToSolution(new Input()).addValueToAddress(Value.number(0), 0).build();
+    }
+
     @Test(expected = UnsupportedOperationException.class)
     public void testDoubleCreationBuilder() {
         final LevelBuilder builder = new LevelBuilderImpl(LEVEL_1_NAME, 1, new RandomNaturalsGenerator(RANGE));
