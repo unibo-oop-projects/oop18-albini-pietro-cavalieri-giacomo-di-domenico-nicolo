@@ -6,37 +6,53 @@ package todo.vm;
  */
 public class Action {
     private final ActionKind kind;
+    private final Integer memoryAddress;
 
-    private Action(final ActionKind kind) {
+    private Action(final ActionKind kind, final Integer memoryAddress) {
         this.kind = kind;
+        this.memoryAddress = memoryAddress;
     }
 
     /**
      * @return an Action representing nothing
      */
     public static Action none() {
-        return new Action(ActionKind.NONE);
+        return new Action(ActionKind.NONE, null);
     }
 
     /**
      * @return an Action representing a value being picked up from the input
      */
     public static Action pickInput() {
-        return new Action(ActionKind.PICK_INPUT);
+        return new Action(ActionKind.PICK_INPUT, null);
     }
 
     /**
      * @return an Action representing a value being dropped on the output
      */
     public static Action dropOutput() {
-        return new Action(ActionKind.DROP_OUTPUT);
+        return new Action(ActionKind.DROP_OUTPUT, null);
     }
 
     /**
      * @return an Action representing the currently held value being dropped
      */
     public static Action dropMainHand() {
-        return new Action(ActionKind.DROP_MAIN_HAND);
+        return new Action(ActionKind.DROP_MAIN_HAND, null);
+    }
+
+    /**
+     * @return an Action representing a memory address being located
+     */
+    public static Action locateMemoryAddress(final int address) {
+        return new Action(ActionKind.LOCATE_MEMORY_ADDRESS, address);
+    }
+
+    /**
+     * @return an Action representing the hand being copied to the memory address
+     */
+    public static Action copyTo(final int address) {
+        return new Action(ActionKind.COPY_TO, address);
     }
 
     /**
@@ -46,13 +62,29 @@ public class Action {
         return this.kind;
     }
 
+    /**
+     * @return the memory address associated with this action
+     * @throws IllegalStateException if the action doesn't carry a memory address
+     */
+    public int getMemoryAddress() {
+        if (this.memoryAddress == null) {
+            throw new IllegalStateException("the action " + toString() + " doesn't have a memory address");
+        }
+        return this.memoryAddress;
+    }
+
     @Override
     public boolean equals(final Object other) {
-        return other instanceof Action && ((Action) other).kind == this.kind;
+        return other != null && other instanceof Action && ((Action) other).kind == this.kind
+                && ((Action) other).memoryAddress == this.memoryAddress;
     }
 
     @Override
     public String toString() {
-        return this.kind.name();
+        if (this.memoryAddress == null) {
+            return this.kind.name();
+        } else {
+            return this.kind.name() + "(" + this.memoryAddress + ")";
+        }
     }
 }
