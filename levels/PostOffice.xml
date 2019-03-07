@@ -1,0 +1,17 @@
+<?xml version="1.0">
+	<level>
+		<name>Post Office</name>
+		<memoryAddresses>0</memoryAddresses>
+		<allowedInstructions>
+			<input></input>
+			<output></output>
+			<jump></jump>
+		</allowedInstructions>
+		<solution>
+			<jumptarget>backToInput</jumptarget>
+			<input></input>
+			<output></output>
+			<jump>backToInput</jump>
+		</solution>
+	</level>
+		
