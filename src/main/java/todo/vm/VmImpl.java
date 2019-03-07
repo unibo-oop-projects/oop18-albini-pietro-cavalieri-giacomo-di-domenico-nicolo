@@ -1,0 +1,104 @@
+package todo.vm;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Deque;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Objects;
+
+import todo.vm.exceptions.EmptyValueInOutputException;
+import todo.vm.exceptions.VmRuntimeException;
+import todo.vm.instructions.Instruction;
+
+public class VmImpl implements Vm {
+    private final VmCode code;
+    private final State state;
+
+    public VmImpl(final List<Instruction> program, final List<Value> input) {
+        final VmCodeImpl code = new VmCodeImpl();
+        program.forEach(code::addInstruction);
+        this.code = code;
+        this.state = new State(new ArrayDeque<>(Objects.requireNonNull(input)));
+    }
+
+    @Override
+    public void execute() throws VmRuntimeException {
+        while (!hasFinished()) {
+            step();
+        }
+    }
+
+    @Override
+    public Action step() throws VmRuntimeException {
+        while (!hasFinished()) {
+            final int idx = programCounter();
+            // The program counter is incremented before executing the instruction because
+            // the instruction can override it (for example with a jump).
+            this.state.setRegister(Register.PROGRAM_COUNTER, Value.number(idx + 1));
+            final Action result = this.code.get(idx).execute(this.state, this.code);
+            if (result.getKind() != ActionKind.NONE) {
+                return result;
+            }
+        }
+        return Action.none();
+    }
+
+    @Override
+    public List<Value> getOutput() {
+        return Collections.unmodifiableList(this.state.output);
+    }
+
+    @Override
+    public boolean hasFinished() {
+        return this.state.shouldEnd || programCounter() >= this.code.size();
+    }
+
+    private int programCounter() {
+        final Value register = this.state.getRegister(Register.PROGRAM_COUNTER);
+        return register.isPresent() ? register.asNumber() : 0;
+    }
+
+    private class State implements VmState {
+        private boolean shouldEnd;
+        private final EnumMap<Register, Value> registers;
+        private final Deque<Value> input;
+        private final List<Value> output;
+
+        private State(final Deque<Value> input) {
+            this.shouldEnd = false;
+            this.registers = new EnumMap<>(Register.class);
+            this.input = Objects.requireNonNull(input);
+            this.output = new ArrayList<>();
+        }
+
+        @Override
+        public Value getRegister(final Register register) {
+            return this.registers.containsKey(register) ? this.registers.get(register) : Value.empty();
+        }
+
+        @Override
+        public void setRegister(final Register register, final Value value) {
+            this.registers.put(register, Objects.requireNonNull(value));
+        }
+
+        @Override
+        public Value getInput() {
+            return this.input.size() > 0 ? this.input.removeFirst() : Value.empty();
+        }
+
+        @Override
+        public void addOutput(final Value value) throws VmRuntimeException {
+            if (!Objects.requireNonNull(value).isPresent()) {
+                throw new EmptyValueInOutputException();
+            }
+            this.output.add(value);
+        }
+
+        @Override
+        public void endProgram() {
+            this.shouldEnd = true;
+        }
+    }
+}

@@ -7,6 +7,7 @@ import java.util.List;
 
 import todo.vm.Action;
 import todo.vm.DummyVmState;
+import todo.vm.VmCodeImpl;
 import todo.vm.exceptions.VmRuntimeException;
 
 abstract class BaseInstructionTest {
@@ -18,20 +19,24 @@ abstract class BaseInstructionTest {
         this.state = new DummyVmState();
     }
 
-    protected void fallibleExecute(final Instruction instr) throws VmRuntimeException {
+    protected void fallibleExecute(final Instruction... instructions) throws VmRuntimeException {
         final List<MicroInstruction> microcode = new ArrayList<>();
-        instr.buildMicrocode(microcode::add);
+        final VmCodeImpl code = new VmCodeImpl();
+        for (final Instruction instr : instructions) {
+            instr.buildMicrocode(microcode::add);
+            code.addInstruction(instr);
+        }
         for (final MicroInstruction micro : microcode) {
-            final Action result = micro.execute(this.state);
+            final Action result = micro.execute(this.state, code);
             if (!result.equals(Action.none())) {
                 this.executedActions.add(result);
             }
         }
     }
 
-    protected void execute(final Instruction instr) {
+    protected void execute(final Instruction... instructions) {
         try {
-            fallibleExecute(instr);
+            fallibleExecute(instructions);
         } catch (final VmRuntimeException e) {
             fail(e.toString());
         }
