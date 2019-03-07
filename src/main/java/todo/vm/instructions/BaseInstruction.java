@@ -4,7 +4,8 @@ import todo.utils.Identifiable;
 import todo.utils.UniqueId;
 import todo.utils.UniqueIdGenerator;
 
-abstract class BaseInstruction implements Identifiable, Instruction {
+
+public abstract class BaseInstruction implements Identifiable, Instruction {
     private final UniqueId id;
 
     public BaseInstruction() {
