@@ -14,9 +14,8 @@ import todo.vm.instructions.Input;
 import todo.vm.instructions.Output;
 
 public class LevelTest {
-
-    private static final String LEVEL_1_NAME = "Mail Room";
-    private static final String LEVEL_2_NAME = "Busy Mail Room";
+    private static final String LEVEL_1_NAME = "Post Office";
+    private static final String LEVEL_2_NAME = "Busy Post Office";
     private static final int RANGE = 10;
 
     @Test

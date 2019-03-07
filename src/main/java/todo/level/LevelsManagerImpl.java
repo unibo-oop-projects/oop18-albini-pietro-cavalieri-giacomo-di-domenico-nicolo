@@ -6,14 +6,12 @@ import java.util.NoSuchElementException;
 import java.util.Set;
 
 import todo.level.inputs.RandomNaturalsGenerator;
-import todo.utils.UniqueId;
 import todo.vm.instructions.Input;
 
 /**
  * See {@link LevelsManager}.
  */
 public class LevelsManagerImpl implements LevelsManager {
-
     private final Set<Level> levels;
 
     /**
@@ -24,9 +22,9 @@ public class LevelsManagerImpl implements LevelsManager {
      */
     public LevelsManagerImpl() {
         this.levels = new HashSet<>();
-        this.levels.add(new LevelBuilderImpl("Mail Room", 2, new RandomNaturalsGenerator(10))
+        this.levels.add(new LevelBuilderImpl("Post Office", 2, new RandomNaturalsGenerator(10))
                 .addAllowedInstruction(Input.class).addToSolution(new Input()).build());
-        this.levels.add(new LevelBuilderImpl("Busy Mail Room", 3, new RandomNaturalsGenerator(10))
+        this.levels.add(new LevelBuilderImpl("Busy Post Office", 3, new RandomNaturalsGenerator(10))
                 .addAllowedInstruction(Input.class).addToSolution(new Input()).build());
     }
 
@@ -36,8 +34,8 @@ public class LevelsManagerImpl implements LevelsManager {
     }
 
     @Override
-    public Level getLevel(final UniqueId uniqueId) {
-        return this.levels.stream().filter(lev -> lev.getId().equals(uniqueId)).findFirst()
+    public Level getLevel(final String title) {
+        return this.levels.stream().filter(lev -> lev.getTitle().equals(title)).findFirst()
                 .orElseThrow(NoSuchElementException::new);
     }
 }

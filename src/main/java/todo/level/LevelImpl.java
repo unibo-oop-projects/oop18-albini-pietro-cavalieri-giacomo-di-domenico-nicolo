@@ -8,14 +8,11 @@ import java.util.Optional;
 import java.util.Set;
 
 import todo.level.inputs.InputGenerator;
-import todo.utils.UniqueId;
-import todo.utils.UniqueIdGenerator;
 import todo.vm.Value;
 import todo.vm.instructions.Instruction;
 
 public class LevelImpl implements Level {
     private final String title;
-    private final UniqueId id;
     // reflection used because allowed instructions can't be instances, it would
     // cause problems for instructions with variables
     private final Set<Class<? extends Instruction>> allowedInstructions;
@@ -38,7 +35,6 @@ public class LevelImpl implements Level {
         this.title = title;
         this.allowedInstructions = allowed;
         this.solution = solution;
-        this.id = UniqueIdGenerator.getInstance().next();
         this.memoryAddresses = new ArrayList<>();
         this.inputGenerator = Objects.requireNonNull(inputGenerator);
         values.forEach(opt -> this.memoryAddresses.add(opt.orElseGet(Value::empty)));
@@ -66,8 +62,7 @@ public class LevelImpl implements Level {
 
     @Override
     public boolean equals(final Object other) {
-        return (other instanceof Level) && ((Level) other).getTitle().equals(this.title)
-                && ((Level) other).getMemoryAddresses().equals(this.memoryAddresses);
+        return (other instanceof Level) && ((Level) other).getTitle().equals(this.title);
     }
 
     @Override
@@ -84,11 +79,6 @@ public class LevelImpl implements Level {
         if (condition) {
             throw new IllegalStateException();
         }
-    }
-
-    @Override
-    public UniqueId getId() {
-        return this.id;
     }
 
 }
