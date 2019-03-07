@@ -13,12 +13,13 @@ import todo.vm.exceptions.VmRuntimeException;
 import todo.vm.instructions.Instruction;
 
 public class VmImpl implements Vm {
-    private final Code code;
+    private final VmCode code;
     private final State state;
 
     public VmImpl(final List<Instruction> program, final List<Value> input) {
-        this.code = new Code();
-        program.forEach(this.code::addInstruction);
+        final VmCodeImpl code = new VmCodeImpl();
+        program.forEach(code::addInstruction);
+        this.code = code;
         this.state = new State(new ArrayDeque<>(Objects.requireNonNull(input)));
     }
 
@@ -36,7 +37,7 @@ public class VmImpl implements Vm {
             // The program counter is incremented before executing the instruction because
             // the instruction can override it (for example with a jump).
             this.state.setRegister(Register.PROGRAM_COUNTER, Value.number(idx + 1));
-            final Action result = this.code.get(idx).execute(this.state);
+            final Action result = this.code.get(idx).execute(this.state, this.code);
             if (result.getKind() != ActionKind.NONE) {
                 return result;
             }

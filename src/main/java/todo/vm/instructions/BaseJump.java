@@ -1,0 +1,22 @@
+package todo.vm.instructions;
+
+import todo.vm.MicrocodeBuilder;
+
+abstract class BaseJump extends BaseInstruction {
+    private final Instruction target;
+
+    public BaseJump() {
+        this.target = new JumpTarget();
+    }
+
+    public Instruction getTarget() {
+        return this.target;
+    }
+
+    private static class JumpTarget extends BaseInstruction implements Instruction {
+        @Override
+        public void buildMicrocode(final MicrocodeBuilder builder) {
+            // No microcode is generated for a jump target.
+        }
+    }
+}

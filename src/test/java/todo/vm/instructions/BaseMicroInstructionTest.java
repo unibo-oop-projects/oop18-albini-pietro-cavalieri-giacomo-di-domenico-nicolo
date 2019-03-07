@@ -4,6 +4,7 @@ import static org.junit.Assert.fail;
 
 import todo.vm.Action;
 import todo.vm.DummyVmState;
+import todo.vm.VmCodeImpl;
 import todo.vm.exceptions.VmRuntimeException;
 
 abstract class BaseMicroInstructionTest {
@@ -14,7 +15,9 @@ abstract class BaseMicroInstructionTest {
     }
 
     protected Action fallibleExecute(final MicroInstruction micro) throws VmRuntimeException {
-        return micro.execute(this.state);
+        final VmCodeImpl code = new VmCodeImpl();
+        code.addInstruction(new DummyInstruction(micro));
+        return micro.execute(this.state, code);
     }
 
     protected Action execute(final MicroInstruction micro) {

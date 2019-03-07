@@ -6,6 +6,9 @@ import static org.junit.Assert.assertTrue;
 
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import org.junit.Test;
 
@@ -13,6 +16,7 @@ import todo.vm.exceptions.EmptyValueInOutputException;
 import todo.vm.exceptions.VmRuntimeException;
 import todo.vm.instructions.DummyInstruction;
 import todo.vm.instructions.Input;
+import todo.vm.instructions.Jump;
 import todo.vm.instructions.MicroInstruction;
 import todo.vm.instructions.Output;
 
@@ -39,7 +43,7 @@ public class VmTest {
 
     @Test
     public void testHasFinishedWhenInstructionsEnd() throws VmRuntimeException {
-        testHasFinished(state -> {
+        testHasFinished((state, code) -> {
             state.setRegister(Register.PROGRAM_COUNTER, Value.number(1000));
             return Action.pickInput();
         });
@@ -47,14 +51,14 @@ public class VmTest {
 
     @Test
     public void testHasFinishedWhenEndProgramIsCalled() throws VmRuntimeException {
-        testHasFinished(state -> {
+        testHasFinished((state, code) -> {
             state.endProgram();
             return Action.pickInput();
         });
     }
 
     private void testHasFinished(final MicroInstruction micro) throws VmRuntimeException {
-        final Vm vm = presetDummy(micro, state -> Action.none());
+        final Vm vm = presetDummy(micro, (state, code) -> Action.none());
         assertEquals(Action.pickInput(), vm.step());
         // There is an extra instruction after the custom one, so the execution
         // *shouldn't* be finished. The custom microinstruction executed earlier
@@ -64,7 +68,7 @@ public class VmTest {
 
     @Test
     public void testStateManipulateRegisters() throws VmRuntimeException {
-        presetDummy(state -> {
+        presetDummy((state, code) -> {
             assertEquals(Value.empty(), state.getRegister(Register.MAIN_HAND));
             state.setRegister(Register.MAIN_HAND, Value.number(1));
             assertEquals(Value.number(1), state.getRegister(Register.MAIN_HAND));
@@ -74,7 +78,7 @@ public class VmTest {
 
     @Test(expected = NullPointerException.class)
     public void testStateSetNullRegister() throws VmRuntimeException {
-        presetDummy(state -> {
+        presetDummy((state, code) -> {
             state.setRegister(Register.MAIN_HAND, null);
             return Action.none();
         }).execute();
@@ -82,7 +86,7 @@ public class VmTest {
 
     @Test
     public void testStateGetInput() throws VmRuntimeException {
-        new VmImpl(Arrays.asList(new DummyInstruction(state -> {
+        new VmImpl(Arrays.asList(new DummyInstruction((state, code) -> {
             assertEquals(Value.number(1), state.getInput());
             assertEquals(Value.empty(), state.getInput());
             return Action.none();
@@ -100,13 +104,31 @@ public class VmTest {
     }
 
     private void testStateAddOutput(final Value value) throws VmRuntimeException {
-        final Vm vm = presetDummy(state -> {
+        final Vm vm = presetDummy((state, code) -> {
             state.addOutput(value);
             return Action.none();
         });
         assertTrue(vm.getOutput().isEmpty());
         vm.execute();
         assertEquals(Arrays.asList(value), vm.getOutput());
+    }
+
+    @Test
+    public void testLoop() throws VmRuntimeException {
+        final List<Value> data = IntStream.range(0, 10).mapToObj(n -> Value.number(n)).collect(Collectors.toList());
+        final Jump jump = new Jump();
+        final Vm vm = new VmImpl(Arrays.asList(jump.getTarget(), new Input(), new Output(), jump), data);
+        vm.execute();
+        assertTrue(vm.hasFinished());
+        assertEquals(data, vm.getOutput());
+    }
+
+    @Test
+    public void testJumpOutsideTheProgram() throws VmRuntimeException {
+        final Jump jump = new Jump();
+        final Vm vm = new VmImpl(Arrays.asList(jump, jump.getTarget()), Collections.emptyList());
+        vm.execute();
+        assertTrue(vm.hasFinished());
     }
 
     private Vm presetSimpleIO() {

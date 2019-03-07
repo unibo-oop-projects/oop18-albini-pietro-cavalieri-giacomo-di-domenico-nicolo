@@ -10,9 +10,9 @@ import todo.vm.instructions.MicroInstruction;
 public class CodeTest {
     @Test
     public void testAddInstruction() {
-        final MicroInstruction dummy1 = state -> Action.none();
-        final MicroInstruction dummy2 = state -> Action.none();
-        final Code code = new Code();
+        final MicroInstruction dummy1 = (state, code) -> Action.none();
+        final MicroInstruction dummy2 = (state, code) -> Action.none();
+        final VmCodeImpl code = new VmCodeImpl();
         code.addInstruction(new DummyInstruction(dummy1, dummy2));
         assertEquals(2, code.size());
         assertEquals(dummy1, code.get(0));
@@ -21,7 +21,7 @@ public class CodeTest {
 
     @Test(expected = IllegalArgumentException.class)
     public void testGetOutOfBounds() {
-        final Code code = new Code();
+        final VmCodeImpl code = new VmCodeImpl();
         assertEquals(0, code.size());
         code.get(0);
     }

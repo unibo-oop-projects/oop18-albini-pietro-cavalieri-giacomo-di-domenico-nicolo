@@ -2,6 +2,7 @@ package todo.vm.instructions;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 
 import java.util.Arrays;
@@ -16,6 +17,7 @@ public class InputTest extends BaseInstructionTest {
     @Test
     public void testEquals() {
         assertEquals(new Input(), new Input());
+        assertNotEquals(new Input().getId(), new Input().getId());
     }
 
     @Test
