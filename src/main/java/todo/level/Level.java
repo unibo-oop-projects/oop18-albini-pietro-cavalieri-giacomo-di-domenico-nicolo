@@ -3,6 +3,7 @@ package todo.level;
 import java.util.List;
 import java.util.Set;
 
+import todo.utils.Identifiable;
 import todo.vm.Value;
 import todo.vm.instructions.Instruction;
 
@@ -10,7 +11,7 @@ import todo.vm.instructions.Instruction;
  * This interface models a game's level. It has almost entirely getters for all
  * the level-related informations.
  */
-public interface Level {
+public interface Level extends Identifiable {
     /**
      * @return the level's title
      */
