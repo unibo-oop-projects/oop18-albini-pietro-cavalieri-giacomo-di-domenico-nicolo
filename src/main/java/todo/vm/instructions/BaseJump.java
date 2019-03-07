@@ -2,7 +2,7 @@ package todo.vm.instructions;
 
 import todo.vm.MicrocodeBuilder;
 
-class BaseJump extends BaseInstruction {
+abstract class BaseJump extends BaseInstruction {
     private final Instruction target;
 
     public BaseJump() {

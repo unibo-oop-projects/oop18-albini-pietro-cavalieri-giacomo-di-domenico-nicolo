@@ -5,7 +5,7 @@ import todo.vm.MicrocodeBuilder;
 /**
  * The jump instruction always jumps to the target.
  */
-public class Jump extends BaseJump implements Instruction {
+public class Jump extends BaseJump {
     @Override
     public void buildMicrocode(final MicrocodeBuilder builder) {
         builder.add(new MicroJumpConditionTrue());
