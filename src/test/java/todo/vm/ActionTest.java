@@ -26,12 +26,14 @@ public class ActionTest {
         assertEquals(Action.pickInput().getKind(), ActionKind.PICK_INPUT);
         assertEquals(Action.dropOutput().getKind(), ActionKind.DROP_OUTPUT);
         assertEquals(Action.locateMemoryAddress(0).getKind(), ActionKind.LOCATE_MEMORY_ADDRESS);
+        assertEquals(Action.copyFrom(0).getKind(), ActionKind.COPY_FROM);
         assertEquals(Action.copyTo(0).getKind(), ActionKind.COPY_TO);
     }
 
     @Test
     public void testGetMemoryAddress() {
         assertEquals(Action.locateMemoryAddress(0).getMemoryAddress(), 0);
+        assertEquals(Action.copyFrom(0).getMemoryAddress(), 0);
         assertEquals(Action.copyTo(0).getMemoryAddress(), 0);
     }
 

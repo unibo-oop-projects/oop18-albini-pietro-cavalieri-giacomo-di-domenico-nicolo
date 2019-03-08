@@ -49,6 +49,13 @@ public class Action {
     }
 
     /**
+     * @return an Action representing a memory address being copied to the hand
+     */
+    public static Action copyFrom(final int address) {
+        return new Action(ActionKind.COPY_FROM, address);
+    }
+
+    /**
      * @return an Action representing the hand being copied to the memory address
      */
     public static Action copyTo(final int address) {
