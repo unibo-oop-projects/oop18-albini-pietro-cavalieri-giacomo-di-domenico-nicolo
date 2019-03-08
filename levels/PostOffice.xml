@@ -1,4 +1,4 @@
-<?xml version="1.0">
+<?xml version="1.0" encoding="UTF-8"?>
 	<level>
 		<name>Post Office</name>
 		<memoryAddresses>0</memoryAddresses>
@@ -14,4 +14,3 @@
 			<jump>backToInput</jump>
 		</solution>
 	</level>
-		

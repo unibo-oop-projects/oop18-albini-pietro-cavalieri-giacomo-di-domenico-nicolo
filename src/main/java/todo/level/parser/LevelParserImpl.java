@@ -8,6 +8,7 @@ import javax.xml.parsers.ParserConfigurationException;
 
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
+import org.w3c.dom.NodeList;
 import org.xml.sax.SAXException;
 
 import todo.level.Level;
@@ -29,8 +30,9 @@ public class LevelParserImpl implements LevelParser {
             System.out.println("DocumentBuilder cannot be created under these circumstances");
             e.printStackTrace();
         }
-        final Element root = this.document.getDocumentElement();
-        System.out.println(root.getNodeName());
+        final Element level = this.document.getDocumentElement();
+        final NodeList nodes = level.getChildNodes();
+
         return null;
     }
 
