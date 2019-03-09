@@ -9,7 +9,7 @@ import todo.vm.instructions.Instruction;
 
 /**
  * A LevelController is used to wrap a Level and access its data or modify the
- * current program being written by the user through a {@link ProgramManager}
+ * current program being written by the user through a {@link ProgramManager}.
  */
 public interface LevelController {
     /**
@@ -29,7 +29,7 @@ public interface LevelController {
 
     /**
      * Start the execution of the vm giving it the current program written by the
-     * user
+     * user.
      *
      * @return the {@link ExecutionController} linked to the vm, used to control the
      *         execution of the program

@@ -13,7 +13,7 @@ import todo.vm.Vm;
  */
 public interface ExecutionController {
     /**
-     * Performes the next action the {@link Vm} has to execute
+     * Performes the next action the {@link Vm} has to execute.
      *
      * @return the {@link Action} performed by the {@link Vm}
      * @throws IllegalStateException if called before {@link #stop()}
@@ -21,7 +21,8 @@ public interface ExecutionController {
     Action step();
 
     /**
-     * Stops the execution of the virtual machine
+     * Stops the execution of the virtual machine, making the user no longer able to
+     * use the {@link #step()} method.
      */
     void stop();
 

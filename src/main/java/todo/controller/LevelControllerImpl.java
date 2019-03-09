@@ -4,17 +4,19 @@ import java.util.List;
 import java.util.Set;
 
 import todo.controller.program.ProgramManager;
+import todo.controller.program.ProgramManagerImpl;
 import todo.level.Level;
 import todo.vm.Value;
+import todo.vm.VmImpl;
 import todo.vm.instructions.Instruction;
 
 public class LevelControllerImpl implements LevelController {
+    private final ProgramManager programManager;
     private final Level level;
-    // TODO: private final ProgramManager programManager;
 
     public LevelControllerImpl(final Level level) {
+        this.programManager = new ProgramManagerImpl();
         this.level = level;
-        // TODO: this.programManager = new ProgramManagerImpl();
     }
 
     @Override
@@ -34,14 +36,12 @@ public class LevelControllerImpl implements LevelController {
 
     @Override
     public ExecutionController start() {
-        throw new UnsupportedOperationException();
-        // TODO: return new ExecutionControllerImpl(new VmImpl(this.programManager(),
-        // this.level.getInput()));
+        // TODO: passare l'input all'execution Controller
+        return new ExecutionControllerImpl(new VmImpl(this.programManager.getInstructions(), null));
     }
 
     @Override
     public ProgramManager getProgramManager() {
-        throw new UnsupportedOperationException();
-        // TODO: return this.programManager;
+        return this.programManager;
     }
 }

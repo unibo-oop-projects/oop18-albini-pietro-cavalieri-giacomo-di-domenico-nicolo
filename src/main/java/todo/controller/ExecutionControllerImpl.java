@@ -19,6 +19,9 @@ public class ExecutionControllerImpl implements ExecutionController {
     @Override
     public Action step() {
         // TODO: require !stopped (astrarre in una classe di utility?)
+        if (this.stopped) {
+            throw new IllegalStateException();
+        }
         try {
             return this.vm.step();
         } catch (final VmRuntimeException e) {
