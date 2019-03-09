@@ -13,45 +13,62 @@ import todo.vm.Value;
 import todo.vm.instructions.Instruction;
 
 public class LevelBuilderImpl implements LevelBuilder {
-    private final String title;
+    private String title;
     private final Set<Class<? extends Instruction>> allowedInstructions;
     private final List<Instruction> solution;
     private final List<Optional<Value>> addressesValues;
-    private final InputGenerator inputGenerator;
+    private InputGenerator inputGenerator;
     private boolean alreadyBuilt = false;
 
-    public LevelBuilderImpl(final String title, final int memoryAddresses, final InputGenerator generator) {
-        if (memoryAddresses < 0) {
-            throw new IllegalArgumentException();
-        }
-        this.title = Objects.requireNonNull(title);
+    public LevelBuilderImpl() {
         this.allowedInstructions = new HashSet<>();
         this.solution = new ArrayList<>();
         this.addressesValues = new ArrayList<>();
-        this.inputGenerator = Objects.requireNonNull(generator);
-        IntStream.range(0, memoryAddresses).forEach(i -> this.addressesValues.add(Optional.empty()));
     }
 
     @Override
-    public LevelBuilderImpl addAllowedInstruction(final Class<? extends Instruction> instruction) {
+    public LevelBuilder addAllowedInstruction(final Class<? extends Instruction> instruction) {
         this.allowedInstructions.add(Objects.requireNonNull(instruction));
         return this;
     }
 
     @Override
-    public LevelBuilderImpl addToSolution(final Instruction solution) {
+    public LevelBuilder addToSolution(final Instruction solution) {
         this.solution.add(Objects.requireNonNull(solution));
         return this;
     }
 
     @Override
-    public LevelBuilderImpl addValueToAddress(final Value value, final int index) {
+    public LevelBuilder addValueToAddress(final Value value, final int index) {
         this.addressesValues.set(index, Optional.of(value));
         return this;
     }
 
     @Override
+    public LevelBuilder setTitle(final String title) {
+        this.title = Objects.requireNonNull(title);
+        return this;
+    }
+
+    @Override
+    public LevelBuilder setInputGenerator(final InputGenerator generator) {
+        this.inputGenerator = Objects.requireNonNull(generator);
+        return this;
+    }
+
+    @Override
+    public LevelBuilder setMemoryAddressesCount(final int memoryAddresses) {
+        if (memoryAddresses < 0) {
+            throw new IllegalArgumentException();
+        }
+        IntStream.range(0, memoryAddresses).forEach(i -> this.addressesValues.add(Optional.empty()));
+        return this;
+    }
+
+    @Override
     public Level build() {
+        Objects.requireNonNull(this.title);
+        Objects.requireNonNull(this.inputGenerator);
         if (this.alreadyBuilt) {
             throw new UnsupportedOperationException("Can't build twice with the same Builder");
         }

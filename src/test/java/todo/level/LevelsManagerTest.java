@@ -18,22 +18,22 @@ public class LevelsManagerTest {
     public void testAllLevels() {
         assertThat(new LevelsManagerImpl().getAllLevels(),
                 hasItems(
-                        new LevelBuilderImpl(LEVEL_1_TITLE, 2, new RandomNaturalsGenerator(RANGE))
+                        new LevelBuilderImpl().setTitle(LEVEL_1_TITLE).setMemoryAddressesCount(2)
+                                .setInputGenerator(new RandomNaturalsGenerator(RANGE))
                                 .addAllowedInstruction(Input.class).addToSolution(new Input()).build(),
-                        new LevelBuilderImpl(LEVEL_2_TITLE, 3, new RandomNaturalsGenerator(RANGE))
+                        new LevelBuilderImpl().setTitle(LEVEL_2_TITLE).setMemoryAddressesCount(3)
+                                .setInputGenerator(new RandomNaturalsGenerator(RANGE))
                                 .addAllowedInstruction(Input.class).addToSolution(new Input()).build()));
     }
 
     @Test
     public void testGetLevel() {
         final LevelsManager levels = new LevelsManagerImpl();
-        assertEquals(
-                new LevelBuilderImpl(LEVEL_1_TITLE, 2, new RandomNaturalsGenerator(RANGE))
-                        .addAllowedInstruction(Input.class).addToSolution(new Input()).build(),
-                levels.getLevel(LEVEL_1_TITLE));
-        assertEquals(
-                new LevelBuilderImpl(LEVEL_2_TITLE, 3, new RandomNaturalsGenerator(RANGE))
-                        .addAllowedInstruction(Input.class).addToSolution(new Input()).build(),
-                levels.getLevel(LEVEL_2_TITLE));
+        assertEquals(new LevelBuilderImpl().setTitle(LEVEL_1_TITLE).setMemoryAddressesCount(2)
+                .setInputGenerator(new RandomNaturalsGenerator(RANGE)).addAllowedInstruction(Input.class)
+                .addToSolution(new Input()).build(), levels.getLevel(LEVEL_1_TITLE));
+        assertEquals(new LevelBuilderImpl().setTitle(LEVEL_2_TITLE).setMemoryAddressesCount(3)
+                .setInputGenerator(new RandomNaturalsGenerator(RANGE)).addAllowedInstruction(Input.class)
+                .addToSolution(new Input()).build(), levels.getLevel(LEVEL_2_TITLE));
     }
 }

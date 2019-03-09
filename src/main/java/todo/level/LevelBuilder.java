@@ -1,6 +1,7 @@
 
 package todo.level;
 
+import todo.level.inputs.InputGenerator;
 import todo.vm.Value;
 import todo.vm.instructions.Instruction;
 
@@ -11,6 +12,24 @@ import todo.vm.instructions.Instruction;
  * instructions/solution, or to set the memory addresses values.
  */
 public interface LevelBuilder {
+    /**
+     * @param title the title for this level
+     * @return this {@link LevelBuilder}
+     */
+    LevelBuilder setTitle(String title);
+
+    /**
+     * @param generator the {@link InputGenerator} for this level
+     * @return this {@link LevelBuilder}
+     */
+    LevelBuilder setInputGenerator(InputGenerator generator);
+
+    /**
+     * @param memoryAddresses the number of memory addresses for this level
+     * @return this {@link LevelBuilder}
+     */
+    LevelBuilder setMemoryAddressesCount(int memoryAddresses);
+
     /**
      * @param instruction class of the instruction to be added to the allowed list
      * @return this {@link LevelBuilder}
