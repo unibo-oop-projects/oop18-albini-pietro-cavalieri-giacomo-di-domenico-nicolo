@@ -13,12 +13,32 @@ import todo.vm.Value;
  */
 public class RandomNaturalsGenerator implements InputGenerator {
 
-    private final static int RANGE = 12;
+    private int size;
+    private int minValue;
+    private int maxValue;
 
     @Override
-    public List<Value> getNewInput(final int limit) {
-        return IntStream.range(0, RANGE).map(i -> new Random().nextInt(limit)).mapToObj(Value::number)
-                .collect(Collectors.toList());
+    public List<Value> getNewInput() {
+        require(this.size > 0, new IllegalStateException());
+        require(this.maxValue > this.minValue, new IllegalStateException());
+        return IntStream.generate(() -> new Random().nextInt(this.maxValue - this.minValue + 1) + this.minValue)
+                .limit(this.size).mapToObj(Value::number).collect(Collectors.toList());
     }
 
+    @Override
+    public void setSize(final int size) {
+        this.size = size;
+    }
+
+    @Override
+    public void setRange(final int min, final int max) {
+        this.minValue = min;
+        this.maxValue = max;
+    }
+
+    private void require(final boolean condition, final RuntimeException exception) {
+        if (!condition) {
+            throw exception;
+        }
+    }
 }

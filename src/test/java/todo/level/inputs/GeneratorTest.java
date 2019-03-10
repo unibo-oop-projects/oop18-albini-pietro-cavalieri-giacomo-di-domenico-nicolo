@@ -21,7 +21,7 @@ public class GeneratorTest {
                 .setInputGenerator(new RandomNaturalsGenerator()).addAllowedInstruction(Input.class)
                 .addAllowedInstruction(Output.class).addToSolution(new Input()).addToSolution(new Output())
                 .addValueToAddress(Value.number(0), 0).build();
-        lev.getInput(50).stream().map(Value::asNumber).forEach(nat -> {
+        lev.getInput().stream().map(Value::asNumber).forEach(nat -> {
             assertTrue(nat >= NATURAL_MIN && nat <= 12);
         });
     }
@@ -29,9 +29,9 @@ public class GeneratorTest {
     @Test
     public void testZeroTerminatedStrings() {
         final Level lev = new LevelBuilderImpl().setTitle("Post Office").setMemoryAddressesCount(2)
-                .setInputGenerator(new ZeroTerminatedStringsGenerator(10)).addAllowedInstruction(Input.class)
+                .setInputGenerator(new ZeroTerminatedStringsGenerator()).addAllowedInstruction(Input.class)
                 .addToSolution(new Input()).build();
-        final List<Value> input = lev.getInput(3);
+        final List<Value> input = lev.getInput();
         System.out.println(input);
         assertTrue(input.size() == 12);
         assertTrue(input.stream().filter(val -> val.equals(Value.number(0))).count() == 3);

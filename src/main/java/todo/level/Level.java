@@ -32,8 +32,7 @@ public interface Level {
     List<Instruction> getSolution();
 
     /**
-     * @param limit the number of series of inputs requested
      * @return a new list of inputs for this specific level
      */
-    List<Value> getInput(int limit);
+    List<Value> getInput();
 }

@@ -71,8 +71,8 @@ public class LevelImpl implements Level {
     }
 
     @Override
-    public List<Value> getInput(final int limit) {
-        return this.inputGenerator.getNewInput(limit);
+    public List<Value> getInput() {
+        return this.inputGenerator.getNewInput();
     }
 
     private void checkArgument(final boolean condition) {

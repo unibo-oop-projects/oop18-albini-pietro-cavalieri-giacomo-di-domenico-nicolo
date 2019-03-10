@@ -17,7 +17,6 @@ public class LevelParserTest {
     public static void main(final String... strings) {
         final LevelParser parser = new LevelParserImpl();
         try {
-            System.out.println(InputType.RANDOM_NATURALS);
             final Level lev = parser.parseLevel(HOME + SEPARATOR + "eclipse-workspace" + SEPARATOR + "todo" + SEPARATOR
                     + "levels" + SEPARATOR + FILE_NAME);
             System.out.println(lev);

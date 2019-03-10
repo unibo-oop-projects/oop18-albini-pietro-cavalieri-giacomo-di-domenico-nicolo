@@ -2,7 +2,7 @@
 	<level>
 		<title>Post Office</title>
 		<memoryAddresses>0</memoryAddresses>
-		<inputGenerator>Random naturals generator</inputGenerator>
+		<inputGenerator size="12" first ="1" last ="20">Random naturals generator</inputGenerator>
 		<allowedInstructions>
 			<instruction>Input</instruction>
 			<instruction>Output</instruction>
