@@ -2,38 +2,33 @@ package todo.level.parser;
 
 import java.io.IOException;
 
-import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
 
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
-import org.w3c.dom.NodeList;
 import org.xml.sax.SAXException;
 
 import todo.level.Level;
+import todo.level.LevelBuilder;
+import todo.level.LevelBuilderImpl;
 
 public class LevelParserImpl implements LevelParser {
 
     private Document document;
+    private LevelBuilder builder;
 
     @Override
-    public Level parseLevel(final String filePath) throws IOException {
-        final DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-        try {
-            final DocumentBuilder builder = factory.newDocumentBuilder();
-            this.document = builder.parse(filePath);
-        } catch (final SAXException e) {
-            System.out.println("An error occured whilst parsing");
-            e.printStackTrace();
-        } catch (final ParserConfigurationException e) {
-            System.out.println("DocumentBuilder cannot be created under these circumstances");
-            e.printStackTrace();
-        }
+    public Level parseLevel(final String filePath) throws IOException, ParserConfigurationException, SAXException {
+        this.builder = new LevelBuilderImpl();
+        this.document = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(filePath);
         final Element level = this.document.getDocumentElement();
-        final NodeList nodes = level.getChildNodes();
 
-        return null;
+        this.builder.setTitle(level.getElementsByTagName("title").item(0).getTextContent());
+        this.builder.setMemoryAddressesCount(
+                Integer.parseInt(level.getElementsByTagName("memoryAddresses").item(0).getTextContent()));
+
+        return this.builder.build();
     }
 
 }

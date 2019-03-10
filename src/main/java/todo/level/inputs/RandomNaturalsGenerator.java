@@ -13,15 +13,12 @@ import todo.vm.Value;
  */
 public class RandomNaturalsGenerator implements InputGenerator {
 
-    private final int range;
-
-    public RandomNaturalsGenerator(final int range) {
-        this.range = range;
-    }
+    private final static int RANGE = 12;
 
     @Override
     public List<Value> getNewInput(final int limit) {
-        return IntStream.range(0, limit).map(i -> new Random().nextInt(this.range)).mapToObj(Value::number)
+        return IntStream.range(0, RANGE).map(i -> new Random().nextInt(limit)).mapToObj(Value::number)
                 .collect(Collectors.toList());
     }
+
 }

@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 	<level>
-		<name>Post Office</name>
+		<title>Post Office</title>
 		<memoryAddresses>0</memoryAddresses>
-		<inputGenerator>randomNaturals</inputGenerator>
+		<inputGenerator>Random naturals generator</inputGenerator>
 		<allowedInstructions>
-			<input></input>
-			<output></output>
-			<jump></jump>
+			<instruction>Input</instruction>
+			<instruction>Output</instruction>
+			<instruction>Jump</instruction>
 		</allowedInstructions>
 		<solution>
-			<jumptarget>backToInput</jumptarget>
-			<input></input>
-			<output></output>
-			<jump>backToInput</jump>
+			<instruction>Target="back to input"</instruction>
+			<instruction>Input</instruction>
+			<instruction>Output</instruction>
+			<instruction>Jump="back to input"</instruction>
 		</solution>
 	</level>
