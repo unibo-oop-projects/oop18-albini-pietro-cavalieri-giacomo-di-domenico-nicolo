@@ -30,7 +30,7 @@ public class Vector2InterpolateTask implements LoopableTask {
             final float duration, final Interpolation interpolation) {
         this.current = from.cpy();
         this.delegate = new InterpolateTask<Vector2>(
-                (f, t, a, i) -> this.current.set(i.apply(f.x, t.x, a), i.apply(f.y, t.y, a)), from, to, setter,
+                (f, t, a, i) -> this.current.set(i.apply(f.x, t.x, a), i.apply(f.y, t.y, a)).cpy(), from, to, setter,
                 duration, interpolation);
     }
 
