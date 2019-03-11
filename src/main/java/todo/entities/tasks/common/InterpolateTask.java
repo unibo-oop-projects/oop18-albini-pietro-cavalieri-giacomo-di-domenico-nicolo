@@ -3,13 +3,15 @@ package todo.entities.tasks.common;
 import java.util.function.Consumer;
 
 import com.badlogic.gdx.math.Interpolation;
+import com.badlogic.gdx.math.Vector2;
 
 import todo.entities.tasks.LoopableTask;
 
 /**
  * This class represents a generic task that interpolates between two generic
- * values. For interpolating vector, use the more optimized
- * {@link Vector2InterpolateTask}.
+ * values. For interpolating {@link Vector2}, use the more optimized
+ * {@link Vector2InterpolateTask}. For interpolating floats, you can use the
+ * simplified {@link FloatInterpolateTask}.
  *
  * @param <T> is the type to be interpolated
  */
