@@ -4,6 +4,8 @@ import java.util.Optional;
 
 import com.badlogic.gdx.math.Vector2;
 
+import todo.utils.Identifiable;
+
 /**
  * This interface represents an entity that has absolute and relative position,
  * rotation and scale. An entity can be a parent of another entity. In case the
@@ -11,7 +13,7 @@ import com.badlogic.gdx.math.Vector2;
  * one. When changing the relationships between entities, their absolute
  * transform remains unchanged.
  */
-public interface Entity extends Updateable {
+public interface Entity extends Updateable, Identifiable {
     /**
      * @return the absolute position
      */
@@ -89,4 +91,12 @@ public interface Entity extends Updateable {
      * Remove the parent (if any) from this entity.
      */
     void removeParent();
+
+    /**
+     * Visit this entity with the specified {@link EntityVisitor}.
+     *
+     * @param visitor is the visitor of the entity
+     * @return the value returned by the visitor
+     */
+    <T> T visit(EntityVisitor<T> visitor);
 }

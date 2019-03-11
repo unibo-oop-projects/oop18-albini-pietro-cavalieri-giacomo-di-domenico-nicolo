@@ -1,12 +1,12 @@
-/**
- *
- */
 package todo.entities;
 
 import java.util.Objects;
 import java.util.Optional;
 
 import com.badlogic.gdx.math.Vector2;
+
+import todo.utils.UniqueId;
+import todo.utils.UniqueIdGenerator;
 
 /**
  * This class represents the base skeleton for an entity.
@@ -16,9 +16,10 @@ public abstract class BaseEntity implements Entity {
     private float rotation;
     private Vector2 scale;
     private Optional<Entity> parent;
+    private final UniqueId id;
 
     protected BaseEntity() {
-
+        this.id = UniqueIdGenerator.getInstance().next();
     }
 
     /**
@@ -158,7 +159,39 @@ public abstract class BaseEntity implements Entity {
         this.parent = Optional.empty();
     }
 
-    public static abstract class Builder<B extends Builder<B, T>, T extends BaseEntity> {
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public UniqueId getId() {
+        return this.id;
+    }
+
+    @Override
+    public int hashCode() {
+        return this.id.hashCode();
+    }
+
+    @Override
+    public boolean equals(final Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (obj == null || !(obj instanceof BaseEntity)) {
+            return false;
+        }
+        final BaseEntity other = (BaseEntity) obj;
+        return other.id.equals(this.id);
+    }
+
+    /**
+     * This abstract class is used to build a specific type of entity.
+     *
+     * @param <S> is the self type
+     * @param <E> is the entity type to be spawned
+     */
+    public static abstract class Builder<S extends Builder<? extends S, E>, E extends Entity>
+            implements EntityBuilder<S, E> {
         private static Vector2 ONE = new Vector2(1, 1);
 
         private Vector2 position = Vector2.Zero;
@@ -169,51 +202,88 @@ public abstract class BaseEntity implements Entity {
         private boolean isScaleRelative = false;
         private Optional<Entity> parent = Optional.empty();
 
-        public final B position(final Vector2 position) {
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        @SuppressWarnings(value = "unchecked")
+        public final S position(final Vector2 position) {
             this.position = position;
             this.isPositionRelative = false;
-            return (B) this;
+            return (S) this;
         }
 
-        public final B rotation(final float radians) {
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        @SuppressWarnings(value = "unchecked")
+        public final S rotation(final float radians) {
             this.rotation = radians;
             this.isRotationRelative = false;
-            return (B) this;
+            return (S) this;
         }
 
-        public final B scale(final Vector2 scale) {
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        @SuppressWarnings(value = "unchecked")
+        public final S scale(final Vector2 scale) {
             this.scale = scale;
             this.isScaleRelative = false;
-            return (B) this;
+            return (S) this;
         }
 
-        public final B relativePosition(final Vector2 position) {
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        @SuppressWarnings(value = "unchecked")
+        public final S relativePosition(final Vector2 position) {
             this.position = position;
             this.isPositionRelative = true;
-            return (B) this;
+            return (S) this;
         }
 
-        public final B relativeRotation(final float radians) {
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        @SuppressWarnings(value = "unchecked")
+        public final S relativeRotation(final float radians) {
             this.rotation = radians;
             this.isRotationRelative = true;
-            return (B) this;
+            return (S) this;
         }
 
-        public final B relativeScale(final Vector2 scale) {
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        @SuppressWarnings(value = "unchecked")
+        public final S relativeScale(final Vector2 scale) {
             this.scale = scale;
             this.isScaleRelative = true;
-            return (B) this;
+            return (S) this;
         }
 
-        public final B parent(final Entity parent) {
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        @SuppressWarnings(value = "unchecked")
+        public final S parent(final Entity parent) {
             this.parent = Optional.of(parent);
-            return (B) this;
+            return (S) this;
         }
 
-        protected abstract T callConstructor();
-
-        public T build() {
-            final T built = callConstructor();
+        /**
+         * {@inheritDoc}
+         */
+        @Override
+        public E build() {
+            E built = callConstructor();
             if (this.parent.isPresent()) {
                 built.setParent(this.parent.get());
             }
@@ -232,7 +302,29 @@ public abstract class BaseEntity implements Entity {
             } else {
                 built.setScale(this.scale);
             }
+            built = additionalBuild(built);
             return built;
+        }
+
+        /**
+         * This abstract method must call the desired entity type constructor, to
+         * overcome the limitations of type erasure.
+         *
+         * @return the desired entity instance
+         */
+        protected abstract E callConstructor();
+
+        /**
+         * This method can be overridden to add additional steps after the base build
+         * process. If not overridden, this method will not change the entity's
+         * properties.
+         *
+         * @param entity is the input entity
+         * @return is the modified entity
+         */
+        protected E additionalBuild(final E entity) {
+            // Do nothing
+            return entity;
         }
     }
 }
