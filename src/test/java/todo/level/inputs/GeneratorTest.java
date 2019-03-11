@@ -29,7 +29,7 @@ public class GeneratorTest {
     @Test
     public void testZeroTerminatedStrings() {
         final Level lev = new LevelBuilderImpl().setTitle("Post Office").setMemoryAddressesCount(2)
-                .setInputGenerator(new ZeroTerminatedStringsGenerator()).addAllowedInstruction(Input.class)
+                .setInputGenerator(new ZeroTerminatedNumbersGenerator()).addAllowedInstruction(Input.class)
                 .addToSolution(new Input()).build();
         final List<Value> input = lev.getInput();
         System.out.println(input);

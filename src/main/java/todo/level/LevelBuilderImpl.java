@@ -58,7 +58,7 @@ public class LevelBuilderImpl implements LevelBuilder {
 
     @Override
     public LevelBuilder setMemoryAddressesCount(final int memoryAddresses) {
-        if (memoryAddresses < 0) {
+        if (Objects.requireNonNull(memoryAddresses) < 0) {
             throw new IllegalArgumentException();
         }
         IntStream.range(0, memoryAddresses).forEach(i -> this.addressesValues.add(Optional.empty()));

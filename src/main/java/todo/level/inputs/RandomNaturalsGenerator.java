@@ -25,14 +25,28 @@ public class RandomNaturalsGenerator implements InputGenerator {
                 .limit(this.size).mapToObj(Value::number).collect(Collectors.toList());
     }
 
-    @Override
+    /**
+     * @param size set the number of {@link Value} to be generated
+     */
     public void setSize(final int size) {
         this.size = size;
     }
 
-    @Override
-    public void setRange(final int min, final int max) {
+    /**
+     * Set the minimum {@link Value} to be generated
+     *
+     * @param min the minimum valid {@link Value}
+     */
+    public void setMin(final int min) {
         this.minValue = min;
+    }
+
+    /**
+     * Set the maximum {@link Value} to be generated
+     *
+     * @param max the maximum valid {@link Value}
+     */
+    public void setMax(final int max) {
         this.maxValue = max;
     }
 
