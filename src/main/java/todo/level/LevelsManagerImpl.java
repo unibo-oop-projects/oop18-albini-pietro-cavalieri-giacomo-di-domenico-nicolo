@@ -22,10 +22,10 @@ public class LevelsManagerImpl implements LevelsManager {
      */
     public LevelsManagerImpl() {
         this.levels = new HashSet<>();
-        this.levels.add(new LevelBuilderImpl().setTitle("Post Office").setMemoryAddressesCount(0)
+        this.levels.add(new LevelImpl.LevelBuilder().setTitle("Post Office").setMemoryAddressesCount(0)
                 .setInputGenerator(new RandomNaturalsGenerator()).addAllowedInstruction(Input.class)
                 .addToSolution(new Input()).build());
-        this.levels.add(new LevelBuilderImpl().setTitle("Busy Post Office").setMemoryAddressesCount(3)
+        this.levels.add(new LevelImpl.LevelBuilder().setTitle("Busy Post Office").setMemoryAddressesCount(3)
                 .setInputGenerator(new RandomNaturalsGenerator()).addAllowedInstruction(Input.class)
                 .addToSolution(new Input()).build());
     }

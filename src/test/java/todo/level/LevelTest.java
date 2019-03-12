@@ -9,6 +9,7 @@ import java.util.HashSet;
 
 import org.junit.Test;
 
+import todo.level.LevelImpl.LevelBuilder;
 import todo.level.inputs.RandomNaturalsGenerator;
 import todo.vm.Value;
 import todo.vm.instructions.Input;
@@ -19,7 +20,7 @@ public class LevelTest {
     private static final String LEVEL_2_NAME = "Busy Post Office";
 
     private LevelBuilder genericLevelBuilder() {
-        return new LevelBuilderImpl().setTitle(LEVEL_1_NAME).setMemoryAddressesCount(1)
+        return new LevelBuilder().setTitle(LEVEL_1_NAME).setMemoryAddressesCount(1)
                 .setInputGenerator(new RandomNaturalsGenerator());
     }
 
@@ -40,7 +41,7 @@ public class LevelTest {
                 .addToSolution(new Input()).build();
         final Level lev2 = genericLevelBuilder().addAllowedInstruction(Input.class).addAllowedInstruction(Output.class)
                 .addToSolution(new Input()).build();
-        final Level lev3 = new LevelBuilderImpl().setTitle(LEVEL_2_NAME).setMemoryAddressesCount(3)
+        final Level lev3 = new LevelBuilder().setTitle(LEVEL_2_NAME).setMemoryAddressesCount(3)
                 .setInputGenerator(new RandomNaturalsGenerator()).addAllowedInstruction(Input.class)
                 .addAllowedInstruction(Output.class).addToSolution(new Input()).build();
         assertEquals(lev1, lev2);
@@ -57,7 +58,7 @@ public class LevelTest {
 
     @Test
     public void testEmptyMemoryAddresses() {
-        final Level lev = new LevelBuilderImpl().setTitle(LEVEL_1_NAME).setMemoryAddressesCount(0)
+        final Level lev = new LevelBuilder().setTitle(LEVEL_1_NAME).setMemoryAddressesCount(0)
                 .setInputGenerator(new RandomNaturalsGenerator()).addAllowedInstruction(Input.class)
                 .addToSolution(new Input()).build();
         assertTrue(lev.getMemoryAddresses().isEmpty());
@@ -65,7 +66,7 @@ public class LevelTest {
 
     @Test(expected = IndexOutOfBoundsException.class)
     public void testEmptyMemoryAdressesCantAdd() {
-        new LevelBuilderImpl().setTitle(LEVEL_1_NAME).setMemoryAddressesCount(0)
+        new LevelBuilder().setTitle(LEVEL_1_NAME).setMemoryAddressesCount(0)
                 .setInputGenerator(new RandomNaturalsGenerator()).addAllowedInstruction(Input.class)
                 .addToSolution(new Input()).addValueToAddress(Value.number(0), 0).build();
     }
@@ -81,7 +82,7 @@ public class LevelTest {
 
     @Test(expected = IllegalArgumentException.class)
     public void testExceptionOnRegister() {
-        new LevelBuilderImpl().setTitle(LEVEL_1_NAME).setMemoryAddressesCount(-5)
+        new LevelBuilder().setTitle(LEVEL_1_NAME).setMemoryAddressesCount(-5)
                 .setInputGenerator(new RandomNaturalsGenerator());
     }
 

@@ -22,6 +22,11 @@ public interface Level {
     List<Value> getMemoryAddresses();
 
     /**
+     * @return a description for this level, with the task to be completed
+     */
+    String getDescription();
+
+    /**
      * @return this level's list of allowed instructions
      */
     Set<Class<? extends Instruction>> getAllowedInstructions();

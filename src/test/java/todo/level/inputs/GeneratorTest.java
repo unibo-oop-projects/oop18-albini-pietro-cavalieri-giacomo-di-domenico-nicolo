@@ -7,7 +7,7 @@ import java.util.List;
 import org.junit.Test;
 
 import todo.level.Level;
-import todo.level.LevelBuilderImpl;
+import todo.level.LevelImpl.LevelBuilder;
 import todo.vm.Value;
 import todo.vm.instructions.Input;
 import todo.vm.instructions.Output;
@@ -17,7 +17,7 @@ public class GeneratorTest {
 
     @Test
     public void testNaturalGenerator() {
-        final Level lev = new LevelBuilderImpl().setTitle("Post Office").setMemoryAddressesCount(1)
+        final Level lev = new LevelBuilder().setTitle("Post Office").setMemoryAddressesCount(1)
                 .setInputGenerator(new RandomNaturalsGenerator()).addAllowedInstruction(Input.class)
                 .addAllowedInstruction(Output.class).addToSolution(new Input()).addToSolution(new Output())
                 .addValueToAddress(Value.number(0), 0).build();
@@ -28,7 +28,7 @@ public class GeneratorTest {
 
     @Test
     public void testZeroTerminatedStrings() {
-        final Level lev = new LevelBuilderImpl().setTitle("Post Office").setMemoryAddressesCount(2)
+        final Level lev = new LevelBuilder().setTitle("Post Office").setMemoryAddressesCount(2)
                 .setInputGenerator(new ZeroTerminatedNumbersGenerator()).addAllowedInstruction(Input.class)
                 .addToSolution(new Input()).build();
         final List<Value> input = lev.getInput();

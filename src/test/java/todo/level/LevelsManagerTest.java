@@ -6,6 +6,7 @@ import static org.junit.Assert.assertThat;
 
 import org.junit.Test;
 
+import todo.level.LevelImpl.LevelBuilder;
 import todo.level.inputs.RandomNaturalsGenerator;
 import todo.vm.instructions.Input;
 
@@ -17,10 +18,10 @@ public class LevelsManagerTest {
     public void testAllLevels() {
         assertThat(new LevelsManagerImpl().getAllLevels(),
                 hasItems(
-                        new LevelBuilderImpl().setTitle(LEVEL_1_TITLE).setMemoryAddressesCount(2)
+                        new LevelBuilder().setTitle(LEVEL_1_TITLE).setMemoryAddressesCount(2)
                                 .setInputGenerator(new RandomNaturalsGenerator()).addAllowedInstruction(Input.class)
                                 .addToSolution(new Input()).build(),
-                        new LevelBuilderImpl().setTitle(LEVEL_2_TITLE).setMemoryAddressesCount(3)
+                        new LevelBuilder().setTitle(LEVEL_2_TITLE).setMemoryAddressesCount(3)
                                 .setInputGenerator(new RandomNaturalsGenerator()).addAllowedInstruction(Input.class)
                                 .addToSolution(new Input()).build()));
     }
@@ -28,10 +29,10 @@ public class LevelsManagerTest {
     @Test
     public void testGetLevel() {
         final LevelsManager levels = new LevelsManagerImpl();
-        assertEquals(new LevelBuilderImpl().setTitle(LEVEL_1_TITLE).setMemoryAddressesCount(2)
+        assertEquals(new LevelBuilder().setTitle(LEVEL_1_TITLE).setMemoryAddressesCount(2)
                 .setInputGenerator(new RandomNaturalsGenerator()).addAllowedInstruction(Input.class)
                 .addToSolution(new Input()).build(), levels.getLevel(LEVEL_1_TITLE));
-        assertEquals(new LevelBuilderImpl().setTitle(LEVEL_2_TITLE).setMemoryAddressesCount(3)
+        assertEquals(new LevelBuilder().setTitle(LEVEL_2_TITLE).setMemoryAddressesCount(3)
                 .setInputGenerator(new RandomNaturalsGenerator()).addAllowedInstruction(Input.class)
                 .addToSolution(new Input()).build(), levels.getLevel(LEVEL_2_TITLE));
     }

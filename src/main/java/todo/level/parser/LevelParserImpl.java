@@ -15,8 +15,7 @@ import org.w3c.dom.NodeList;
 import org.xml.sax.SAXException;
 
 import todo.level.Level;
-import todo.level.LevelBuilder;
-import todo.level.LevelBuilderImpl;
+import todo.level.LevelImpl.LevelBuilder;
 import todo.level.inputs.InputGenerator;
 
 public class LevelParserImpl implements LevelParser {
@@ -30,7 +29,7 @@ public class LevelParserImpl implements LevelParser {
     @Override
     public Level parseLevel(final String filePath) throws LevelParsingException {
         init(filePath);
-        parseTitleAndMemoryAddresses();
+        parseSimpleInformations();
         parseInputGenerator();
         parseAllowedInstructions();
         return this.builder.build();
@@ -39,7 +38,7 @@ public class LevelParserImpl implements LevelParser {
     private void init(final String pathfile) throws LevelParsingException {
         // New builder and Element for the level
         try {
-            this.builder = new LevelBuilderImpl();
+            this.builder = new LevelBuilder();
             this.document = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(pathfile);
             this.level = this.document.getDocumentElement();
         } catch (final ParserConfigurationException e) {
@@ -53,16 +52,19 @@ public class LevelParserImpl implements LevelParser {
         }
     }
 
-    private void parseTitleAndMemoryAddresses() {
-        // Setting of title and memory addresses, null is actually safe because it is
-        // blocked in the builder
+    private void parseSimpleInformations() {
+        // Setting of title, memory addresses and description. null is actually safe
+        // because it is blocked in the builder
         final Node titleNode = this.level.getElementsByTagName("title").item(0);
-        this.builder.setTitle(
-                titleNode.getNodeType() == Node.ELEMENT_NODE ? ((Element) titleNode).getAttribute("ref") : null);
+        this.builder.setTitle(getAttributeForNode(titleNode));
         final Node addressesNode = this.level.getElementsByTagName("memoryAddresses").item(0);
-        this.builder.setMemoryAddressesCount(addressesNode.getNodeType() == Node.ELEMENT_NODE
-                ? Integer.parseInt(((Element) addressesNode).getAttribute("ref"))
-                : null);
+        this.builder.setMemoryAddressesCount(Integer.parseInt(getAttributeForNode(addressesNode)));
+        final Node descriptionNode = this.level.getElementsByTagName("description").item(0);
+        this.builder.setDescription(getAttributeForNode(descriptionNode));
+    }
+
+    private String getAttributeForNode(final Node parameterNode) {
+        return parameterNode.getNodeType() == Node.ELEMENT_NODE ? ((Element) parameterNode).getAttribute("ref") : null;
     }
 
     private void parseInputGenerator() throws LevelParsingException {
@@ -107,7 +109,6 @@ public class LevelParserImpl implements LevelParser {
                         .findFirst().orElseThrow(NoSuchElementException::new);
                 this.builder.addAllowedInstruction(type.getInstruction().getClass());
             }
-
         }
     }
 }
