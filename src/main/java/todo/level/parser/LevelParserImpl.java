@@ -11,6 +11,7 @@ import javax.xml.parsers.ParserConfigurationException;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
+import org.w3c.dom.NodeList;
 import org.xml.sax.SAXException;
 
 import todo.level.Level;
@@ -31,6 +32,7 @@ public class LevelParserImpl implements LevelParser {
         init(filePath);
         parseTitleAndMemoryAddresses();
         parseInputGenerator();
+        parseAllowedInstructions();
         return this.builder.build();
     }
 
@@ -54,7 +56,6 @@ public class LevelParserImpl implements LevelParser {
     private void parseTitleAndMemoryAddresses() {
         // Setting of title and memory addresses, null is actually safe because it is
         // blocked in the builder
-//        this.builder.setTitle(this.level.getElementsByTagName("title").item(0).getTextContent());
         final Node titleNode = this.level.getElementsByTagName("title").item(0);
         this.builder.setTitle(
                 titleNode.getNodeType() == Node.ELEMENT_NODE ? ((Element) titleNode).getAttribute("ref") : null);
@@ -91,6 +92,22 @@ public class LevelParserImpl implements LevelParser {
         } catch (final NoSuchMethodException e) {
             throw new LevelParsingException("Input generator parameter " + this.attribute.getNodeName()
                     + " was not found for the input generator " + this.generator);
+        }
+    }
+
+    private void parseAllowedInstructions() {
+        // Parse the allowed instructions and add them to the builder
+        final NodeList instructionsList = this.level.getElementsByTagName("allowedInstructions").item(0)
+                .getChildNodes();
+        for (int i = 0; i < instructionsList.getLength(); i++) {
+            if (instructionsList.item(i).getNodeType() == Node.ELEMENT_NODE) {
+                final Element singleInstruction = (Element) instructionsList.item(i);
+                final InstructionType type = Stream.of(InstructionType.values())
+                        .filter(instr -> instr.toString().equals(singleInstruction.getTagName().toUpperCase()))
+                        .findFirst().orElseThrow(NoSuchElementException::new);
+                this.builder.addAllowedInstruction(type.getInstruction().getClass());
+            }
+
         }
     }
 }

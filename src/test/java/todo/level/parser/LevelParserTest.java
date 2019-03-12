@@ -1,7 +1,5 @@
 package todo.level.parser;
 
-import todo.level.Level;
-
 public class LevelParserTest {
 
     private static final String HOME = System.getProperty("user.home");
@@ -11,9 +9,8 @@ public class LevelParserTest {
     public static void main(final String... strings) {
         final LevelParser parser = new LevelParserImpl();
         try {
-            final Level lev = parser.parseLevel(HOME + SEPARATOR + "eclipse-workspace" + SEPARATOR + "todo" + SEPARATOR
-                    + "assets" + SEPARATOR + "levels" + FILE_NAME);
-            System.out.println(lev);
+            parser.parseLevel(HOME + SEPARATOR + "eclipse-workspace" + SEPARATOR + "todo" + SEPARATOR + "assets"
+                    + SEPARATOR + "levels" + SEPARATOR + FILE_NAME);
         } catch (final LevelParsingException exception) {
             exception.printStackTrace();
         }
