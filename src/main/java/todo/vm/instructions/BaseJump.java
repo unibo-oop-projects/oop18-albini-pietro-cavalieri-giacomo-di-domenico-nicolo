@@ -18,5 +18,10 @@ abstract class BaseJump extends BaseInstruction {
         public void buildMicrocode(final MicrocodeBuilder builder) {
             // No microcode is generated for a jump target.
         }
+
+        @Override
+        public boolean equals(final Object other) {
+            return other instanceof JumpTarget;
+        }
     }
 }

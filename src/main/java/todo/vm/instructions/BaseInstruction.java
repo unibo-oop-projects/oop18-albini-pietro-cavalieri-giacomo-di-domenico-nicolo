@@ -15,4 +15,8 @@ public abstract class BaseInstruction implements Identifiable, Instruction {
     public UniqueId getId() {
         return this.id;
     }
+
+    // This is abstract to force subclasses to override it
+    @Override
+    public abstract boolean equals(Object other);
 }
