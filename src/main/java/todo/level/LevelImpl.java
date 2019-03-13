@@ -32,10 +32,8 @@ public class LevelImpl implements Level {
         // this checks are here since the constructor is protected
         require(!allowed.isEmpty(), new IllegalStateException());
         require(!solution.isEmpty(), new IllegalStateException());
-        solution.forEach(instr -> {
-            require(allowed.contains(instr.getClass()), new IllegalStateException());
-        });
-        // requireNonNull is not needed because it was already done in
+        solution.forEach(instr -> require(allowed.contains(instr.getClass()), new IllegalStateException()));
+        // requireNonNull is not needed because it was already done in the Builder
         this.title = title;
         this.description = description;
         this.allowedInstructions = allowed;

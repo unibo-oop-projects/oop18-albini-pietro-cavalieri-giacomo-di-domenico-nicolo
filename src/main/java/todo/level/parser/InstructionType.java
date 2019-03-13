@@ -14,7 +14,8 @@ public enum InstructionType {
 
     INPUT(new Input()),
     OUTPUT(new Output()),
-    JUMP(new Jump());
+    JUMP(new Jump()),
+    TARGET(new DummyTarget());
 
     private final Instruction instruction;
 

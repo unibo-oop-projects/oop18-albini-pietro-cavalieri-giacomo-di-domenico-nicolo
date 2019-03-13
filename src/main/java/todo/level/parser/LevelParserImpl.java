@@ -2,6 +2,10 @@ package todo.level.parser;
 
 import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.stream.Stream;
 
@@ -17,6 +21,8 @@ import org.xml.sax.SAXException;
 import todo.level.Level;
 import todo.level.LevelImpl.LevelBuilder;
 import todo.level.inputs.InputGenerator;
+import todo.vm.instructions.Instruction;
+import todo.vm.instructions.Jump;
 
 public class LevelParserImpl implements LevelParser {
 
@@ -25,6 +31,13 @@ public class LevelParserImpl implements LevelParser {
     private Element level;
     private InputGenerator generator;
     private Node attribute;
+    private final List<Instruction> temporarySolution;
+    private final Map<String, Jump> jumps;
+
+    public LevelParserImpl() {
+        this.jumps = new HashMap<>();
+        this.temporarySolution = new ArrayList<>();
+    }
 
     @Override
     public Level parseLevel(final String filePath) throws LevelParsingException {
@@ -32,6 +45,7 @@ public class LevelParserImpl implements LevelParser {
         parseSimpleInformations();
         parseInputGenerator();
         parseAllowedInstructions();
+        parseSolution();
         return this.builder.build();
     }
 
@@ -107,8 +121,47 @@ public class LevelParserImpl implements LevelParser {
                 final InstructionType type = Stream.of(InstructionType.values())
                         .filter(instr -> instr.toString().equals(singleInstruction.getTagName().toUpperCase()))
                         .findFirst().orElseThrow(NoSuchElementException::new);
+                // If one of the instructions is a jump I need to add to the allowed
+                // instructions also JumpTarget, but it is hidden
+                if (type == InstructionType.JUMP) {
+                    this.builder.addAllowedInstruction(new Jump().getTarget().getClass());
+                }
                 this.builder.addAllowedInstruction(type.getInstruction().getClass());
             }
         }
+    }
+
+    private void parseSolution() throws LevelParsingException {
+        // Parse the solution for this level
+
+        // First part, create the temporary solution and populate the jumps map
+        final NodeList solutionList = this.level.getElementsByTagName("solution").item(0).getChildNodes();
+        for (int i = 0; i < solutionList.getLength(); i++) {
+            if (solutionList.item(i).getNodeType() == Node.ELEMENT_NODE) {
+                final Element singleInstruction = (Element) solutionList.item(i);
+                Instruction toAdd = Stream.of(InstructionType.values())
+                        .filter(instr -> instr.toString().equals(singleInstruction.getTagName().toUpperCase()))
+                        .findFirst().orElseThrow(NoSuchElementException::new).getInstruction();
+                if (toAdd.getClass() == Jump.class) {
+                    final Jump jump = (Jump) toAdd;
+                    this.jumps.put(singleInstruction.getAttribute("label"), jump);
+                }
+                if (toAdd.getClass() == DummyTarget.class) {
+                    final DummyTarget target = (DummyTarget) toAdd;
+                    target.setLabel(singleInstruction.getAttribute("label"));
+                    toAdd = target;
+                }
+                this.temporarySolution.add(toAdd);
+            }
+        }
+
+        // Second part, go from temporary solution to actual solution
+        this.temporarySolution.stream().map(instr -> {
+            if (instr.getClass() == DummyTarget.class) {
+                final DummyTarget target = (DummyTarget) instr;
+                return this.jumps.get(target.getLabel()).getTarget();
+            }
+            return instr;
+        }).forEach(this.builder::addToSolution);
     }
 }
