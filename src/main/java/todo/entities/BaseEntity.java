@@ -174,14 +174,7 @@ public abstract class BaseEntity implements Entity {
 
     @Override
     public boolean equals(final Object obj) {
-        if (this == obj) {
-            return true;
-        }
-        if (obj == null || !(obj instanceof BaseEntity)) {
-            return false;
-        }
-        final BaseEntity other = (BaseEntity) obj;
-        return other.id.equals(this.id);
+        return obj instanceof BaseEntity && ((BaseEntity) obj).id.equals(this.id);
     }
 
     /**
