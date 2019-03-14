@@ -1,5 +1,7 @@
 package todo.level.parser;
 
+import java.io.File;
+
 import todo.level.Level;
 
 /**
@@ -14,5 +16,5 @@ public interface LevelParser {
      * @throws LevelParsingException a custom made Exception for {@link Level}
      *                               parsing related problems
      */
-    Level parseLevel(String filePath) throws LevelParsingException;
+    Level parseLevel(File filePath) throws LevelParsingException;
 }

@@ -1,17 +1,24 @@
 package todo.level;
 
+import java.io.File;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.NoSuchElementException;
 import java.util.Set;
 
-import todo.level.inputs.RandomNaturalsGenerator;
-import todo.vm.instructions.Input;
+import todo.level.parser.LevelParserImpl;
+import todo.level.parser.LevelParsingException;
 
 /**
  * See {@link LevelsManager}.
  */
 public class LevelsManagerImpl implements LevelsManager {
+    private static final String HOME = System.getProperty("user.home");
+    private static final String SEPARATOR = System.getProperty("file.separator");
+    private static final File LEVELS_PATH = new File(
+            HOME + SEPARATOR + "eclipse-workspace" + SEPARATOR + "todo" + SEPARATOR + "assets" + SEPARATOR + "levels");
+
     private final Set<Level> levels;
 
     /**
@@ -22,12 +29,15 @@ public class LevelsManagerImpl implements LevelsManager {
      */
     public LevelsManagerImpl() {
         this.levels = new HashSet<>();
-        this.levels.add(new LevelImpl.LevelBuilder().setTitle("Post Office").setMemoryAddressesCount(0)
-                .setInputGenerator(new RandomNaturalsGenerator()).addAllowedInstruction(Input.class)
-                .addToSolution(new Input()).build());
-        this.levels.add(new LevelImpl.LevelBuilder().setTitle("Busy Post Office").setMemoryAddressesCount(3)
-                .setInputGenerator(new RandomNaturalsGenerator()).addAllowedInstruction(Input.class)
-                .addToSolution(new Input()).build());
+        if (LEVELS_PATH.isDirectory()) {
+            Arrays.asList(LEVELS_PATH.listFiles()).forEach(level -> {
+                try {
+                    this.levels.add(new LevelParserImpl().parseLevel(level));
+                } catch (final LevelParsingException e) {
+                    e.printStackTrace();
+                }
+            });
+        }
     }
 
     @Override

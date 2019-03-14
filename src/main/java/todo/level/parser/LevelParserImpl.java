@@ -1,5 +1,6 @@
 package todo.level.parser;
 
+import java.io.File;
 import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
@@ -40,7 +41,7 @@ public class LevelParserImpl implements LevelParser {
     }
 
     @Override
-    public Level parseLevel(final String filePath) throws LevelParsingException {
+    public Level parseLevel(final File filePath) throws LevelParsingException {
         init(filePath);
         parseSimpleInformations();
         parseInputGenerator();
@@ -49,7 +50,7 @@ public class LevelParserImpl implements LevelParser {
         return this.builder.build();
     }
 
-    private void init(final String pathfile) throws LevelParsingException {
+    private void init(final File pathfile) throws LevelParsingException {
         // New builder and Element for the level
         try {
             this.builder = new LevelBuilder();

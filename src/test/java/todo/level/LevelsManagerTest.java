@@ -9,31 +9,32 @@ import org.junit.Test;
 import todo.level.LevelImpl.LevelBuilder;
 import todo.level.inputs.RandomNaturalsGenerator;
 import todo.vm.instructions.Input;
+import todo.vm.instructions.Jump;
+import todo.vm.instructions.Output;
 
 public class LevelsManagerTest {
-    private static final String LEVEL_1_TITLE = "Post Office";
-    private static final String LEVEL_2_TITLE = "Busy Post Office";
+
+    private Level getFirstLevel() {
+        final RandomNaturalsGenerator generator = new RandomNaturalsGenerator();
+        generator.setMin(1);
+        generator.setMax(20);
+        generator.setSize(12);
+        final Jump jump = new Jump();
+        return new LevelBuilder().setTitle("Post Office").setDescription("Bring every box from input to output")
+                .setInputGenerator(generator).addAllowedInstruction(Output.class).addAllowedInstruction(Input.class)
+                .addAllowedInstruction(Jump.class).addAllowedInstruction(new Jump().getTarget().getClass())
+                .addToSolution(jump.getTarget()).addToSolution(new Input()).addToSolution(new Output())
+                .addToSolution(jump).setMemoryAddressesCount(0).build();
+    }
 
     @Test
     public void testAllLevels() {
-        assertThat(new LevelsManagerImpl().getAllLevels(),
-                hasItems(
-                        new LevelBuilder().setTitle(LEVEL_1_TITLE).setMemoryAddressesCount(2)
-                                .setInputGenerator(new RandomNaturalsGenerator()).addAllowedInstruction(Input.class)
-                                .addToSolution(new Input()).build(),
-                        new LevelBuilder().setTitle(LEVEL_2_TITLE).setMemoryAddressesCount(3)
-                                .setInputGenerator(new RandomNaturalsGenerator()).addAllowedInstruction(Input.class)
-                                .addToSolution(new Input()).build()));
+        assertThat(new LevelsManagerImpl().getAllLevels(), hasItems(getFirstLevel()));
     }
 
     @Test
     public void testGetLevel() {
         final LevelsManager levels = new LevelsManagerImpl();
-        assertEquals(new LevelBuilder().setTitle(LEVEL_1_TITLE).setMemoryAddressesCount(2)
-                .setInputGenerator(new RandomNaturalsGenerator()).addAllowedInstruction(Input.class)
-                .addToSolution(new Input()).build(), levels.getLevel(LEVEL_1_TITLE));
-        assertEquals(new LevelBuilder().setTitle(LEVEL_2_TITLE).setMemoryAddressesCount(3)
-                .setInputGenerator(new RandomNaturalsGenerator()).addAllowedInstruction(Input.class)
-                .addToSolution(new Input()).build(), levels.getLevel(LEVEL_2_TITLE));
+        assertEquals(getFirstLevel(), levels.getLevel("Post Office"));
     }
 }
