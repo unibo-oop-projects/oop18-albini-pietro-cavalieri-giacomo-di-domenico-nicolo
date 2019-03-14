@@ -22,7 +22,7 @@ public class LevelParserTest {
 
     private static final String HOME = System.getProperty("user.home");
     private static final String SEPARATOR = System.getProperty("file.separator");
-    private static final String FILE_NAME = "PostOffice.xml";
+    private static final String FILE_NAME = "MailRoom.xml";
     private static final File FILE_PATH = new File(HOME + SEPARATOR + "eclipse-workspace" + SEPARATOR + "todo"
             + SEPARATOR + "assets" + SEPARATOR + "levels" + SEPARATOR + FILE_NAME);
     private Level level;
@@ -38,7 +38,7 @@ public class LevelParserTest {
 
     @Test
     public void testTitle() {
-        assertEquals("Post Office", getLevel().getTitle());
+        assertEquals("Mail Room", getLevel().getTitle());
     }
 
     @Test

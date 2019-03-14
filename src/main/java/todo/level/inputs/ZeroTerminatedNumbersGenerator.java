@@ -13,7 +13,7 @@ import todo.vm.Value;
  */
 public class ZeroTerminatedNumbersGenerator implements InputGenerator {
 
-    private static final double ZERO_CHANCE = 0.2;
+    private static final double ZERO_CHANCE = 0.3;
     private int size;
     private int minValue;
     private int maxValue;

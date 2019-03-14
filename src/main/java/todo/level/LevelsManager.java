@@ -5,7 +5,8 @@ import java.util.Set;
 
 /**
  * This interface manages all the game's levels. It has a set containing all of
- * the levels.
+ * the levels that is filled upon creation by parsing all of the XML files
+ * contained into the assets/levels folder.
  */
 public interface LevelsManager {
     /**

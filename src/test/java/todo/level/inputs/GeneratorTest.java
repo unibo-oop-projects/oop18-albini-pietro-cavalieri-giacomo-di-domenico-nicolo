@@ -1,39 +1,44 @@
 package todo.level.inputs;
 
+import static org.hamcrest.CoreMatchers.hasItems;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThat;
 import static org.junit.Assert.assertTrue;
-
-import java.util.List;
 
 import org.junit.Test;
 
-import todo.level.Level;
-import todo.level.LevelImpl.LevelBuilder;
 import todo.vm.Value;
-import todo.vm.instructions.Input;
-import todo.vm.instructions.Output;
 
 public class GeneratorTest {
-    private static final int NATURAL_MIN = 0;
 
     @Test
     public void testNaturalGenerator() {
-        final Level lev = new LevelBuilder().setTitle("Post Office").setMemoryAddressesCount(1)
-                .setInputGenerator(new RandomNaturalsGenerator()).addAllowedInstruction(Input.class)
-                .addAllowedInstruction(Output.class).addToSolution(new Input()).addToSolution(new Output())
-                .addValueToAddress(Value.number(0), 0).build();
-        lev.getInput().stream().map(Value::asNumber).forEach(nat -> {
-            assertTrue(nat >= NATURAL_MIN && nat <= 12);
+        final RandomNaturalsGenerator generator = new RandomNaturalsGenerator();
+        generator.setMin(1);
+        generator.setMax(20);
+        generator.setSize(12);
+        generator.getNewInput().stream().map(Value::asNumber).forEach(nat -> {
+            assertTrue(nat >= 1 && nat <= 20);
         });
+        assertEquals(12, generator.getNewInput().size());
+    }
+
+    @Test
+    public void testZeroTerminatedNumbers() {
+        final ZeroTerminatedNumbersGenerator generator = new ZeroTerminatedNumbersGenerator();
+        generator.setMin(1);
+        generator.setMax(20);
+        generator.setSize(1000);
+        assertEquals(1000, generator.getNewInput().size());
+        assertEquals(300, generator.getNewInput().stream().filter(val -> val.equals(Value.number(0))).count(), 50);
     }
 
     @Test
     public void testZeroTerminatedStrings() {
-        final Level lev = new LevelBuilder().setTitle("Post Office").setMemoryAddressesCount(2)
-                .setInputGenerator(new ZeroTerminatedNumbersGenerator()).addAllowedInstruction(Input.class)
-                .addToSolution(new Input()).build();
-        final List<Value> input = lev.getInput();
-        System.out.println(input);
-        assertTrue(input.size() == 12);
-        assertTrue(input.stream().filter(val -> val.equals(Value.number(0))).count() == 3);
+        final ZeroTerminatedStringsGenerator generator = new ZeroTerminatedStringsGenerator();
+        generator.setSize(2);
+        assertThat(generator.getNewInput(), hasItems(Value.ascii((char) 72), Value.ascii((char) 73), Value.number(0),
+                Value.ascii((char) 72), Value.ascii((char) 79), Value.ascii((char) 87)));
     }
+
 }

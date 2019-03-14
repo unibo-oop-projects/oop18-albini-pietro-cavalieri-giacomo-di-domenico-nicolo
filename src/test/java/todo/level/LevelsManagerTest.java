@@ -20,7 +20,7 @@ public class LevelsManagerTest {
         generator.setMax(20);
         generator.setSize(12);
         final Jump jump = new Jump();
-        return new LevelBuilder().setTitle("Post Office").setDescription("Bring every box from input to output")
+        return new LevelBuilder().setTitle("Mail Room").setDescription("Bring every box from input to output")
                 .setInputGenerator(generator).addAllowedInstruction(Output.class).addAllowedInstruction(Input.class)
                 .addAllowedInstruction(Jump.class).addAllowedInstruction(new Jump().getTarget().getClass())
                 .addToSolution(jump.getTarget()).addToSolution(new Input()).addToSolution(new Output())
@@ -35,6 +35,6 @@ public class LevelsManagerTest {
     @Test
     public void testGetLevel() {
         final LevelsManager levels = new LevelsManagerImpl();
-        assertEquals(getFirstLevel(), levels.getLevel("Post Office"));
+        assertEquals(getFirstLevel(), levels.getLevel("Mail Room"));
     }
 }

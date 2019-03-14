@@ -23,17 +23,8 @@ public class LevelImpl implements Level {
     private final List<Value> memoryAddresses;
     private final InputGenerator inputGenerator;
 
-    /**
-     * Private constructor because only {@link LevelBuilder} can create new
-     * instances of Level
-     */
     private LevelImpl(final String title, final Set<Class<? extends Instruction>> allowed, final String description,
             final List<Instruction> solution, final List<Optional<Value>> values, final InputGenerator inputGenerator) {
-        // this checks are here since the constructor is protected
-        require(!allowed.isEmpty(), new IllegalStateException());
-        require(!solution.isEmpty(), new IllegalStateException());
-        solution.forEach(instr -> require(allowed.contains(instr.getClass()), new IllegalStateException()));
-        // requireNonNull is not needed because it was already done in the Builder
         this.title = title;
         this.description = description;
         this.allowedInstructions = allowed;
@@ -83,15 +74,6 @@ public class LevelImpl implements Level {
         return "Level: " + this.title;
     }
 
-    private void require(final boolean condition, final RuntimeException exception) {
-        if (!condition) {
-            throw exception;
-        }
-    }
-
-    /**
-     * Inner static class to generate new instances of {@link Level}
-     */
     public static class LevelBuilder {
         private String title;
         private final Set<Class<? extends Instruction>> allowedInstructions;
@@ -145,7 +127,20 @@ public class LevelImpl implements Level {
             return this;
         }
 
+        private void require(final boolean condition, final RuntimeException exception) {
+            if (!condition) {
+                throw exception;
+            }
+        }
+
         public Level build() {
+            require(!this.allowedInstructions.isEmpty(), new IllegalStateException());
+            require(!this.solution.isEmpty(), new IllegalStateException());
+            this.solution.forEach(
+                    instr -> require(this.allowedInstructions.contains(instr.getClass()), new IllegalStateException()));
+            Objects.requireNonNull(this.title);
+            Objects.requireNonNull(this.inputGenerator);
+            Objects.requireNonNull(this.description);
             if (this.alreadyBuilt) {
                 throw new UnsupportedOperationException("Can't build twice with the same Builder");
             }

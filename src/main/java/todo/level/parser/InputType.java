@@ -10,7 +10,7 @@ import todo.level.inputs.ZeroTerminatedStringsGenerator;
  * with a reference to an instance of each generator. It is used by the parser
  * to slim the search for the matching {@link InputGenerator} while parsing.
  */
-public enum InputType {
+enum InputType {
 
     RANDOM_NATURALS(new RandomNaturalsGenerator()),
     ZERO_TERMINATED_NUMBERS(new ZeroTerminatedNumbersGenerator()),

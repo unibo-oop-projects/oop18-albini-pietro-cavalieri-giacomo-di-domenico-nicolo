@@ -10,7 +10,7 @@ import todo.vm.instructions.Output;
  * with a reference to an instance of each instruction. It is used by the parser
  * to slim the search for the matching {@link Instruction} while parsing.
  */
-public enum InstructionType {
+enum InstructionType {
 
     INPUT(new Input()),
     OUTPUT(new Output()),

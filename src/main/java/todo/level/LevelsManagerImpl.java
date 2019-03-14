@@ -21,12 +21,6 @@ public class LevelsManagerImpl implements LevelsManager {
 
     private final Set<Level> levels;
 
-    /**
-     * TODO When LevelsListImpl is created it has to load all the levels from the
-     * XML files. Still working on it. Right now it creates a default set to run
-     * some tests and see if the class works, forgive me the magic numbers. The
-     * constructor is also going to check that no two levels have the same id.
-     */
     public LevelsManagerImpl() {
         this.levels = new HashSet<>();
         if (LEVELS_PATH.isDirectory()) {

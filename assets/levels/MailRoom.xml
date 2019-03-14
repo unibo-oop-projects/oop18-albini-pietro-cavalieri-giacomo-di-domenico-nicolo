@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 	<level>
-		<title ref="Post Office"/>
+		<title ref="Mail Room"/>
 		<memoryAddresses ref="0"/>
 		<description ref="Bring every box from input to output"/>
 		<inputGenerator size="12" min="1" max="20">RANDOM_NATURALS</inputGenerator>
@@ -16,3 +16,4 @@
 			<jump label="mainLoop"/>
 		</solution>
 	</level>
+	
