@@ -15,25 +15,16 @@ public class ValueBoxImpl extends BaseEntity implements ValueBox {
         this.value = value;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public <T> T visit(final EntityVisitor<T> visitor) {
         return visitor.visit(this);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void update(final float deltaTime) {
         // Do nothing
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Value getValue() {
         return this.value;

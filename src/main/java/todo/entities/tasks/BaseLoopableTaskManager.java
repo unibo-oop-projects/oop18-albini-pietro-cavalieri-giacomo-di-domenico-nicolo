@@ -29,18 +29,12 @@ public abstract class BaseLoopableTaskManager<T extends Collection<LoopableTask>
         this.container = Objects.requireNonNull(container);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public final void add(final LoopableTask task) {
         this.container.add(Objects.requireNonNull(task));
         task.onInit();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public final void remove(final LoopableTask task) {
         if (this.container.contains(task)) {
@@ -51,18 +45,12 @@ public abstract class BaseLoopableTaskManager<T extends Collection<LoopableTask>
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public final void removeAll() {
         this.container.stream().forEach(LoopableTask::onDestroy);
         this.container.clear();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public final int getTasksCount() {
         return this.container.size();

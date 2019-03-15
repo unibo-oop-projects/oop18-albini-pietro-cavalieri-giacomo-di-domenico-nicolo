@@ -31,75 +31,48 @@ public final class PlayerImpl extends BaseTaskAcceptingEntity<SequentialLoopable
         this.height = DEFAULT_HEIGHT;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void fallbackUpdate(final float deltaTime) {
         setPosition(getPosition().add(100 * deltaTime, 0));
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public SequentialLoopableTaskManager getLoopableTaskManager() {
         return this.taskManager;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Optional<ValueBox> getHand() {
         return this.hand;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void setHand(final ValueBox valueBox) {
         this.hand = Optional.of(valueBox);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void discardHand() {
         this.hand = Optional.empty();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void moveTo(final Vector2 position, final float duration) {
         getLoopableTaskManager().add(new Vector2InterpolateTask(getPosition(), position, p -> setPosition(p), duration,
                 Interpolation.linear));
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public float getHeight() {
         return this.height;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void setHeight(final float height, final float duration) {
         getLoopableTaskManager().add(new InterpolateTask<Float>((f, t, a, i) -> i.apply(f, t, a), this.height, height,
                 h -> this.height = h, duration, Interpolation.linear));
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public <T> T visit(final EntityVisitor<T> visitor) {
         return visitor.visit(this);
@@ -111,9 +84,6 @@ public final class PlayerImpl extends BaseTaskAcceptingEntity<SequentialLoopable
     public static class Builder extends BaseEntity.Builder<Builder, Player> implements PlayerBuilder<Builder> {
         Optional<ValueBox> hand = Optional.empty();
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public Builder hand(final ValueBox valueBox) {
             this.hand = Optional.of(valueBox);

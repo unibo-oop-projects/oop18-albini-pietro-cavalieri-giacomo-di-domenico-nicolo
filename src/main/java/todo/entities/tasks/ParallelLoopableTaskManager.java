@@ -17,9 +17,6 @@ public final class ParallelLoopableTaskManager extends BaseLoopableTaskManager<L
         super(new LinkedList<>());
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void tick(final float deltaTime) {
         // Using iterator so we can remove tasks on the go
