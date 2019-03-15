@@ -5,11 +5,11 @@ package todo.entities.tasks;
  * {@link todo.entities.tasks.LoopableTaskManager}.
  */
 @FunctionalInterface
-public interface LoopableTaskAcceptor {
+public interface LoopableTaskAcceptor<M extends LoopableTaskManager> {
     /**
      * Get an instance of a loopable task manager.
      *
      * @return the loopable task manager
      */
-    LoopableTaskManager getLoopableTaskManager();
+    M getLoopableTaskManager();
 }

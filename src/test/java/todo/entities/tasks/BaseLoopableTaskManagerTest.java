@@ -30,9 +30,8 @@ public abstract class BaseLoopableTaskManagerTest<T extends LoopableTaskManager>
     @Before
     public void setup() {
         this.resultBuilder = new StringBuilder();
-        this.tasks = IntStream.range(0, this.tasksCount)
-                              .mapToObj(i -> makeStringBuilderTask(i, this.loops))
-                              .collect(Collectors.toList());
+        this.tasks = IntStream.range(0, this.tasksCount).mapToObj(i -> makeStringBuilderTask(i, this.loops))
+                .collect(Collectors.toList());
     }
 
     @Test
@@ -55,7 +54,7 @@ public abstract class BaseLoopableTaskManagerTest<T extends LoopableTaskManager>
         // Run the first task until it's over
         this.manager.add(this.tasks.get(0));
         while (this.manager.getTasksCount() > 0) {
-            this.manager.tick(1 / 60d);
+            this.manager.tick(1 / 60f);
         }
         // The output produced by the tasks must match the one produced by the template
         // method
@@ -68,8 +67,7 @@ public abstract class BaseLoopableTaskManagerTest<T extends LoopableTaskManager>
     public void testPartialSingleTask() {
         this.manager.add(this.tasks.get(0));
         // Simulate half the ticks
-        IntStream.range(0, this.loops / 2)
-                 .forEach(i -> this.manager.tick(1 / 60d));
+        IntStream.range(0, this.loops / 2).forEach(i -> this.manager.tick(1 / 60f));
         // The output produced by the tasks must match the one produced by the template
         // method with no destruction of the task
         assertEquals(getExpectedSingleTaskOutput(0, this.loops / 2, false), this.resultBuilder.toString());
@@ -82,7 +80,7 @@ public abstract class BaseLoopableTaskManagerTest<T extends LoopableTaskManager>
         addAllTasksToManager();
         // Run them until they are done
         while (this.manager.getTasksCount() > 0) {
-            this.manager.tick(1 / 60d);
+            this.manager.tick(1 / 60f);
         }
         assertEquals(getExpectedMultipleTasksOutput(this.tasksCount, this.loops), this.resultBuilder.toString());
     }
@@ -105,8 +103,7 @@ public abstract class BaseLoopableTaskManagerTest<T extends LoopableTaskManager>
         // Initialize
         appendWithID(result, id, "I");
         // Tick
-        IntStream.range(0, loops)
-                 .forEach(i -> appendWithID(result, id, "T"));
+        IntStream.range(0, loops).forEach(i -> appendWithID(result, id, "T"));
         // Destroy
         if (isDone) {
             appendWithID(result, id, "D");
@@ -157,7 +154,7 @@ public abstract class BaseLoopableTaskManagerTest<T extends LoopableTaskManager>
             }
 
             @Override
-            public void onTick(final double deltaTime) {
+            public void onTick(final float deltaTime) {
                 appendWithID(BaseLoopableTaskManagerTest.this.resultBuilder, this.taskID, "T");
                 this.count++;
             }
