@@ -1,6 +1,7 @@
 package todo.level;
 
 import java.io.File;
+import java.net.URISyntaxException;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
@@ -14,24 +15,27 @@ import todo.level.parser.LevelParsingException;
  * See {@link LevelsManager}.
  */
 public class LevelsManagerImpl implements LevelsManager {
-    private static final String HOME = System.getProperty("user.home");
     private static final String SEPARATOR = System.getProperty("file.separator");
-    private static final File LEVELS_PATH = new File(
-            HOME + SEPARATOR + "eclipse-workspace" + SEPARATOR + "todo" + SEPARATOR + "assets" + SEPARATOR + "levels");
 
     private final Set<Level> levels;
 
     public LevelsManagerImpl() {
         this.levels = new HashSet<>();
-        if (LEVELS_PATH.isDirectory()) {
-            Arrays.asList(LEVELS_PATH.listFiles()).forEach(level -> {
-                try {
-                    this.levels.add(new LevelParserImpl().parseLevel(level));
-                } catch (final LevelParsingException e) {
-                    e.printStackTrace();
-                }
-            });
+        try {
+            final File levelsFolder = new File(ClassLoader.getSystemResource(SEPARATOR + "levels").toURI());
+            if (levelsFolder.isDirectory()) {
+                Arrays.asList(levelsFolder.listFiles()).stream().forEach(level -> {
+                    try {
+                        this.levels.add(new LevelParserImpl().parseLevel(level));
+                    } catch (final LevelParsingException e) {
+                        e.printStackTrace();
+                    }
+                });
+            }
+        } catch (final URISyntaxException exception) {
+            exception.printStackTrace();
         }
+
     }
 
     @Override

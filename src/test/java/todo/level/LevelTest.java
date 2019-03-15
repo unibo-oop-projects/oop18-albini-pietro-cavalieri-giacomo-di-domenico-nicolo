@@ -3,8 +3,10 @@ package todo.level;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 import java.io.File;
+import java.net.URISyntaxException;
 
 import org.junit.Test;
 
@@ -22,17 +24,20 @@ import todo.vm.instructions.Output;
  * {@link LevelParserTest}.
  */
 public class LevelTest {
-    private static final String HOME = System.getProperty("user.home");
     private static final String SEPARATOR = System.getProperty("file.separator");
     private static final String FILE_NAME = "MailRoom.xml";
-    private static final File FILE_PATH = new File(HOME + SEPARATOR + "eclipse-workspace" + SEPARATOR + "todo"
-            + SEPARATOR + "assets" + SEPARATOR + "levels" + SEPARATOR + FILE_NAME);
     private Level level;
 
     private Level getLevel() {
         try {
-            this.level = new LevelParserImpl().parseLevel(FILE_PATH);
+            final File level = new File(
+                    ClassLoader.getSystemResource(SEPARATOR + "levels" + SEPARATOR + FILE_NAME).toURI());
+            this.level = new LevelParserImpl().parseLevel(level);
         } catch (final LevelParsingException e) {
+            fail("Error while parsing");
+            e.printStackTrace();
+        } catch (final URISyntaxException e) {
+            fail("URI not correctly spelled");
             e.printStackTrace();
         }
         return this.level;
