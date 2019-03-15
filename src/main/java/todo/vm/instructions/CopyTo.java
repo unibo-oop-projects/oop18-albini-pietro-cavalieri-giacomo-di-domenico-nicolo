@@ -1,0 +1,21 @@
+package todo.vm.instructions;
+
+import todo.vm.MicrocodeBuilder;
+
+/**
+ * The copyto instruction copies the value from the hand to the specified memory
+ * address.
+ */
+public class CopyTo extends BaseInstruction {
+    private final int memoryAddress;
+
+    public CopyTo(final int memoryAddress) {
+        this.memoryAddress = memoryAddress;
+    }
+
+    @Override
+    public void buildMicrocode(final MicrocodeBuilder builder) {
+        builder.add(new MicroLocateMemoryAddress(this.memoryAddress));
+        builder.add(new MicroCopyTo(this.memoryAddress));
+    }
+}
