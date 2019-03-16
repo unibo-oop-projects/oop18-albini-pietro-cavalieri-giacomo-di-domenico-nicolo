@@ -44,7 +44,11 @@ public final class InputBeltImpl extends BaseBelt implements InputBelt {
 
         @Override
         public Builder valueBoxes(final ValueBox... boxes) {
-            this.initialBoxes.addAll(Arrays.asList(boxes));
+            final List<ValueBox> toAdd = Arrays.asList(boxes);
+            if (toAdd.stream().anyMatch(b -> b == null)) {
+                throw new IllegalArgumentException("One or more boxes are null");
+            }
+            this.initialBoxes.addAll(toAdd);
             return this;
         }
 
