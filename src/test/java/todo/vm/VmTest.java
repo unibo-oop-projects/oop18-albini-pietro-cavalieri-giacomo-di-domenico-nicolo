@@ -13,6 +13,7 @@ import java.util.stream.IntStream;
 import org.junit.Test;
 
 import todo.vm.exceptions.EmptyValueInOutputException;
+import todo.vm.exceptions.InvalidMemoryAddressException;
 import todo.vm.exceptions.VmRuntimeException;
 import todo.vm.instructions.DummyInstruction;
 import todo.vm.instructions.Input;
@@ -86,12 +87,38 @@ public class VmTest {
     }
 
     @Test
+    public void testStateManipulateMemoryAddresses() throws VmRuntimeException {
+        new VmImpl(Arrays.asList(new DummyInstruction((state, code) -> {
+            assertEquals(Value.empty(), state.getMemoryAddress(0));
+            state.setMemoryAddress(0, Value.number(42));
+            assertEquals(Value.number(42), state.getMemoryAddress(0));
+            return Action.none();
+        })), Collections.emptyList(), Arrays.asList(Value.empty())).execute();
+    }
+
+    @Test(expected = InvalidMemoryAddressException.class)
+    public void testStateInvalidMemoryAddress() throws VmRuntimeException {
+        new VmImpl(Arrays.asList(new DummyInstruction((state, code) -> {
+            state.setMemoryAddress(1, Value.number(42));
+            return Action.none();
+        })), Collections.emptyList(), Arrays.asList(Value.empty())).execute();
+    }
+
+    @Test(expected = NullPointerException.class)
+    public void testStateSetNullMemoryAddress() throws VmRuntimeException {
+        new VmImpl(Arrays.asList(new DummyInstruction((state, code) -> {
+            state.setMemoryAddress(0, null);
+            return Action.none();
+        })), Collections.emptyList(), Arrays.asList(Value.empty())).execute();
+    }
+
+    @Test
     public void testStateGetInput() throws VmRuntimeException {
         new VmImpl(Arrays.asList(new DummyInstruction((state, code) -> {
             assertEquals(Value.number(1), state.getInput());
             assertEquals(Value.empty(), state.getInput());
             return Action.none();
-        })), Arrays.asList(Value.number(1))).execute();
+        })), Arrays.asList(Value.number(1)), Collections.emptyList()).execute();
     }
 
     @Test
@@ -118,7 +145,8 @@ public class VmTest {
     public void testLoop() throws VmRuntimeException {
         final List<Value> data = IntStream.range(0, 10).mapToObj(n -> Value.number(n)).collect(Collectors.toList());
         final Jump jump = new Jump();
-        final Vm vm = new VmImpl(Arrays.asList(jump.getTarget(), new Input(), new Output(), jump), data);
+        final Vm vm = new VmImpl(Arrays.asList(jump.getTarget(), new Input(), new Output(), jump), data,
+                Collections.emptyList());
         vm.execute();
         assertTrue(vm.hasFinished());
         assertEquals(data, vm.getOutput());
@@ -127,17 +155,19 @@ public class VmTest {
     @Test
     public void testJumpOutsideTheProgram() throws VmRuntimeException {
         final Jump jump = new Jump();
-        final Vm vm = new VmImpl(Arrays.asList(jump, jump.getTarget()), Collections.emptyList());
+        final Vm vm = new VmImpl(Arrays.asList(jump, jump.getTarget()), Collections.emptyList(),
+                Collections.emptyList());
         vm.execute();
         assertTrue(vm.hasFinished());
     }
 
     private Vm presetSimpleIO() {
-        return new VmImpl(Arrays.asList((Instruction) new Input(), (Instruction) new Output()),
-                Arrays.asList(Value.number(1)));
+        return new VmImpl(Arrays.asList(new Input(), new Output()), Arrays.asList(Value.number(1)),
+                Collections.emptyList());
     }
 
     private Vm presetDummy(final MicroInstruction... micros) {
-        return new VmImpl(Arrays.asList(new DummyInstruction(micros)), Collections.emptyList());
+        return new VmImpl(Arrays.asList(new DummyInstruction(micros)), Collections.emptyList(),
+                Collections.emptyList());
     }
 }
