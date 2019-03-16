@@ -50,6 +50,8 @@ public final class ValueBoxImpl extends BaseEntity implements ValueBox {
         protected ValueBox callConstructor() {
             if (this.value == null) {
                 throw new IllegalArgumentException("A value must be set");
+            } else if (!this.value.isPresent()) {
+                throw new IllegalArgumentException("The value must not be empty");
             }
             return new ValueBoxImpl(this.value);
         }
