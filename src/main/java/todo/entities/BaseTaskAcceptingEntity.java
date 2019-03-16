@@ -25,4 +25,9 @@ public abstract class BaseTaskAcceptingEntity<M extends LoopableTaskManager> ext
             manager.tick(deltaTime);
         }
     }
+
+    @Override
+    public void fallbackUpdate(final float deltaTime) {
+        // Do nothing
+    }
 }
