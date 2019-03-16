@@ -20,6 +20,7 @@ public abstract class BaseEntity implements Entity {
 
     protected BaseEntity() {
         this.id = UniqueIdGenerator.getInstance().next();
+        this.parent = Optional.empty();
     }
 
     @Override
