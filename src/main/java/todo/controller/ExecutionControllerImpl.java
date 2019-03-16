@@ -2,6 +2,7 @@ package todo.controller;
 
 import java.util.List;
 
+import todo.utils.Checks;
 import todo.vm.Action;
 import todo.vm.Value;
 import todo.vm.Vm;
@@ -18,7 +19,7 @@ public class ExecutionControllerImpl implements ExecutionController {
 
     @Override
     public Action step() {
-        // TODO: require !stopped (astrarre in una classe di utility?)
+        Checks.require(!this.stopped, new IllegalStateException());
         if (this.stopped) {
             throw new IllegalStateException();
         }

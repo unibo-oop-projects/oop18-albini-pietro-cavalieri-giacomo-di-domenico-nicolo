@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
+import todo.utils.Checks;
 import todo.vm.instructions.Instruction;
 
 public class ProgramManagerImpl implements ProgramManager {
@@ -50,21 +51,15 @@ public class ProgramManagerImpl implements ProgramManager {
 
     @Override
     public void undo() {
-        require(this.historyPosition > 0, new IllegalStateException());
+        Checks.require(this.historyPosition > 0, new IllegalStateException());
         this.historyPosition--;
         this.commands.get(this.historyPosition).unexecute();
     }
 
     @Override
     public void redo() {
-        require(this.historyPosition < this.commands.size(), new IllegalStateException());
+        Checks.require(this.historyPosition < this.commands.size(), new IllegalStateException());
         this.commands.get(this.historyPosition).execute();
         this.historyPosition++;
-    }
-
-    private void require(final boolean condition, final RuntimeException exception) {
-        if (!condition) {
-            throw exception;
-        }
     }
 }
