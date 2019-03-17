@@ -10,40 +10,28 @@ import todo.vm.Value;
 import todo.vm.exceptions.EmptyHandException;
 import todo.vm.exceptions.VmRuntimeException;
 
-public class JumpZeroTest extends BaseInstructionTest {
+public class JumpZeroTest extends BaseJumpTest {
     @Test
     public void testEquals() {
-        assertEquals(new Jump(), new Jump());
-        assertNotEquals(new Jump().getId(), new Jump().getId());
+        assertEquals(new JumpZero(), new JumpZero());
+        assertNotEquals(new JumpZero().getId(), new JumpZero().getId());
     }
 
     @Test
-    public void testJumpWithNonZeroHand() {
-        this.state.setRegister(Register.MAIN_HAND, Value.number(42));
-        jump();
-        // No jump happened so the program counter is still 0
-        assertEquals(Value.number(0), this.state.getRegister(Register.PROGRAM_COUNTER));
-    }
-
-    @Test
-    public void testJumpWithZeroHand() {
-        this.state.setRegister(Register.MAIN_HAND, Value.number(0));
-        jump();
-        // A jump happened so the program counter is no longer 0
-        assertNotEquals(Value.number(0), this.state.getRegister(Register.PROGRAM_COUNTER));
+    public void test() {
+        testJump(42, false);
+        testJump(0, true);
+        testJump(-42, false);
     }
 
     @Test(expected = EmptyHandException.class)
     public void testJumpWithEmptyHand() throws VmRuntimeException {
         this.state.setRegister(Register.MAIN_HAND, Value.empty());
-        this.state.setRegister(Register.PROGRAM_COUNTER, Value.number(0));
-        final JumpZero jump = new JumpZero();
-        fallibleExecute(jump, jump.getTarget());
+        fallibleJump();
     }
 
-    private void jump() {
-        this.state.setRegister(Register.PROGRAM_COUNTER, Value.number(0));
-        final JumpZero jump = new JumpZero();
-        execute(jump, jump.getTarget());
+    @Override
+    protected BaseJump getInstruction() {
+        return new JumpZero();
     }
 }
