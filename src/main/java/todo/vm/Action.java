@@ -63,6 +63,13 @@ public class Action {
     }
 
     /**
+     * @return an Action representing adding the memory address to the hand
+     */
+    public static Action add(final int address) {
+        return new Action(ActionKind.ADD, address);
+    }
+
+    /**
      * @return the ActionKind representing the action
      */
     public ActionKind getKind() {

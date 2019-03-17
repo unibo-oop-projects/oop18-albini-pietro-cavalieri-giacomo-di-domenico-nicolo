@@ -7,5 +7,6 @@ public enum ActionKind {
     LOCATE_MEMORY_ADDRESS,
     COPY_FROM,
     COPY_TO,
+    ADD,
     NONE;
 }
