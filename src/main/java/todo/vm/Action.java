@@ -70,6 +70,13 @@ public class Action {
     }
 
     /**
+     * @return an Action representing subtracting the memory address from the hand
+     */
+    public static Action sub(final int address) {
+        return new Action(ActionKind.SUB, address);
+    }
+
+    /**
      * @return the ActionKind representing the action
      */
     public ActionKind getKind() {
