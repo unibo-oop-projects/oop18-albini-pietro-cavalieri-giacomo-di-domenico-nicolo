@@ -38,17 +38,11 @@ public class VmCodeImpl implements VmCode {
         instr.buildMicrocode(this.microcode::add);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int size() {
         return this.microcode.size();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public MicroInstruction get(final int idx) {
         if (idx >= 0 && idx < this.microcode.size()) {
@@ -58,9 +52,6 @@ public class VmCodeImpl implements VmCode {
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int getInstructionIndex(final Instruction instr) {
         final UniqueId id = Objects.requireNonNull(instr).getId();

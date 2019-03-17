@@ -20,9 +20,6 @@ public final class QueuedLoopableTaskManager extends BaseLoopableTaskManager<Deq
         super(new LinkedList<>());
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void tick(final float deltaTime) {
         // Get the task at the top of the queue
@@ -37,9 +34,6 @@ public final class QueuedLoopableTaskManager extends BaseLoopableTaskManager<Deq
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void switchToTask(final LoopableTask task) {
         // Ensure the task is not null
@@ -52,9 +46,6 @@ public final class QueuedLoopableTaskManager extends BaseLoopableTaskManager<Deq
         task.onInit();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void abortCurrentTask() {
         // Remove the currently running task

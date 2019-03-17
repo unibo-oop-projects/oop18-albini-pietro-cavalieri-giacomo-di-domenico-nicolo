@@ -49,18 +49,12 @@ public class InterpolateTask<T> implements LoopableTask {
         this.interpolation = interpolation;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void onInit() {
         this.currentTime = 0f;
         this.currentAlpha = 0f;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void onTick(final float deltaTime) {
         // Calculate the current alpha by fixed amount: this value is going to be fed to
@@ -70,17 +64,11 @@ public class InterpolateTask<T> implements LoopableTask {
         this.setter.accept(this.interpolator.interpolate(this.from, this.to, this.currentAlpha, this.interpolation));
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void onDestroy() {
         // Do nothing
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isDone() {
         return this.currentAlpha >= 1f;

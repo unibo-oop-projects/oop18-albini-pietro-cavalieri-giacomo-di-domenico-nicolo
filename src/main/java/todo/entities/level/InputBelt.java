@@ -14,4 +14,12 @@ public interface InputBelt extends Belt {
      * @return the first {@link ValueBox}
      */
     Optional<ValueBox> poll();
+
+    /**
+     * Get the first {@link ValueBox} in the input belt, if present, without taking
+     * it and moving to the next box.
+     * 
+     * @return the first {@link ValueBox}
+     */
+    Optional<ValueBox> peek();
 }

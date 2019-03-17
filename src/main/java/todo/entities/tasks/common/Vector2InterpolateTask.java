@@ -34,33 +34,21 @@ public class Vector2InterpolateTask implements LoopableTask {
                 duration, interpolation);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void onInit() {
         this.delegate.onInit();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void onTick(final float deltaTime) {
         this.delegate.onTick(deltaTime);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void onDestroy() {
         this.delegate.onDestroy();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean isDone() {
         return this.delegate.isDone();
