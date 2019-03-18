@@ -1,17 +1,20 @@
 package todo.vm.instructions;
 
-import static org.junit.Assert.assertEquals;
-
 import org.junit.Test;
 
-import todo.vm.Register;
 import todo.vm.Value;
 
-public class MicroJumpConditionTrueTest extends BaseMicroInstructionTest {
+public class MicroJumpConditionTrueTest extends BaseMicroJumpConditionTest {
     @Test
     public void test() {
-        assertEquals(Value.empty(), this.state.getRegister(Register.JUMP_CONDITION));
-        execute(new MicroJumpConditionTrue());
-        assertEquals(Value.number(1), this.state.getRegister(Register.JUMP_CONDITION));
+        testCondition(42, true);
+        testCondition(-42, true);
+        testCondition(0, true);
+        testCondition(Value.empty(), true);
+    }
+
+    @Override
+    protected MicroInstruction getMicroInstruction() {
+        return new MicroJumpConditionTrue();
     }
 }

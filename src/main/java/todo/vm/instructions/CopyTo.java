@@ -18,4 +18,9 @@ public class CopyTo extends BaseInstruction {
         builder.add(new MicroLocateMemoryAddress(this.memoryAddress));
         builder.add(new MicroCopyTo(this.memoryAddress));
     }
+
+    @Override
+    public boolean equals(final Object other) {
+        return other instanceof CopyTo && ((CopyTo) other).memoryAddress == this.memoryAddress;
+    }
 }
