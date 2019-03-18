@@ -27,4 +27,9 @@ class Target extends BaseInstruction {
         // No microcode generated for DummyTarget
     }
 
+    @Override
+    public boolean equals(final Object other) {
+        return other instanceof Target;
+    }
+
 }
