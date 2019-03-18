@@ -40,4 +40,9 @@ public interface LevelController {
      * @return the {@link ProgramManager} of the program of the current level
      */
     ProgramManager getProgramManager();
+
+    /**
+     * @return the {@link EventManager} of the current level
+     */
+    EventManager getEventManager();
 }

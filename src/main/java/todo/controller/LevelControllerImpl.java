@@ -12,10 +12,12 @@ import todo.vm.instructions.Instruction;
 
 public class LevelControllerImpl implements LevelController {
     private final ProgramManager programManager;
+    private final EventManager eventManager;
     private final Level level;
 
     public LevelControllerImpl(final Level level) {
         this.programManager = new ProgramManagerImpl();
+        this.eventManager = null; // TODO: implement event manager
         this.level = level;
     }
 
@@ -43,5 +45,10 @@ public class LevelControllerImpl implements LevelController {
     @Override
     public ProgramManager getProgramManager() {
         return this.programManager;
+    }
+
+    @Override
+    public EventManager getEventManager() {
+        return this.eventManager;
     }
 }
