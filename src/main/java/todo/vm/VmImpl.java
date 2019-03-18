@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Objects;
 
 import todo.vm.exceptions.EmptyValueInOutputException;
+import todo.vm.exceptions.InvalidMemoryAddressException;
 import todo.vm.exceptions.VmRuntimeException;
 import todo.vm.instructions.Instruction;
 
@@ -16,11 +17,11 @@ public class VmImpl implements Vm {
     private final VmCode code;
     private final State state;
 
-    public VmImpl(final List<Instruction> program, final List<Value> input) {
+    public VmImpl(final List<Instruction> program, final List<Value> input, final List<Value> memoryAddresses) {
         final VmCodeImpl code = new VmCodeImpl();
         program.forEach(code::addInstruction);
         this.code = code;
-        this.state = new State(new ArrayDeque<>(Objects.requireNonNull(input)));
+        this.state = new State(new ArrayDeque<>(Objects.requireNonNull(input)), memoryAddresses);
     }
 
     @Override
@@ -63,13 +64,15 @@ public class VmImpl implements Vm {
     private class State implements VmState {
         private boolean shouldEnd;
         private final EnumMap<Register, Value> registers;
+        private final List<Value> memoryAddresses;
         private final Deque<Value> input;
         private final List<Value> output;
 
-        private State(final Deque<Value> input) {
+        private State(final Deque<Value> input, final List<Value> memoryAddresses) {
             this.shouldEnd = false;
             this.registers = new EnumMap<>(Register.class);
-            this.input = Objects.requireNonNull(input);
+            this.memoryAddresses = new ArrayList<>(Objects.requireNonNull(memoryAddresses));
+            this.input = input;
             this.output = new ArrayList<>();
         }
 
@@ -81,6 +84,23 @@ public class VmImpl implements Vm {
         @Override
         public void setRegister(final Register register, final Value value) {
             this.registers.put(register, Objects.requireNonNull(value));
+        }
+
+        @Override
+        public Value getMemoryAddress(final int address) throws VmRuntimeException {
+            return this.memoryAddresses.get(validateMemoryAddress(address));
+        }
+
+        @Override
+        public void setMemoryAddress(final int address, final Value value) throws VmRuntimeException {
+            this.memoryAddresses.set(validateMemoryAddress(address), Objects.requireNonNull(value));
+        }
+
+        private int validateMemoryAddress(final int address) throws VmRuntimeException {
+            if (address < 0 || address >= this.memoryAddresses.size()) {
+                throw new InvalidMemoryAddressException();
+            }
+            return address;
         }
 
         @Override

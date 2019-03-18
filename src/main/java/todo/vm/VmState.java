@@ -26,6 +26,24 @@ public interface VmState {
     void setRegister(Register register, Value value);
 
     /**
+     * Get the value stored in a memory address
+     *
+     * @param address the memory address to fetch
+     * @return the value stored in the memory address
+     * @throws VmRuntimeException if the memory address does not exist
+     */
+    Value getMemoryAddress(int address) throws VmRuntimeException;
+
+    /**
+     * Set the value of a memory address.
+     *
+     * @param address the memory address to update
+     * @param value   the value to store
+     * @throws VmRuntimeException if the memory address does not exist
+     */
+    void setMemoryAddress(int address, Value value) throws VmRuntimeException;
+
+    /**
      * Get the next input value.
      *
      * @return a Value from the input
