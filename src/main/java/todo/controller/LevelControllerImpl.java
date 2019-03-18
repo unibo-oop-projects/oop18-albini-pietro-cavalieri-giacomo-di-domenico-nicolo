@@ -6,6 +6,7 @@ import java.util.Set;
 import todo.controller.program.ProgramManager;
 import todo.controller.program.ProgramManagerImpl;
 import todo.events.EventManager;
+import todo.events.EventManagerImpl;
 import todo.level.Level;
 import todo.vm.Value;
 import todo.vm.VmImpl;
@@ -18,7 +19,7 @@ public class LevelControllerImpl implements LevelController {
 
     public LevelControllerImpl(final Level level) {
         this.programManager = new ProgramManagerImpl();
-        this.eventManager = null; // TODO: implement event manager
+        this.eventManager = new EventManagerImpl();
         this.level = level;
     }
 
@@ -39,7 +40,7 @@ public class LevelControllerImpl implements LevelController {
 
     @Override
     public ExecutionController start() {
-        // TODO: passare l'input all'execution Controller
+        // TODO: passare l'input alla VM
         return new ExecutionControllerImpl(new VmImpl(this.programManager.getInstructions(), null));
     }
 

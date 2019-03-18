@@ -18,17 +18,12 @@ public class ExecutionControllerImpl implements ExecutionController {
     }
 
     @Override
-    public Action step() {
+    public Action step() throws VmRuntimeException {
         Checks.require(!this.stopped, new IllegalStateException());
         if (this.stopped) {
             throw new IllegalStateException();
         }
-        try {
-            return this.vm.step();
-        } catch (final VmRuntimeException e) {
-            // TODO: hadle the Vm exceptions
-            throw new UnsupportedOperationException();
-        }
+        return this.vm.step();
     }
 
     @Override

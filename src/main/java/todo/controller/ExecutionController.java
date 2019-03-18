@@ -5,6 +5,7 @@ import java.util.List;
 import todo.vm.Action;
 import todo.vm.Value;
 import todo.vm.Vm;
+import todo.vm.exceptions.VmRuntimeException;
 
 /**
  * An ExecutionController is an entity used to control the execution of a vm
@@ -18,7 +19,7 @@ public interface ExecutionController {
      * @return the {@link Action} performed by the {@link Vm}
      * @throws IllegalStateException if called before {@link #stop()}
      */
-    Action step();
+    Action step() throws VmRuntimeException;
 
     /**
      * Stops the execution of the virtual machine, making the user no longer able to
