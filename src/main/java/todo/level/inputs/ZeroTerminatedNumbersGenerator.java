@@ -20,7 +20,6 @@ public class ZeroTerminatedNumbersGenerator implements InputGenerator {
 
     @Override
     public List<Value> getNewInput() {
-        require(this.size > 0, new IllegalStateException());
         require(this.maxValue > this.minValue, new IllegalStateException());
         return IntStream.generate(() -> new Random().nextInt(this.maxValue - this.minValue + 1) + this.minValue)
                 .limit(this.size).map(i -> {
@@ -38,21 +37,22 @@ public class ZeroTerminatedNumbersGenerator implements InputGenerator {
     }
 
     /**
-     * See {@link RandomNaturalsGenerator}
+     * See {@link RandomIntegersGenerator}
      */
     public void setSize(final int size) {
+        require(size > 0, new IllegalStateException());
         this.size = size;
     }
 
     /**
-     * See {@link RandomNaturalsGenerator}
+     * See {@link RandomIntegersGenerator}
      */
     public void setMin(final int min) {
         this.minValue = min;
     }
 
     /**
-     * See {@link RandomNaturalsGenerator}
+     * See {@link RandomIntegersGenerator}
      */
     public void setMax(final int max) {
         this.maxValue = max;

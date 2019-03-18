@@ -12,30 +12,25 @@ import todo.level.parser.LevelParserImpl;
 import todo.level.parser.LevelParsingException;
 
 /**
- * See {@link LevelsManager}.
+ * See {@link LevelsStorage}.
  */
-public class LevelsManagerImpl implements LevelsManager {
-    private static final String SEPARATOR = System.getProperty("file.separator");
-
+public class LevelsStorageImpl implements LevelsStorage {
     private final Set<Level> levels;
 
-    public LevelsManagerImpl() {
+    public LevelsStorageImpl() {
         this.levels = new HashSet<>();
         try {
-            final File levelsFolder = new File(ClassLoader.getSystemResource(SEPARATOR + "levels").toURI());
-            if (levelsFolder.isDirectory()) {
-                Arrays.asList(levelsFolder.listFiles()).stream().forEach(level -> {
-                    try {
-                        this.levels.add(new LevelParserImpl().parseLevel(level));
-                    } catch (final LevelParsingException e) {
-                        e.printStackTrace();
-                    }
-                });
-            }
+            final File levelsFolder = new File(ClassLoader.getSystemResource("levels").toURI());
+            Arrays.asList(levelsFolder.listFiles()).forEach(level -> {
+                try {
+                    this.levels.add(new LevelParserImpl().parseLevel(level));
+                } catch (final LevelParsingException e) {
+                    e.printStackTrace();
+                }
+            });
         } catch (final URISyntaxException exception) {
             exception.printStackTrace();
         }
-
     }
 
     @Override

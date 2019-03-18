@@ -13,7 +13,7 @@ public class GeneratorTest {
 
     @Test
     public void testNaturalGenerator() {
-        final RandomNaturalsGenerator generator = new RandomNaturalsGenerator();
+        final RandomIntegersGenerator generator = new RandomIntegersGenerator();
         generator.setMin(1);
         generator.setMax(20);
         generator.setSize(12);

@@ -15,9 +15,9 @@ import todo.vm.instructions.Instruction;
 
 public class LevelImpl implements Level {
     private final String title;
+    private final String description;
     // reflection used because allowed instructions can't be instances, it would
     // cause problems for instructions with variables
-    private final String description;
     private final Set<Class<? extends Instruction>> allowedInstructions;
     private final List<Instruction> solution;
     private final List<Value> memoryAddresses;
@@ -78,7 +78,7 @@ public class LevelImpl implements Level {
         private String title;
         private final Set<Class<? extends Instruction>> allowedInstructions;
         private final List<Instruction> solution;
-        private final List<Optional<Value>> addressesValues;
+        private List<Optional<Value>> addressesValues;
         private InputGenerator inputGenerator;
         private String description;
         private boolean alreadyBuilt = false;
@@ -120,9 +120,8 @@ public class LevelImpl implements Level {
         }
 
         public LevelBuilder setMemoryAddressesCount(final int memoryAddresses) {
-            if (Objects.requireNonNull(memoryAddresses) < 0) {
-                throw new IllegalArgumentException();
-            }
+            require(memoryAddresses >= 0, new IllegalArgumentException());
+            this.addressesValues = new ArrayList<>();
             IntStream.range(0, memoryAddresses).forEach(i -> this.addressesValues.add(Optional.empty()));
             return this;
         }
@@ -134,6 +133,8 @@ public class LevelImpl implements Level {
         }
 
         public Level build() {
+            require(!this.alreadyBuilt, new UnsupportedOperationException("Can't build twice with the same Builder"));
+            this.alreadyBuilt = true;
             require(!this.allowedInstructions.isEmpty(), new IllegalStateException());
             require(!this.solution.isEmpty(), new IllegalStateException());
             this.solution.forEach(
@@ -141,10 +142,6 @@ public class LevelImpl implements Level {
             Objects.requireNonNull(this.title);
             Objects.requireNonNull(this.inputGenerator);
             Objects.requireNonNull(this.description);
-            if (this.alreadyBuilt) {
-                throw new UnsupportedOperationException("Can't build twice with the same Builder");
-            }
-            this.alreadyBuilt = true;
             return new LevelImpl(this.title, this.allowedInstructions, this.description, this.solution,
                     this.addressesValues, this.inputGenerator);
         }

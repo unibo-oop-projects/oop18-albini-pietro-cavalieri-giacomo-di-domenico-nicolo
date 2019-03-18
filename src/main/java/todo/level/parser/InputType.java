@@ -1,7 +1,7 @@
 package todo.level.parser;
 
 import todo.level.inputs.InputGenerator;
-import todo.level.inputs.RandomNaturalsGenerator;
+import todo.level.inputs.RandomIntegersGenerator;
 import todo.level.inputs.ZeroTerminatedNumbersGenerator;
 import todo.level.inputs.ZeroTerminatedStringsGenerator;
 
@@ -12,7 +12,7 @@ import todo.level.inputs.ZeroTerminatedStringsGenerator;
  */
 enum InputType {
 
-    RANDOM_NATURALS(new RandomNaturalsGenerator()),
+    RANDOM_NATURALS(new RandomIntegersGenerator()),
     ZERO_TERMINATED_NUMBERS(new ZeroTerminatedNumbersGenerator()),
     ZERO_TERMINATED_STRINGS(new ZeroTerminatedStringsGenerator());
 

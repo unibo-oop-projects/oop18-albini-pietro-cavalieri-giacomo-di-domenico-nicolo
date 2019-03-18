@@ -8,7 +8,7 @@ import java.util.Set;
  * the levels that is filled upon creation by parsing all of the XML files
  * contained into the assets/levels folder.
  */
-public interface LevelsManager {
+public interface LevelsStorage {
     /**
      * @return the levels' set
      */

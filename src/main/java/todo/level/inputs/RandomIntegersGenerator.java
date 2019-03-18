@@ -11,7 +11,7 @@ import todo.vm.Value;
  * This version of the InputGenerator creates a list of random integer
  * {@link Value}.
  */
-public class RandomNaturalsGenerator implements InputGenerator {
+public class RandomIntegersGenerator implements InputGenerator {
 
     private int size;
     private int minValue;
@@ -19,7 +19,6 @@ public class RandomNaturalsGenerator implements InputGenerator {
 
     @Override
     public List<Value> getNewInput() {
-        require(this.size > 0, new IllegalStateException());
         require(this.maxValue > this.minValue, new IllegalStateException());
         return IntStream.generate(() -> new Random().nextInt(this.maxValue - this.minValue + 1) + this.minValue)
                 .limit(this.size).mapToObj(Value::number).collect(Collectors.toList());
@@ -29,6 +28,7 @@ public class RandomNaturalsGenerator implements InputGenerator {
      * @param size set the number of {@link Value} to be generated
      */
     public void setSize(final int size) {
+        require(size > 0, new IllegalStateException());
         this.size = size;
     }
 

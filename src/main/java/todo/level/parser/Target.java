@@ -10,7 +10,7 @@ import todo.vm.instructions.Jump;
  * This class is exclusively used by the parser to manage the {@link Jump}
  * labels.
  */
-class DummyTarget extends BaseInstruction {
+class Target extends BaseInstruction {
 
     private String label;
 

@@ -11,7 +11,7 @@ import java.net.URISyntaxException;
 import org.junit.Test;
 
 import todo.level.LevelImpl.LevelBuilder;
-import todo.level.inputs.RandomNaturalsGenerator;
+import todo.level.inputs.RandomIntegersGenerator;
 import todo.level.parser.LevelParserImpl;
 import todo.level.parser.LevelParserTest;
 import todo.level.parser.LevelParsingException;
@@ -48,7 +48,7 @@ public class LevelTest {
         final Level lev1 = getLevel();
         final Level lev2 = getLevel();
         final Level lev3 = new LevelBuilder().setTitle("Busy Post Office").setMemoryAddressesCount(3)
-                .setDescription("Foo").setInputGenerator(new RandomNaturalsGenerator())
+                .setDescription("Foo").setInputGenerator(new RandomIntegersGenerator())
                 .addAllowedInstruction(Input.class).addAllowedInstruction(Output.class).addToSolution(new Input())
                 .build();
         assertEquals(lev1, lev2);
@@ -59,7 +59,7 @@ public class LevelTest {
     @Test
     public void testEmptyMemoryAddresses() {
         final Level lev = new LevelBuilder().setTitle("Busy Post Office").setMemoryAddressesCount(0)
-                .setDescription("Foo").setInputGenerator(new RandomNaturalsGenerator())
+                .setDescription("Foo").setInputGenerator(new RandomIntegersGenerator())
                 .addAllowedInstruction(Input.class).addToSolution(new Input()).build();
         assertTrue(lev.getMemoryAddresses().isEmpty());
     }
@@ -67,17 +67,17 @@ public class LevelTest {
     @Test(expected = IndexOutOfBoundsException.class)
     public void testEmptyMemoryAdressesCantAdd() {
         new LevelBuilder().setTitle("Busy Post Office").setMemoryAddressesCount(0)
-                .setInputGenerator(new RandomNaturalsGenerator()).addAllowedInstruction(Input.class)
+                .setInputGenerator(new RandomIntegersGenerator()).addAllowedInstruction(Input.class)
                 .addToSolution(new Input()).addValueToAddress(Value.number(0), 0).build();
     }
 
     @Test(expected = UnsupportedOperationException.class)
     public void testDoubleCreationBuilder() {
         final LevelBuilder builder = new LevelBuilder();
-        builder.setTitle("Post Office").setInputGenerator(new RandomNaturalsGenerator())
+        builder.setTitle("Post Office").setInputGenerator(new RandomIntegersGenerator())
                 .addAllowedInstruction(Input.class).setDescription("Foo").addAllowedInstruction(Output.class)
                 .addToSolution(new Input()).build();
-        builder.setTitle("Post Office").setInputGenerator(new RandomNaturalsGenerator())
+        builder.setTitle("Post Office").setInputGenerator(new RandomIntegersGenerator())
                 .addAllowedInstruction(Input.class).setDescription("Foo").addAllowedInstruction(Output.class)
                 .addToSolution(new Input()).build();
     }
@@ -85,7 +85,7 @@ public class LevelTest {
     @Test(expected = IllegalArgumentException.class)
     public void testExceptionOnRegister() {
         new LevelBuilder().setTitle("Busy Post Office").setMemoryAddressesCount(-5)
-                .setInputGenerator(new RandomNaturalsGenerator());
+                .setInputGenerator(new RandomIntegersGenerator());
     }
 
     @Test(expected = IllegalStateException.class)

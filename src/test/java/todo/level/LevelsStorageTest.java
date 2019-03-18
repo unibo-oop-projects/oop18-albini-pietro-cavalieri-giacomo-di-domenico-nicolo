@@ -7,15 +7,15 @@ import static org.junit.Assert.assertThat;
 import org.junit.Test;
 
 import todo.level.LevelImpl.LevelBuilder;
-import todo.level.inputs.RandomNaturalsGenerator;
+import todo.level.inputs.RandomIntegersGenerator;
 import todo.vm.instructions.Input;
 import todo.vm.instructions.Jump;
 import todo.vm.instructions.Output;
 
-public class LevelsManagerTest {
+public class LevelsStorageTest {
 
     private Level getFirstLevel() {
-        final RandomNaturalsGenerator generator = new RandomNaturalsGenerator();
+        final RandomIntegersGenerator generator = new RandomIntegersGenerator();
         generator.setMin(1);
         generator.setMax(20);
         generator.setSize(12);
@@ -29,12 +29,12 @@ public class LevelsManagerTest {
 
     @Test
     public void testAllLevels() {
-        assertThat(new LevelsManagerImpl().getAllLevels(), hasItems(getFirstLevel()));
+        assertThat(new LevelsStorageImpl().getAllLevels(), hasItems(getFirstLevel()));
     }
 
     @Test
     public void testGetLevel() {
-        final LevelsManager levels = new LevelsManagerImpl();
+        final LevelsStorage levels = new LevelsStorageImpl();
         assertEquals(getFirstLevel(), levels.getLevel("Mail Room"));
     }
 }
