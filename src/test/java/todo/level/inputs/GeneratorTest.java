@@ -36,7 +36,7 @@ public class GeneratorTest {
     @Test
     public void testZeroTerminatedStrings() {
         final ZeroTerminatedStringsGenerator generator = new ZeroTerminatedStringsGenerator();
-        generator.setSize(2);
+        // Continues...
         assertThat(generator.getNewInput(), hasItems(Value.ascii((char) 72), Value.ascii((char) 73), Value.number(0),
                 Value.ascii((char) 72), Value.ascii((char) 79), Value.ascii((char) 87)));
     }

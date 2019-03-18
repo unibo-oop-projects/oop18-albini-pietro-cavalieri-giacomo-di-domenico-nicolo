@@ -177,7 +177,8 @@ public class LevelParserImpl implements LevelParser {
                 final List<String> split = Arrays.asList(className.split("\\."));
                 found = Class.forName(PARSER_PACKAGE + split.get(split.size() - 1));
             } catch (final ClassNotFoundException e2) {
-                throw new LevelParsingException("The class: " + className + " doesn't exist");
+                throw new LevelParsingException(
+                        "The class: " + className + " doesn't exist, not even in the parser package");
             }
         }
         if (parent.isAssignableFrom(found)) {
