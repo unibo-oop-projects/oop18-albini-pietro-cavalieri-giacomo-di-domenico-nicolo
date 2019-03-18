@@ -1,4 +1,4 @@
-package todo.controller;
+package todo.events;
 
 /**
  * This interface represents a simple event that can take place during a level

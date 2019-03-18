@@ -1,4 +1,4 @@
-package todo.controller;
+package todo.events;
 
 import java.util.function.Consumer;
 

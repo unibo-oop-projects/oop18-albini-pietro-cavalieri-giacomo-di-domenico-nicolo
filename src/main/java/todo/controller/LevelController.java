@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Set;
 
 import todo.controller.program.ProgramManager;
+import todo.events.EventManager;
 import todo.vm.Value;
 import todo.vm.instructions.Instruction;
 
