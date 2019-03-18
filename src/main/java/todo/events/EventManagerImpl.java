@@ -24,6 +24,13 @@ public class EventManagerImpl implements EventManager {
     @Override
     public <T extends Event> void dispatch(final T event) {
         if (this.handlers.containsKey(Objects.requireNonNull(event).getClass())) {
+            /*
+             * The cast is always safe since all Consumers mapped in this.handles consume
+             * elements of the class of the respective key in the map; this is guaranteed as
+             * the only way to add a consumer in this.handlers is via the method listen
+             * which requires a Consumer that accepts an element of the class that will work
+             * as its key in the map.
+             */
             this.handlers.get(event.getClass()).forEach(handler -> ((Consumer<T>) handler).accept(event));
         }
     }
