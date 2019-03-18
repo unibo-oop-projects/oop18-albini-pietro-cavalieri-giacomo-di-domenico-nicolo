@@ -63,6 +63,20 @@ public class Action {
     }
 
     /**
+     * @return an Action representing adding the memory address to the hand
+     */
+    public static Action add(final int address) {
+        return new Action(ActionKind.ADD, address);
+    }
+
+    /**
+     * @return an Action representing subtracting the memory address from the hand
+     */
+    public static Action sub(final int address) {
+        return new Action(ActionKind.SUB, address);
+    }
+
+    /**
      * @return the ActionKind representing the action
      */
     public ActionKind getKind() {

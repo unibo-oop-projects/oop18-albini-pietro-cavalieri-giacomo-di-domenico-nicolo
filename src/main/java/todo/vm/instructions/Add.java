@@ -1,0 +1,26 @@
+package todo.vm.instructions;
+
+import todo.vm.MicrocodeBuilder;
+
+/**
+ * The add instruction adds the values of the hand and the provided memory
+ * address, storing the result in the hand.
+ */
+public class Add extends BaseInstruction {
+    private final int memoryAddress;
+
+    public Add(final int memoryAddress) {
+        this.memoryAddress = memoryAddress;
+    }
+
+    @Override
+    public void buildMicrocode(final MicrocodeBuilder builder) {
+        builder.add(new MicroLocateMemoryAddress(this.memoryAddress));
+        builder.add(new MicroAdd(this.memoryAddress));
+    }
+
+    @Override
+    public boolean equals(final Object other) {
+        return other instanceof Add && ((Add) other).memoryAddress == this.memoryAddress;
+    }
+}
