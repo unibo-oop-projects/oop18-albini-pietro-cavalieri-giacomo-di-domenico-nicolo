@@ -17,5 +17,5 @@ public interface EventManager {
      * @param event an {@link Event} that took place and has to be handled by the
      *              manager
      */
-    void dispatch(Event event);
+    <T extends Event> void dispatch(T event);
 }
