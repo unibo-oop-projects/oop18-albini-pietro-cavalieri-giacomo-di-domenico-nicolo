@@ -1,35 +1,34 @@
 package todo.level;
 
-import java.io.File;
-import java.net.URISyntaxException;
-import java.util.Arrays;
+import java.io.IOException;
 import java.util.Collections;
-import java.util.HashSet;
 import java.util.NoSuchElementException;
 import java.util.Set;
+import java.util.stream.Collectors;
 
+import org.jooq.lambda.fi.util.function.CheckedFunction;
+
+import io.github.classgraph.ClassGraph;
+import io.github.classgraph.ScanResult;
+import todo.level.parser.LevelParser;
 import todo.level.parser.LevelParserImpl;
-import todo.level.parser.LevelParsingException;
 
 /**
  * See {@link LevelsStorage}.
  */
 public class LevelsStorageImpl implements LevelsStorage {
     private final Set<Level> levels;
+    private static final LevelParser PARSER = new LevelParserImpl();
 
-    public LevelsStorageImpl() {
-        this.levels = new HashSet<>();
-        try {
-            final File levelsFolder = new File(ClassLoader.getSystemResource("levels").toURI());
-            Arrays.asList(levelsFolder.listFiles()).forEach(level -> {
-                try {
-                    this.levels.add(new LevelParserImpl().parseLevel(level));
-                } catch (final LevelParsingException e) {
-                    e.printStackTrace();
-                }
-            });
-        } catch (final URISyntaxException exception) {
-            exception.printStackTrace();
+    public LevelsStorageImpl() throws IOException {
+        try (final ScanResult levelsScan = new ClassGraph().whitelistPackages("levels").scan()) {
+            // Right now it's only the first level, when the parser is completed I will parse every level
+            this.levels = levelsScan.getAllResourcesAsMap()
+                                    .get("levels/MailRoom.xml")
+                                    .stream()
+                                    .map(CheckedFunction.unchecked(r -> r.open()))
+                                    .map(PARSER::parseLevel)
+                                    .collect(Collectors.toSet());
         }
     }
 
@@ -40,7 +39,9 @@ public class LevelsStorageImpl implements LevelsStorage {
 
     @Override
     public Level getLevel(final String title) {
-        return this.levels.stream().filter(lev -> lev.getTitle().equals(title)).findFirst()
-                .orElseThrow(NoSuchElementException::new);
+        return this.levels.stream()
+                          .filter(lev -> lev.getTitle().equals(title))
+                          .findFirst()
+                          .orElseThrow(NoSuchElementException::new);
     }
 }
