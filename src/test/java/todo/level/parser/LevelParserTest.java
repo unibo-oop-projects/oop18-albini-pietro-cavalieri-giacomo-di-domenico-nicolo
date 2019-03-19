@@ -1,51 +1,54 @@
 package todo.level.parser;
 
+import static org.hamcrest.CoreMatchers.hasItems;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThat;
 import static org.junit.Assert.assertTrue;
 
-import java.io.File;
-import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
+import org.jooq.lambda.fi.util.function.CheckedFunction;
 import org.junit.Test;
 
+import io.github.classgraph.ClassGraph;
+import io.github.classgraph.ScanResult;
 import todo.level.Level;
 import todo.vm.Value;
+import todo.vm.instructions.Add;
+import todo.vm.instructions.CopyFrom;
+import todo.vm.instructions.CopyTo;
 import todo.vm.instructions.Input;
 import todo.vm.instructions.Instruction;
 import todo.vm.instructions.Jump;
 import todo.vm.instructions.Output;
+import todo.vm.instructions.Sub;
 
 public class LevelParserTest {
-
-    private static final String SEPARATOR = System.getProperty("file.separator");
-    private static final String FILE_NAME = "MailRoom.xml";
-    private Level level;
-
+    private static final String FILE_NAME = "LevelParserTester.xml";
+    private static final LevelParser PARSER = new LevelParserImpl();
+    
     private final Level getLevel() {
-        try {
-            final File level = new File(
-                    ClassLoader.getSystemResource(SEPARATOR + "levels" + SEPARATOR + FILE_NAME).toURI());
-            this.level = new LevelParserImpl().parseLevel(level);
-        } catch (final LevelParsingException e) {
-            e.printStackTrace();
-        } catch (final URISyntaxException e) {
-            e.printStackTrace();
+        try (final ScanResult levelScan = new ClassGraph().scan()) {
+            return levelScan.getResourcesWithPath(FILE_NAME).stream()
+                                                            .map(CheckedFunction.unchecked(r -> r.open()))
+                                                            .map(PARSER::parseLevel)
+                                                            .collect(Collectors.toList())
+                                                            .get(0);
         }
-        return this.level;
     }
 
     @Test
     public void testTitle() {
-        assertEquals("Mail Room", getLevel().getTitle());
+        assertEquals("Tester", getLevel().getTitle());
     }
 
     @Test
     public void testDescription() {
-        assertEquals("Bring every box from input to output", getLevel().getDescription());
+        assertEquals("This XML is a tester for parser", getLevel().getDescription());
     }
 
     @Test
@@ -55,30 +58,39 @@ public class LevelParserTest {
         expected.add(Output.class);
         expected.add(Jump.class);
         expected.add(new Jump().getTarget().getClass());
+        expected.add(Add.class);
+        expected.add(Sub.class);
+        expected.add(CopyTo.class);
+        expected.add(CopyFrom.class);
         assertEquals(expected, getLevel().getAllowedInstructions());
     }
 
     @Test
     public void testSolution() {
         final List<Instruction> expected = new ArrayList<>();
-        final Jump jump = new Jump();
-        expected.add(jump.getTarget());
+        final Jump mainLoop = new Jump();
+        expected.add(mainLoop.getTarget());
         expected.add(new Input());
+        expected.add(new CopyTo(0));
+        expected.add(new Add(0));
+        expected.add(new Sub(0));
         expected.add(new Output());
-        expected.add(jump);
-//        assertEquals(expected, getLevel().getSolution());
+        expected.add(mainLoop);
+        assertEquals(expected, getLevel().getSolution());
     }
 
     @Test
     public void testInput() {
         getLevel().getInput().stream().map(Value::asNumber).forEach(nat -> {
-            assertTrue(nat >= 1 && nat <= 20);
+            assertTrue(nat >= -10 && nat <= 10);
         });
+        assertTrue(getLevel().getInput().stream().count() == 10);
     }
 
     @Test
     public void testMemoryAddresses() {
-        assertTrue(getLevel().getMemoryAddresses().isEmpty());
+        assertTrue(getLevel().getMemoryAddresses().size() == 1);
+        assertThat(getLevel().getMemoryAddresses(), hasItems(Value.empty()));
     }
 
 }
