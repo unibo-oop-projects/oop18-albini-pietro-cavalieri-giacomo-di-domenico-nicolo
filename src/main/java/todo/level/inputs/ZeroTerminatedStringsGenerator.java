@@ -20,12 +20,14 @@ public class ZeroTerminatedStringsGenerator implements InputGenerator {
             str.chars().forEach(inputs::add);
             inputs.add(0);
         });
-        return inputs.stream().map(elem -> {
-            if (elem == 0) {
-                return Value.number(elem);
-            }
-            final char value = (char) elem.intValue();
-            return Value.ascii(value);
-        }).collect(Collectors.toList());
+        return inputs.stream()
+                     .map(elem -> {
+                         if (elem == 0) {
+                             return Value.number(elem);
+                         }
+                         final char value = (char) elem.intValue();
+                         return Value.ascii(value);
+                     })
+                     .collect(Collectors.toList());
     }
 }

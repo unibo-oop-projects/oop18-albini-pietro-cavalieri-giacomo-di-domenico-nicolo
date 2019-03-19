@@ -21,7 +21,9 @@ public class RandomIntegersGenerator implements InputGenerator {
     public List<Value> getNewInput() {
         require(this.maxValue > this.minValue, new IllegalStateException());
         return IntStream.generate(() -> new Random().nextInt(this.maxValue - this.minValue + 1) + this.minValue)
-                .limit(this.size).mapToObj(Value::number).collect(Collectors.toList());
+                        .limit(this.size)
+                        .mapToObj(Value::number)
+                        .collect(Collectors.toList());
     }
 
     /**

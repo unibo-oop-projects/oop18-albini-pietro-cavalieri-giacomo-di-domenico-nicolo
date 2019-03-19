@@ -3,18 +3,19 @@ package todo.level;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
 
-import java.io.File;
-import java.net.URISyntaxException;
+import java.util.stream.Collectors;
 
+import org.jooq.lambda.fi.util.function.CheckedFunction;
 import org.junit.Test;
 
+import io.github.classgraph.ClassGraph;
+import io.github.classgraph.ScanResult;
 import todo.level.LevelImpl.LevelBuilder;
 import todo.level.inputs.RandomIntegersGenerator;
+import todo.level.parser.LevelParser;
 import todo.level.parser.LevelParserImpl;
 import todo.level.parser.LevelParserTest;
-import todo.level.parser.LevelParsingException;
 import todo.vm.Value;
 import todo.vm.instructions.Input;
 import todo.vm.instructions.Output;
@@ -24,30 +25,23 @@ import todo.vm.instructions.Output;
  * {@link LevelParserTest}.
  */
 public class LevelTest {
-    private static final String SEPARATOR = System.getProperty("file.separator");
-    private static final String FILE_NAME = "MailRoom.xml";
-    private Level level;
+    private static final LevelParser PARSER = new LevelParserImpl();
 
     private Level getLevel() {
-        try {
-            final File level = new File(
-                    ClassLoader.getSystemResource(SEPARATOR + "levels" + SEPARATOR + FILE_NAME).toURI());
-            this.level = new LevelParserImpl().parseLevel(level);
-        } catch (final LevelParsingException e) {
-            fail("Error while parsing");
-            e.printStackTrace();
-        } catch (final URISyntaxException e) {
-            fail("URI not correctly spelled");
-            e.printStackTrace();
+        try (final ScanResult levelScan = new ClassGraph().whitelistPackages("levels").scan()) {
+            return levelScan.getAllResourcesAsMap().get("levels/MailRoom.xml").stream()
+                                                                                    .map(CheckedFunction.unchecked(r -> r.open()))
+                                                                                    .map(PARSER::parseLevel)
+                                                                                    .collect(Collectors.toList())
+                                                                                    .get(0);
         }
-        return this.level;
     }
 
     @Test
     public void testEquals() {
         final Level lev1 = getLevel();
         final Level lev2 = getLevel();
-        final Level lev3 = new LevelBuilder().setTitle("Busy Post Office").setMemoryAddressesCount(3)
+        final Level lev3 = new LevelBuilder().setTitle("Busy Mail Room").setMemoryAddressesCount(3)
                 .setDescription("Foo").setInputGenerator(new RandomIntegersGenerator())
                 .addAllowedInstruction(Input.class).addAllowedInstruction(Output.class).addToSolution(new Input())
                 .build();
@@ -58,7 +52,7 @@ public class LevelTest {
 
     @Test
     public void testEmptyMemoryAddresses() {
-        final Level lev = new LevelBuilder().setTitle("Busy Post Office").setMemoryAddressesCount(0)
+        final Level lev = new LevelBuilder().setTitle("Busy Mail Room").setMemoryAddressesCount(0)
                 .setDescription("Foo").setInputGenerator(new RandomIntegersGenerator())
                 .addAllowedInstruction(Input.class).addToSolution(new Input()).build();
         assertTrue(lev.getMemoryAddresses().isEmpty());
@@ -66,7 +60,7 @@ public class LevelTest {
 
     @Test(expected = IndexOutOfBoundsException.class)
     public void testEmptyMemoryAdressesCantAdd() {
-        new LevelBuilder().setTitle("Busy Post Office").setMemoryAddressesCount(0)
+        new LevelBuilder().setTitle("Busy Mail Room").setMemoryAddressesCount(0)
                 .setInputGenerator(new RandomIntegersGenerator()).addAllowedInstruction(Input.class)
                 .addToSolution(new Input()).addValueToAddress(Value.number(0), 0).build();
     }
@@ -74,17 +68,17 @@ public class LevelTest {
     @Test(expected = UnsupportedOperationException.class)
     public void testDoubleCreationBuilder() {
         final LevelBuilder builder = new LevelBuilder();
-        builder.setTitle("Post Office").setInputGenerator(new RandomIntegersGenerator())
+        builder.setTitle("Mail Room").setInputGenerator(new RandomIntegersGenerator())
                 .addAllowedInstruction(Input.class).setDescription("Foo").addAllowedInstruction(Output.class)
                 .addToSolution(new Input()).build();
-        builder.setTitle("Post Office").setInputGenerator(new RandomIntegersGenerator())
+        builder.setTitle("Mail Room").setInputGenerator(new RandomIntegersGenerator())
                 .addAllowedInstruction(Input.class).setDescription("Foo").addAllowedInstruction(Output.class)
                 .addToSolution(new Input()).build();
     }
 
     @Test(expected = IllegalArgumentException.class)
     public void testExceptionOnRegister() {
-        new LevelBuilder().setTitle("Busy Post Office").setMemoryAddressesCount(-5)
+        new LevelBuilder().setTitle("Busy Mail Room").setMemoryAddressesCount(-5)
                 .setInputGenerator(new RandomIntegersGenerator());
     }
 
