@@ -3,6 +3,7 @@ package todo.level;
 import static org.hamcrest.CoreMatchers.hasItems;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThat;
+import static org.junit.Assert.fail;
 
 import java.io.IOException;
 
@@ -38,13 +39,21 @@ public class LevelsStorageTest {
     }
 
     @Test
-    public void testAllLevels() throws IOException {
-        assertThat(new LevelsStorageImpl().getAllLevels(), hasItems(getFirstLevel()));
+    public void testAllLevels() {
+        try {
+            assertThat(new LevelsStorageImpl().getAllLevels(), hasItems(getFirstLevel()));
+        } catch (IOException e) {
+            fail("An error occured while creating a new Levels Storage");
+        }
     }
 
     @Test
-    public void testGetLevel() throws IOException {
-        final LevelsStorage levels = new LevelsStorageImpl();
-        assertEquals(getFirstLevel(), levels.getLevel("Mail Room"));
+    public void testGetLevel() {
+        try {
+            LevelsStorage levels = new LevelsStorageImpl();
+            assertEquals(getFirstLevel(), levels.getLevel("Mail Room"));
+        } catch (IOException e) {
+            fail("An error occured while creating a new Levels Storage");
+        }
     }
 }
