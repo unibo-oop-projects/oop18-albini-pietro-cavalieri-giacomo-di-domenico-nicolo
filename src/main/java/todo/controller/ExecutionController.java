@@ -17,7 +17,7 @@ public interface ExecutionController {
      * Performes the next action the {@link Vm} has to execute.
      *
      * @return the {@link Action} performed by the {@link Vm}
-     * @throws IllegalStateException if called before {@link #stop()}
+     * @throws IllegalStateException if called after {@link #stop()}
      */
     Action step() throws VmRuntimeException;
 

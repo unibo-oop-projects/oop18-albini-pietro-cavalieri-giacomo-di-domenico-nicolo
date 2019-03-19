@@ -8,12 +8,24 @@ import java.util.function.Consumer;
  */
 public interface EventManager {
     /**
-     * @param type    the type of the event that needs to be handled
-     * @param handler a {@link Consumer} for the event type that will be handled
+     * This method allows to associate different consumers to different type of
+     * Events, thus performing the required actions whenever of a handled type takes
+     * place.
+     *
+     * @param type    specifies the {@link Class} of the {@link Event} that will
+     *                trigger the handler to perform the associated action
+     * @param handler a {@link Consumer} that will consume an {@link Event} of type
+     *                T when the method {@link #dispatch} is called with an Event of
+     *                type T as parameter
      */
     <T extends Event> void listen(Class<T> type, Consumer<T> handler);
 
     /**
+     * This method is used to notify whenever an {@link Event} that has to be
+     * handled by this manger takes place; calling this method will result in all
+     * the {@link Consumer}s previously associated with the Event type T (via the
+     * method {@link #listen}) to consume the Event passed as a parameter.
+     *
      * @param event an {@link Event} that took place and has to be handled by the
      *              manager
      */
