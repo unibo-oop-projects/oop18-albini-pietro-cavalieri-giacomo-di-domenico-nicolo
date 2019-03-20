@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
+import todo.utils.Checks;
 import todo.vm.exceptions.InvalidMemoryAddressException;
 import todo.vm.exceptions.VmRuntimeException;
 
@@ -63,10 +64,13 @@ public class DummyVmState implements VmState {
         this.memoryAddresses.set(validateMemoryAddress(address), Objects.requireNonNull(value));
     }
 
+    @Override
+    public boolean memoryAddressExists(final int address) {
+        return address >= 0 && address < this.memoryAddresses.size();
+    }
+
     private int validateMemoryAddress(final int address) throws VmRuntimeException {
-        if (address < 0 || address >= this.memoryAddresses.size()) {
-            throw new InvalidMemoryAddressException();
-        }
+        Checks.require(memoryAddressExists(address), InvalidMemoryAddressException.class);
         return address;
     }
 
