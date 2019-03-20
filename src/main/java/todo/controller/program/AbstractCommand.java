@@ -15,7 +15,7 @@ abstract class AbstractCommand implements ProgramCommand {
 
     @Override
     public final void execute() {
-        Checks.require(!this.executed, new IllegalStateException("Can not execute the same Command twice"));
+        Checks.require(!this.executed, IllegalStateException.class, "Can not execute the same Command twice");
         this.executed = true;
         onExecute();
     }
@@ -24,7 +24,7 @@ abstract class AbstractCommand implements ProgramCommand {
 
     @Override
     public final void unexecute() {
-        Checks.require(this.executed, new IllegalStateException("Can not unexecute a Command that wasn't executed"));
+        Checks.require(this.executed, IllegalStateException.class, "Can not unexecute a Command that wasn't executed");
         this.executed = false;
         onUnexecute();
     }

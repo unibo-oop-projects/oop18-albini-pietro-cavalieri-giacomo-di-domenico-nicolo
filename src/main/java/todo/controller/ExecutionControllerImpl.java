@@ -19,7 +19,7 @@ public class ExecutionControllerImpl implements ExecutionController {
 
     @Override
     public Action step() throws VmRuntimeException {
-        Checks.require(!this.stopped, new IllegalStateException());
+        Checks.require(!this.stopped, IllegalStateException.class);
         /**
          * TODO: handle the events calling dispatch on an EventController
          */

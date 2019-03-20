@@ -51,14 +51,14 @@ public class ProgramManagerImpl implements ProgramManager {
 
     @Override
     public void undo() {
-        Checks.require(this.historyPosition > 0, new IllegalStateException());
+        Checks.require(this.historyPosition > 0, IllegalStateException.class);
         this.historyPosition--;
         this.commands.get(this.historyPosition).unexecute();
     }
 
     @Override
     public void redo() {
-        Checks.require(this.historyPosition < this.commands.size(), new IllegalStateException());
+        Checks.require(this.historyPosition < this.commands.size(), IllegalStateException.class);
         this.commands.get(this.historyPosition).execute();
         this.historyPosition++;
     }
