@@ -10,5 +10,6 @@ public enum ActionKind {
     ADD,
     SUB,
     INCR,
+    DECR,
     NONE;
 }

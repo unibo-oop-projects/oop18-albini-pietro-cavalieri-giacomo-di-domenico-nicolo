@@ -84,6 +84,13 @@ public class Action {
     }
 
     /**
+     * @return an Action representing decrementing the content of a memory address
+     */
+    public static Action decr(final int address) {
+        return new Action(ActionKind.DECR, address);
+    }
+
+    /**
      * @return the ActionKind representing the action
      */
     public ActionKind getKind() {

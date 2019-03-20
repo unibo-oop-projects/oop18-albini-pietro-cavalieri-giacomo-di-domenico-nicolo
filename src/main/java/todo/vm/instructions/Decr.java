@@ -1,0 +1,27 @@
+package todo.vm.instructions;
+
+import todo.vm.MicrocodeBuilder;
+
+/**
+ * The decr instruction decrements the content of the provided memory address,
+ * copying the result in the hand.
+ */
+public class Decr extends BaseInstruction {
+    private final int memoryAddress;
+
+    public Decr(final int memoryAddress) {
+        this.memoryAddress = memoryAddress;
+    }
+
+    @Override
+    public void buildMicrocode(final MicrocodeBuilder builder) {
+        builder.add(new MicroResolveMemoryAddress(this.memoryAddress));
+        builder.add(new MicroDecr());
+        builder.add(new MicroCopyFrom());
+    }
+
+    @Override
+    public boolean equals(final Object other) {
+        return other instanceof Decr && ((Decr) other).memoryAddress == this.memoryAddress;
+    }
+}
