@@ -77,6 +77,13 @@ public class Action {
     }
 
     /**
+     * @return an Action representing incrementing the content of a memory address
+     */
+    public static Action incr(final int address) {
+        return new Action(ActionKind.INCR, address);
+    }
+
+    /**
      * @return the ActionKind representing the action
      */
     public ActionKind getKind() {

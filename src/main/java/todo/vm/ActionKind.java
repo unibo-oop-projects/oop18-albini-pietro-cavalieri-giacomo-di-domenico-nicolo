@@ -9,5 +9,6 @@ public enum ActionKind {
     COPY_TO,
     ADD,
     SUB,
+    INCR,
     NONE;
 }
