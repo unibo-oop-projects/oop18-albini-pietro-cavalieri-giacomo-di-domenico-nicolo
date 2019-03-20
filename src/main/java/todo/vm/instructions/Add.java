@@ -16,7 +16,7 @@ public class Add extends BaseInstruction {
     @Override
     public void buildMicrocode(final MicrocodeBuilder builder) {
         builder.add(new MicroResolveMemoryAddress(this.memoryAddress));
-        builder.add(new MicroAdd(this.memoryAddress));
+        builder.add(new MicroAdd());
     }
 
     @Override
