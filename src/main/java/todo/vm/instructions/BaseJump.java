@@ -21,6 +21,11 @@ public abstract class BaseJump extends BaseInstruction implements JumpInstructio
         }
 
         @Override
+        public boolean isDummy() {
+            return true;
+        }
+
+        @Override
         public boolean equals(final Object other) {
             return other instanceof JumpTarget;
         }
