@@ -2,13 +2,14 @@ package todo.vm.instructions;
 
 import todo.vm.MicrocodeBuilder;
 
-abstract class BaseJump extends BaseInstruction {
+public abstract class BaseJump extends BaseInstruction implements JumpInstruction {
     private final Instruction target;
 
     public BaseJump() {
         this.target = new JumpTarget();
     }
 
+    @Override
     public Instruction getTarget() {
         return this.target;
     }
