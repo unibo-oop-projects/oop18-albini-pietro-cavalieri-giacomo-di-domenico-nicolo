@@ -16,7 +16,7 @@ public class CopyFrom extends BaseInstruction {
     @Override
     public void buildMicrocode(final MicrocodeBuilder builder) {
         builder.add(new MicroResolveMemoryAddress(this.memoryAddress));
-        builder.add(new MicroCopyFrom(this.memoryAddress));
+        builder.add(new MicroCopyFrom());
     }
 
     @Override

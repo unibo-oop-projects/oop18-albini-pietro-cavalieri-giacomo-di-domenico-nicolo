@@ -16,7 +16,7 @@ public class CopyTo extends BaseInstruction {
     @Override
     public void buildMicrocode(final MicrocodeBuilder builder) {
         builder.add(new MicroResolveMemoryAddress(this.memoryAddress));
-        builder.add(new MicroCopyTo(this.memoryAddress));
+        builder.add(new MicroCopyTo());
     }
 
     @Override
