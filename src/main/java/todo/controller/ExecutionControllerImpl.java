@@ -12,7 +12,7 @@ public class ExecutionControllerImpl implements ExecutionController {
     private final Vm vm;
     private boolean stopped;
 
-    public ExecutionControllerImpl(final Vm vm) {
+    ExecutionControllerImpl(final Vm vm) {
         this.vm = vm;
         this.stopped = false;
     }

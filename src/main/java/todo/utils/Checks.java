@@ -14,14 +14,13 @@ public class Checks {
      * @param type      the {@link Class} of the exception to be thrown
      * @param message   a message the exception will receive when created
      */
-    public static <T extends RuntimeException> void require(final boolean condition, final Class<T> type,
-            final String message) {
+    public static <T extends Exception> void require(final boolean condition, final Class<T> type, final String message)
+            throws T {
         if (!condition) {
             try {
                 throw type.getConstructor(String.class).newInstance(message);
             } catch (InstantiationException | IllegalAccessException | InvocationTargetException
                     | NoSuchMethodException e) {
-                System.out.println(e);
                 throw new RuntimeException("Failed to throw exception: " + e.toString());
             }
         }
@@ -33,7 +32,7 @@ public class Checks {
      * @param type      the {@link Class} of the exception to be thrown without a
      *                  specific message
      */
-    public static <T extends RuntimeException> void require(final boolean condition, final Class<T> type) {
+    public static <T extends Exception> void require(final boolean condition, final Class<T> type) throws T {
         if (!condition) {
             try {
                 throw type.newInstance();
@@ -50,9 +49,11 @@ public class Checks {
      * @param type     the {@link Class} of the exception to be thrown
      * @param message  a message the exception will receive when created
      */
-    public static <X, T extends RuntimeException> void requireOnIterable(final Iterable<X> iterable,
-            final Predicate<X> p, final Class<T> type, final String message) {
-        iterable.forEach(elem -> require(p.test(elem), type, message));
+    public static <X, T extends Exception> void requireOnIterable(final Iterable<X> iterable, final Predicate<X> p,
+            final Class<T> type, final String message) throws T {
+        for (final X elem : iterable) {
+            require(p.test(elem), type, message);
+        }
     }
 
     /**
@@ -62,8 +63,10 @@ public class Checks {
      * @param type     the {@link Class} of the exception to be thrown without a
      *                 specific message
      */
-    public static <X, T extends RuntimeException> void requireOnIterable(final Iterable<X> iterable,
-            final Predicate<X> p, final Class<T> type) {
-        iterable.forEach(elem -> require(p.test(elem), type));
+    public static <X, T extends Exception> void requireOnIterable(final Iterable<X> iterable, final Predicate<X> p,
+            final Class<T> type) throws T {
+        for (final X elem : iterable) {
+            require(p.test(elem), type);
+        }
     }
 }

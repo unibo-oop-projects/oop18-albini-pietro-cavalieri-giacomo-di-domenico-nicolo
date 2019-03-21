@@ -16,7 +16,7 @@ public class EventManagerImpl implements EventManager {
 
     @Override
     public <T extends Event> void listen(final Class<T> type, final Consumer<T> handler) {
-        this.handlers.putIfAbsent(type, new ArrayList<>());
+        this.handlers.computeIfAbsent(type, k -> new ArrayList<>());
         this.handlers.get(type).add(handler);
     }
 

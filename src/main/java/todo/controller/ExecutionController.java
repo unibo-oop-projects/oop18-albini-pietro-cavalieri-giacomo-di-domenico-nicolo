@@ -30,7 +30,7 @@ public interface ExecutionController {
     /**
      * Get the list of values stored by the {@link Vm} on the output. The method can
      * be called at any time during the execution, but if it's called before the end
-     * of the program it will not return the final results.
+     * of the program it will return partial results.
      *
      * @return the list of values stored on the output
      */
