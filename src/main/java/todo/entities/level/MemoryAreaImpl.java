@@ -11,6 +11,9 @@ import todo.entities.BaseEntity;
 import todo.entities.EntityVisitor;
 import todo.entities.level.builders.MemoryAreaBuilder;
 
+/**
+ * This class represents an implementation of the {@link MemoryArea} interface.
+ */
 public final class MemoryAreaImpl extends BaseEntity implements MemoryArea {
 
     private final List<List<Optional<ValueBox>>> matrix;
@@ -69,6 +72,9 @@ public final class MemoryAreaImpl extends BaseEntity implements MemoryArea {
         this.matrix.get(y).set(x, Optional.empty());
     }
 
+    /**
+     * This class is responsible for building the memory area.
+     */
     public static final class Builder extends BaseEntity.Builder<Builder, MemoryArea>
             implements MemoryAreaBuilder<Builder> {
 

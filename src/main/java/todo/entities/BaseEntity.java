@@ -20,67 +20,44 @@ public abstract class BaseEntity implements Entity {
 
     protected BaseEntity() {
         this.id = UniqueIdGenerator.getInstance().next();
+        this.parent = Optional.empty();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public final Vector2 getPosition() {
         return this.position.cpy();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public final void setPosition(final Vector2 position) {
         this.position = Objects.requireNonNull(position).cpy();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public final float getRotation() {
         return this.rotation;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public final void setRotation(final float radians) {
         this.rotation = radians;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public final Vector2 getScale() {
         return this.scale.cpy();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public final void setScale(final Vector2 scale) {
         this.scale = Objects.requireNonNull(scale).cpy();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public final Vector2 getRelativePosition() {
         return this.parent.isPresent() ? this.position.cpy().sub(this.parent.get().getPosition()) : getPosition();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public final void setRelativePosition(final Vector2 relativePosition) {
         if (this.parent.isPresent()) {
@@ -90,17 +67,11 @@ public abstract class BaseEntity implements Entity {
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public final float getRelativeRotation() {
         return this.parent.isPresent() ? this.rotation - this.parent.get().getRotation() : getRotation();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public final void setRelativeRotation(final float relativeRadians) {
         if (this.parent.isPresent()) {
@@ -110,9 +81,6 @@ public abstract class BaseEntity implements Entity {
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public final Vector2 getRelativeScale() {
         if (this.parent.isPresent()) {
@@ -124,9 +92,6 @@ public abstract class BaseEntity implements Entity {
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public final void setRelativeScale(final Vector2 relativeScale) {
         if (this.parent.isPresent()) {
@@ -134,34 +99,22 @@ public abstract class BaseEntity implements Entity {
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public final Optional<Entity> getParent() {
         return this.parent;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public final void setParent(final Entity parentEntity) {
         // Null-checking is done by Optional.of
         this.parent = Optional.of(parentEntity);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public final void removeParent() {
         this.parent = Optional.empty();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public UniqueId getId() {
         return this.id;
@@ -195,9 +148,6 @@ public abstract class BaseEntity implements Entity {
         private boolean isScaleRelative = false;
         private Optional<Entity> parent = Optional.empty();
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         @SuppressWarnings(value = "unchecked")
         public final S position(final Vector2 position) {
@@ -206,9 +156,6 @@ public abstract class BaseEntity implements Entity {
             return (S) this;
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         @SuppressWarnings(value = "unchecked")
         public final S rotation(final float radians) {
@@ -217,9 +164,6 @@ public abstract class BaseEntity implements Entity {
             return (S) this;
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         @SuppressWarnings(value = "unchecked")
         public final S scale(final Vector2 scale) {
@@ -228,9 +172,6 @@ public abstract class BaseEntity implements Entity {
             return (S) this;
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         @SuppressWarnings(value = "unchecked")
         public final S relativePosition(final Vector2 position) {
@@ -239,9 +180,6 @@ public abstract class BaseEntity implements Entity {
             return (S) this;
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         @SuppressWarnings(value = "unchecked")
         public final S relativeRotation(final float radians) {
@@ -250,9 +188,6 @@ public abstract class BaseEntity implements Entity {
             return (S) this;
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         @SuppressWarnings(value = "unchecked")
         public final S relativeScale(final Vector2 scale) {
@@ -261,9 +196,6 @@ public abstract class BaseEntity implements Entity {
             return (S) this;
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         @SuppressWarnings(value = "unchecked")
         public final S parent(final Entity parent) {
@@ -271,9 +203,6 @@ public abstract class BaseEntity implements Entity {
             return (S) this;
         }
 
-        /**
-         * {@inheritDoc}
-         */
         @Override
         public E build() {
             E built = callConstructor();

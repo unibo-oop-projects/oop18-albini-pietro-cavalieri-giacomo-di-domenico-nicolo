@@ -5,10 +5,9 @@ import static org.junit.Assert.assertNotEquals;
 
 import org.junit.Test;
 
-import todo.vm.Register;
 import todo.vm.Value;
 
-public class JumpTest extends BaseInstructionTest {
+public class JumpTest extends BaseJumpTest {
     @Test
     public void testEquals() {
         assertEquals(new Jump(), new Jump());
@@ -16,10 +15,15 @@ public class JumpTest extends BaseInstructionTest {
     }
 
     @Test
-    public void testJump() {
-        this.state.setRegister(Register.PROGRAM_COUNTER, Value.number(0));
-        final Jump jump = new Jump();
-        execute(jump, jump.getTarget());
-        assertNotEquals(Value.number(0), this.state.getRegister(Register.PROGRAM_COUNTER));
+    public void test() {
+        testJump(42, true);
+        testJump(0, true);
+        testJump(-42, true);
+        testJump(Value.empty(), true);
+    }
+
+    @Override
+    protected BaseJump getInstruction() {
+        return new Jump();
     }
 }
