@@ -78,7 +78,7 @@ public class LevelImpl implements Level {
         private String title;
         private final Set<Class<? extends Instruction>> allowedInstructions;
         private final List<Instruction> solution;
-        private List<Optional<Value>> addressesValues;
+        private final List<Optional<Value>> addressesValues;
         private InputGenerator inputGenerator;
         private String description;
         private boolean alreadyBuilt = false;
@@ -121,7 +121,7 @@ public class LevelImpl implements Level {
 
         public LevelBuilder setMemoryAddressesCount(final int memoryAddresses) {
             require(memoryAddresses >= 0, new IllegalArgumentException());
-            this.addressesValues = new ArrayList<>();
+            this.addressesValues.clear();
             IntStream.range(0, memoryAddresses).forEach(i -> this.addressesValues.add(Optional.empty()));
             return this;
         }

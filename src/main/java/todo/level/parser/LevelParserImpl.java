@@ -4,7 +4,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -27,9 +26,9 @@ import todo.vm.instructions.Instruction;
 import todo.vm.instructions.Jump;
 
 public class LevelParserImpl implements LevelParser {
-    private static final String INPUTS_PACKAGE = "todo.level.inputs.";
-    private static final String INSTRUCTIONS_PACKAGE = "todo.vm.instructions.";
-    private static final String PARSER_PACKAGE = "todo.level.parser.";
+    private static final String INPUTS_PACKAGE = "todo.level.inputs";
+    private static final String INSTRUCTIONS_PACKAGE = "todo.vm.instructions";
+    private static final String PARSER_PACKAGE = "todo.level.parser";
 
     private Document document;
     private LevelBuilder builder;
@@ -75,19 +74,18 @@ public class LevelParserImpl implements LevelParser {
 
     private void parseInputGenerator() throws LevelParsingException {
         final Node inputNode = this.level.getElementsByTagName("inputGenerator").item(0);
-        final String className = INPUTS_PACKAGE + inputNode.getTextContent();
+        final String className = inputNode.getTextContent();
         // Used for generator too, but it never has a position, hence the empty Optional
-        final InputGenerator generator = getInstance(className, InputGenerator.class, Optional.empty());
+        final InputGenerator generator = getInstance(className, InputGenerator.class, Optional.empty(), INPUTS_PACKAGE);
         if (inputNode.getNodeType() == Node.ELEMENT_NODE) {
             final Element inputElement = (Element) inputNode;
             for (int i = 0; i < inputElement.getAttributes().getLength(); i++) {
                 final Node attribute = inputElement.getAttributes().item(i);
-                final String setter = attribute.getNodeName().substring(0, 1).toUpperCase() 
-                                        + attribute.getNodeName().substring(1);
+                final String setter = attribute.getNodeName().substring(0, 1).toUpperCase()
+                        + attribute.getNodeName().substring(1);
                 try {
-                    generator.getClass()
-                             .getMethod("set" + setter, int.class)
-                             .invoke(generator, Integer.parseInt(attribute.getNodeValue()));
+                    generator.getClass().getMethod("set" + setter, int.class).invoke(generator,
+                            Integer.parseInt(attribute.getNodeValue()));
                 } catch (final IllegalAccessException e) {
                     throw new LevelParsingException(
                             "You don't have access to the setter for: " + setter + " inside " + generator.getClass());
@@ -103,16 +101,15 @@ public class LevelParserImpl implements LevelParser {
     }
 
     private void parseAllowedInstructions() throws LevelParsingException {
-        final NodeList instructionsList = this.level.getElementsByTagName("allowedInstructions")
-                                                    .item(0)
-                                                    .getChildNodes();
+        final NodeList instructionsList = this.level.getElementsByTagName("allowedInstructions").item(0)
+                .getChildNodes();
         for (int i = 0; i < instructionsList.getLength(); i++) {
             if (instructionsList.item(i).getNodeType() == Node.ELEMENT_NODE) {
                 final Element singleInstruction = (Element) instructionsList.item(i);
-                final String className = INSTRUCTIONS_PACKAGE
-                                            + singleInstruction.getTagName().substring(0, 1).toUpperCase()
-                                            + singleInstruction.getTagName().substring(1);
-                final Class<? extends Instruction> type = getClass(className, Instruction.class);
+                final String className = singleInstruction.getTagName().substring(0, 1).toUpperCase()
+                        + singleInstruction.getTagName().substring(1);
+                final Class<? extends Instruction> type = getClassFromName(className, Instruction.class,
+                        INSTRUCTIONS_PACKAGE, PARSER_PACKAGE);
                 if (type == Jump.class) {
                     this.builder.addAllowedInstruction(new Jump().getTarget().getClass());
                 }
@@ -125,23 +122,23 @@ public class LevelParserImpl implements LevelParser {
         // First part, create the temporary solution and populate the jumps map
         final List<Instruction> temporarySolution = new ArrayList<>();
         final Map<String, Jump> jumps = new HashMap<>();
-        final NodeList solutionList = this.level.getElementsByTagName("solution")
-                                                .item(0)
-                                                .getChildNodes();
+        final NodeList solutionList = this.level.getElementsByTagName("solution").item(0).getChildNodes();
         for (int i = 0; i < solutionList.getLength(); i++) {
             if (solutionList.item(i).getNodeType() == Node.ELEMENT_NODE) {
                 final Element singleInstruction = (Element) solutionList.item(i);
-                final String className = INSTRUCTIONS_PACKAGE
-                                            + singleInstruction.getTagName().substring(0, 1).toUpperCase()
-                                            + singleInstruction.getTagName().substring(1);
+                final String className = singleInstruction.getTagName().substring(0, 1).toUpperCase()
+                        + singleInstruction.getTagName().substring(1);
                 Instruction type;
+                // If the instruction works with memory addresses
                 if (singleInstruction.hasAttribute("position")) {
-                    type = getInstance(className,
-                                       Instruction.class,
-                                       Optional.of(Integer.parseInt(singleInstruction.getAttribute("position"))));
+                    type = getInstance(className, Instruction.class,
+                            Optional.of(Integer.parseInt(singleInstruction.getAttribute("position"))),
+                            INSTRUCTIONS_PACKAGE, PARSER_PACKAGE);
                 } else {
-                    type = getInstance(className, Instruction.class, Optional.empty());
+                    type = getInstance(className, Instruction.class, Optional.empty(), INSTRUCTIONS_PACKAGE,
+                            PARSER_PACKAGE);
                 }
+                // Populate the jump map
                 if (type.getClass() == Jump.class) {
                     final Jump jump = (Jump) type;
                     jumps.put(singleInstruction.getAttribute("label"), jump);
@@ -156,20 +153,18 @@ public class LevelParserImpl implements LevelParser {
         }
 
         // Second part, go from temporary solution to actual solution
-        temporarySolution.stream()
-                         .map(instr -> {
-                             if (instr.getClass() == Target.class) {
-                                 final Target target = (Target) instr;
-                                 return jumps.get(target.getLabel()).getTarget();
-                             }
-                             return instr;
-                         })
-                         .forEach(this.builder::addToSolution);
+        temporarySolution.stream().map(instr -> {
+            if (instr.getClass() == Target.class) {
+                final Target target = (Target) instr;
+                return jumps.get(target.getLabel()).getTarget();
+            }
+            return instr;
+        }).forEach(this.builder::addToSolution);
     }
 
-    private <T> T getInstance(final String className, final Class<T> parent, final Optional<Integer> position)
-            throws LevelParsingException {
-        final Class<T> found = getClass(className, parent);
+    private <T> T getInstance(final String className, final Class<T> parent, final Optional<Integer> position,
+            final String... packages) throws LevelParsingException {
+        final Class<T> found = getClassFromName(className, parent, packages);
         try {
             if (position.isPresent()) {
                 return found.getConstructor(int.class).newInstance(position.get());
@@ -188,25 +183,24 @@ public class LevelParserImpl implements LevelParser {
     }
 
     @SuppressWarnings("unchecked")
-    private <T> Class<T> getClass(final String className, final Class<T> parent) throws LevelParsingException {
-        Class<?> found;
-        try {
-            found = Class.forName(className);
-        } catch (final ClassNotFoundException e1) {
+    private <T> Class<T> getClassFromName(final String className, final Class<T> parent, final String... packages)
+            throws LevelParsingException {
+        Class<?> found = null;
+        for (final String pkg : packages) {
             try {
-                final List<String> split = Arrays.asList(className.split("\\."));
-                found = Class.forName(PARSER_PACKAGE + split.get(split.size() - 1));
-            } catch (final ClassNotFoundException e2) {
-                throw new LevelParsingException(
-                        "The class: " + className + " doesn't exist, not even in the parser package");
+                found = Class.forName(pkg + "." + className);
+                break;
+            } catch (final ClassNotFoundException e) {
+                // Exception handled later
             }
         }
-        if (parent.isAssignableFrom(found)) {
+        if (found == null) {
+            throw new LevelParsingException("The class: " + className + " doesn't exist in the searched packages");
+        } else if (parent.isAssignableFrom(found)) {
             // Downcast is safe because it was checked at runtime
             return (Class<T>) found;
         } else {
             throw new LevelParsingException("The class: " + className + " is of the wrong type");
         }
-
     }
 }

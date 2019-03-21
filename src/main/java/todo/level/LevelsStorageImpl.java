@@ -17,8 +17,9 @@ import todo.level.parser.LevelParserImpl;
  * See {@link LevelsStorage}.
  */
 public class LevelsStorageImpl implements LevelsStorage {
-    private final Set<Level> levels;
     private static final LevelParser PARSER = new LevelParserImpl();
+
+    private final Set<Level> levels;
 
     public LevelsStorageImpl() throws IOException {
         try (final ScanResult levelsScan = new ClassGraph().whitelistPackages("levels").scan()) {

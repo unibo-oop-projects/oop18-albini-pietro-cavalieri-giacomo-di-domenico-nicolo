@@ -50,7 +50,7 @@ public class LevelsStorageTest {
     @Test
     public void testGetLevel() {
         try {
-            LevelsStorage levels = new LevelsStorageImpl();
+            final LevelsStorage levels = new LevelsStorageImpl();
             assertEquals(getFirstLevel(), levels.getLevel("Mail Room"));
         } catch (IOException e) {
             fail("An error occured while creating a new Levels Storage");
