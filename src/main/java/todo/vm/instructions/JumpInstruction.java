@@ -1,5 +1,7 @@
 package todo.vm.instructions;
 
+import todo.vm.printer.PrintableInstruction;
+
 /**
  * This interface represents a generic Jump instruction, with the extra methods
  * they expose.
@@ -11,5 +13,5 @@ public interface JumpInstruction extends Instruction {
      *
      * @return the target of this jump
      */
-    Instruction getTarget();
+    PrintableInstruction getTarget();
 }

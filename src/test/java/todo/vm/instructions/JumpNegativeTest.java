@@ -21,6 +21,13 @@ public class JumpNegativeTest extends BaseJumpTest {
         fallibleJump();
     }
 
+    @Test
+    public void testPrintable() {
+        final JumpNegative jmp = new JumpNegative();
+        assertPrintable("label0:", jmp.getTarget());
+        assertPrintable("jumpneg label0", jmp);
+    }
+
     @Override
     protected BaseJump getInstruction() {
         return new JumpNegative();

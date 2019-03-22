@@ -22,6 +22,13 @@ public class JumpTest extends BaseJumpTest {
         testJump(Value.empty(), true);
     }
 
+    @Test
+    public void testPrintable() {
+        final Jump jmp = new Jump();
+        assertPrintable("label0:", jmp.getTarget());
+        assertPrintable("jump label0", jmp);
+    }
+
     @Override
     protected BaseJump getInstruction() {
         return new Jump();

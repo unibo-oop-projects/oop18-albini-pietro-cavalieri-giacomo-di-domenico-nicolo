@@ -1,6 +1,7 @@
 package todo.vm.instructions;
 
 import todo.vm.MicrocodeBuilder;
+import todo.vm.printer.PrinterState;
 
 /**
  * The jumpnegative instruction jumps to the target when the value in the hand
@@ -16,5 +17,10 @@ public class JumpNegative extends BaseJump {
     @Override
     public boolean equals(final Object other) {
         return other instanceof JumpNegative;
+    }
+
+    @Override
+    public String generatePrintableString(final PrinterState state) {
+        return "jumpneg " + state.getJumpLabel(getTarget().getId());
     }
 }

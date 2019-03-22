@@ -33,4 +33,9 @@ public class OutputTest extends BaseInstructionTest {
     public void testWithoutHandContent() throws VmRuntimeException {
         fallibleExecute(new Output());
     }
+
+    @Test
+    public void testPrintable() {
+        assertPrintable("output", new Output());
+    }
 }

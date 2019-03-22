@@ -3,8 +3,9 @@ package todo.vm.instructions;
 import todo.utils.Identifiable;
 import todo.utils.UniqueId;
 import todo.utils.UniqueIdGenerator;
+import todo.vm.printer.PrintableInstruction;
 
-public abstract class BaseInstruction implements Identifiable, Instruction {
+public abstract class BaseInstruction implements Identifiable, PrintableInstruction {
     private final UniqueId id;
 
     public BaseInstruction() {
