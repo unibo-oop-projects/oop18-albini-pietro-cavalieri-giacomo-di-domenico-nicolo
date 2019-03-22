@@ -39,7 +39,8 @@ public class LevelControllerImpl implements LevelController {
 
     @Override
     public ExecutionController start() {
-        // TODO: passare l'input alla VM
+        // TODO: passare l'input alla VM e passare l'eventMAnager al execution
+        // controller così che possa usarlo
         throw new UnsupportedOperationException();
         // return new ExecutionControllerImpl(new
         // VmImpl(this.programManager.getInstructions(), null));
