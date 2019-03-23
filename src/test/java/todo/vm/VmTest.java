@@ -17,6 +17,7 @@ import todo.vm.exceptions.InvalidMemoryAddressException;
 import todo.vm.exceptions.VmRuntimeException;
 import todo.vm.instructions.DummyInstruction;
 import todo.vm.instructions.Input;
+import todo.vm.instructions.Instruction;
 import todo.vm.instructions.Jump;
 import todo.vm.instructions.MicroInstruction;
 import todo.vm.instructions.Output;
