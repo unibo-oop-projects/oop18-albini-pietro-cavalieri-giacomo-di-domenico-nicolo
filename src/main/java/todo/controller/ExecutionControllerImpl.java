@@ -27,7 +27,7 @@ public class ExecutionControllerImpl implements ExecutionController {
         try {
             return this.vm.step();
         } catch (final VmRuntimeException e) {
-            this.eventManager.dispatch(new ExecutionErrorEvent(e.getMessage()));
+            this.eventManager.dispatch(new ExecutionErrorEvent(e.toString()));
         }
         return Action.none();
     }
