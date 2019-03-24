@@ -1,6 +1,7 @@
 package todo.controller;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
 import todo.controller.program.ProgramManager;
@@ -17,10 +18,10 @@ public class LevelControllerImpl implements LevelController {
     private final EventManager eventManager;
     private final Level level;
 
-    public LevelControllerImpl(final Level level) {
-        this.programManager = new ProgramManagerImpl();
+    LevelControllerImpl(final Level level) {
         this.eventManager = new EventManagerImpl();
-        this.level = level;
+        this.level = Objects.requireNonNull(level);
+        this.programManager = new ProgramManagerImpl(this.level.getAllowedInstructions());
     }
 
     @Override
