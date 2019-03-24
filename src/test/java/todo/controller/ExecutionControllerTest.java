@@ -1,0 +1,61 @@
+package todo.controller;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.junit.Before;
+import org.junit.Test;
+
+import todo.controller.program.ProgramManager;
+import todo.events.ExecutionErrorEvent;
+import todo.vm.ActionKind;
+import todo.vm.instructions.Input;
+import todo.vm.instructions.Output;
+
+public class ExecutionControllerTest {
+    private final LevelController levelController;
+    private final List<String> errors;
+    private ExecutionController executionController;
+
+    public ExecutionControllerTest() {
+        this.levelController = new ControllerImpl().loadLevel("Mail Room");
+        this.errors = new ArrayList<>();
+        this.levelController.getEventManager().listen(ExecutionErrorEvent.class, e -> this.errors.add(e.getMessage()));
+    }
+
+    @Before
+    public void prepareController() {
+        final ProgramManager pm = this.levelController.getProgramManager();
+        pm.add(0, new Input());
+        pm.add(1, new Output());
+        pm.add(2, new Input());
+        pm.add(3, new Output());
+        pm.add(4, new Output()); // Wrong Instruction to generate an error
+        this.executionController = this.levelController.start();
+    }
+
+    @Test
+    public void testStep() {
+        assertFalse(this.executionController.hasFinished());
+        assertTrue(this.executionController.getOutput().isEmpty());
+        assertEquals(ActionKind.PICK_INPUT, this.executionController.step().getKind());
+        assertEquals(ActionKind.DROP_OUTPUT, this.executionController.step().getKind());
+        assertEquals(ActionKind.PICK_INPUT, this.executionController.step().getKind());
+        assertEquals(ActionKind.DROP_OUTPUT, this.executionController.step().getKind());
+        // Executes the wrong instruction
+        assertTrue(this.errors.isEmpty());
+        assertEquals(ActionKind.NONE, this.executionController.step().getKind());
+        assertFalse(this.errors.isEmpty());
+        assertTrue(this.executionController.hasFinished());
+    }
+
+    @Test(expected = IllegalStateException.class)
+    public void testWrongStep() {
+        this.executionController.stop();
+        this.executionController.step();
+    }
+}
