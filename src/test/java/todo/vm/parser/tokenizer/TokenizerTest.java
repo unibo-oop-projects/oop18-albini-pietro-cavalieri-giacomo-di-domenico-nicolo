@@ -47,14 +47,9 @@ public class TokenizerTest {
         expect("0 1 42 100000", new Number(0), new Number(1), new Number(42), new Number(100000), EOI);
     }
 
-    @Test(expected = ParserException.class)
-    public void testNumberWithInvalidEnd() {
-        expect("0foo", new Number(0), new Keyword("foo"), EOI);
-    }
-
     @Test
     public void testKeywords() {
-        expect("foo bar BAZ", FOO, BAR, new Keyword("BAZ"), EOI);
+        expect("foo bar BAZ 0quUx", FOO, BAR, new Keyword("BAZ"), new Keyword("0quUx"), EOI);
     }
 
     @Test(expected = ParserException.class)
