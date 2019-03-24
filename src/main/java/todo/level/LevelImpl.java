@@ -9,28 +9,28 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.IntStream;
 
+import todo.level.inputs.InputGenerator;
 import todo.vm.Value;
 import todo.vm.instructions.Instruction;
 
 public class LevelImpl implements Level {
-
     private final String title;
-    private final int number;
-    private final Set<Class<? extends Instruction>> allowedIntructions;
+    private final String description;
+    // reflection used because allowed instructions can't be instances, it would
+    // cause problems for instructions with variables
+    private final Set<Class<? extends Instruction>> allowedInstructions;
     private final List<Instruction> solution;
     private final List<Value> memoryAddresses;
+    private final InputGenerator inputGenerator;
 
-    /**
-     * Private constructor allowing Builder Pattern to work. Builder allows for
-     * better creation of levels.
-     */
-    private LevelImpl(final String title, final int number, final Set<Class<? extends Instruction>> allowed,
-            final List<Instruction> solution, final List<Optional<Value>> values) {
+    private LevelImpl(final String title, final Set<Class<? extends Instruction>> allowed, final String description,
+            final List<Instruction> solution, final List<Optional<Value>> values, final InputGenerator inputGenerator) {
         this.title = title;
-        this.number = number;
-        this.allowedIntructions = allowed;
+        this.description = description;
+        this.allowedInstructions = allowed;
         this.solution = solution;
         this.memoryAddresses = new ArrayList<>();
+        this.inputGenerator = inputGenerator;
         values.forEach(opt -> this.memoryAddresses.add(opt.orElseGet(Value::empty)));
     }
 
@@ -40,13 +40,13 @@ public class LevelImpl implements Level {
     }
 
     @Override
-    public int getNumber() {
-        return this.number;
+    public String getDescription() {
+        return this.description;
     }
 
     @Override
     public Set<Class<? extends Instruction>> getAllowedInstructions() {
-        return Collections.unmodifiableSet(this.allowedIntructions);
+        return Collections.unmodifiableSet(this.allowedInstructions);
     }
 
     @Override
@@ -60,39 +60,33 @@ public class LevelImpl implements Level {
     }
 
     @Override
+    public List<Value> getInput() {
+        return this.inputGenerator.getNewInput();
+    }
+
+    @Override
     public boolean equals(final Object other) {
-        if (other instanceof Level) {
-            final Level obj = (Level) other;
-            if (obj.getTitle() == this.title && obj.getNumber() == this.number
-                    && obj.getMemoryAddresses() == this.memoryAddresses
-                    && obj.getAllowedInstructions().equals(this.allowedIntructions)) {
-                return true;
-            }
-        }
-        return false;
+        return (other instanceof Level) && ((Level) other).getTitle().equals(this.title);
     }
 
     @Override
     public String toString() {
-        return "Level " + getNumber() + ": " + this.title;
+        return "Level: " + this.title;
     }
 
     public static class LevelBuilder {
-
-        private final String title;
-        private final int number;
+        private String title;
         private final Set<Class<? extends Instruction>> allowedInstructions;
         private final List<Instruction> solution;
-        private final List<Optional<Value>> addressValue;
+        private final List<Optional<Value>> addressesValues;
+        private InputGenerator inputGenerator;
+        private String description;
+        private boolean alreadyBuilt = false;
 
-        public LevelBuilder(final String title, final int number, final int registers) {
-            checkArgument(registers < 0 || number < 0);
-            this.title = Objects.requireNonNull(title);
-            this.number = number;
+        public LevelBuilder() {
             this.allowedInstructions = new HashSet<>();
             this.solution = new ArrayList<>();
-            this.addressValue = new ArrayList<>();
-            IntStream.range(0, registers).forEach(i -> this.addressValue.add(Optional.empty()));
+            this.addressesValues = new ArrayList<>();
         }
 
         public LevelBuilder addAllowedInstruction(final Class<? extends Instruction> instruction) {
@@ -106,23 +100,50 @@ public class LevelImpl implements Level {
         }
 
         public LevelBuilder addValueToAddress(final Value value, final int index) {
-            this.addressValue.set(index, Optional.of(value));
+            this.addressesValues.set(index, Optional.of(value));
             return this;
         }
 
-        public Level build() {
-            checkArgument(this.allowedInstructions.isEmpty());
-            checkArgument(this.solution.isEmpty());
-//            this.solution.forEach(instr -> {
-//                checkArgument(!this.allowedInstructions.contains(instr));
-//            });
-            return new LevelImpl(this.title, this.number, this.allowedInstructions, this.solution, this.addressValue);
+        public LevelBuilder setTitle(final String title) {
+            this.title = Objects.requireNonNull(title);
+            return this;
         }
 
-        private void checkArgument(final boolean condition) {
-            if (condition) {
-                throw new IllegalArgumentException();
+        public LevelBuilder setDescription(final String description) {
+            this.description = Objects.requireNonNull(description);
+            return this;
+        }
+
+        public LevelBuilder setInputGenerator(final InputGenerator generator) {
+            this.inputGenerator = Objects.requireNonNull(generator);
+            return this;
+        }
+
+        public LevelBuilder setMemoryAddressesCount(final int memoryAddresses) {
+            require(memoryAddresses >= 0, new IllegalArgumentException());
+            this.addressesValues.clear();
+            IntStream.range(0, memoryAddresses).forEach(i -> this.addressesValues.add(Optional.empty()));
+            return this;
+        }
+
+        private void require(final boolean condition, final RuntimeException exception) {
+            if (!condition) {
+                throw exception;
             }
+        }
+
+        public Level build() {
+            require(!this.alreadyBuilt, new UnsupportedOperationException("Can't build twice with the same Builder"));
+            this.alreadyBuilt = true;
+            require(!this.allowedInstructions.isEmpty(), new IllegalStateException());
+            require(!this.solution.isEmpty(), new IllegalStateException());
+            this.solution.forEach(
+                    instr -> require(this.allowedInstructions.contains(instr.getClass()), new IllegalStateException()));
+            Objects.requireNonNull(this.title);
+            Objects.requireNonNull(this.inputGenerator);
+            Objects.requireNonNull(this.description);
+            return new LevelImpl(this.title, this.allowedInstructions, this.description, this.solution,
+                    this.addressesValues, this.inputGenerator);
         }
     }
 

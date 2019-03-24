@@ -1,49 +1,99 @@
 package todo.level;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertTrue;
 
+import java.util.stream.Collectors;
+
+import org.jooq.lambda.fi.util.function.CheckedFunction;
 import org.junit.Test;
 
+import io.github.classgraph.ClassGraph;
+import io.github.classgraph.ScanResult;
 import todo.level.LevelImpl.LevelBuilder;
+import todo.level.inputs.RandomIntegersGenerator;
+import todo.level.parser.LevelParser;
+import todo.level.parser.LevelParserImpl;
+import todo.level.parser.LevelParserTest;
+import todo.vm.Value;
 import todo.vm.instructions.Input;
 import todo.vm.instructions.Output;
 
+/**
+ * The basic tests for the getter are already included in the class
+ * {@link LevelParserTest}.
+ */
 public class LevelTest {
+    private static final LevelParser PARSER = new LevelParserImpl();
+
+    private Level getLevel() {
+        try (final ScanResult levelScan = new ClassGraph().whitelistPackages("levels").scan()) {
+            return levelScan.getAllResourcesAsMap().get("levels/MailRoom.xml").stream()
+                                                                                    .map(CheckedFunction.unchecked(r -> r.open()))
+                                                                                    .map(PARSER::parseLevel)
+                                                                                    .collect(Collectors.toList())
+                                                                                    .get(0);
+        }
+    }
 
     @Test
-    public void testBuilderAndGetters() {
-        final LevelBuilder builder = new LevelBuilder("Post Office", 1, 2);
-        final Level lev = builder.addAllowedInstruction(new Input().getClass())
-                .addAllowedInstruction(new Output().getClass()).addToSolution(new Input()).build();
-        assertEquals("Post Office", lev.getTitle());
-        assertEquals(1, lev.getNumber());
-        assertEquals(2, lev.getAllowedInstructions().size());
-        assertEquals(1, lev.getSolution().size());
+    public void testEquals() {
+        final Level lev1 = getLevel();
+        final Level lev2 = getLevel();
+        final Level lev3 = new LevelBuilder().setTitle("Busy Mail Room").setMemoryAddressesCount(3)
+                .setDescription("Foo").setInputGenerator(new RandomIntegersGenerator())
+                .addAllowedInstruction(Input.class).addAllowedInstruction(Output.class).addToSolution(new Input())
+                .build();
+        assertEquals(lev1, lev2);
+        assertNotEquals(lev1, lev3);
+
+    }
+
+    @Test
+    public void testEmptyMemoryAddresses() {
+        final Level lev = new LevelBuilder().setTitle("Busy Mail Room").setMemoryAddressesCount(0)
+                .setDescription("Foo").setInputGenerator(new RandomIntegersGenerator())
+                .addAllowedInstruction(Input.class).addToSolution(new Input()).build();
+        assertTrue(lev.getMemoryAddresses().isEmpty());
+    }
+
+    @Test(expected = IndexOutOfBoundsException.class)
+    public void testEmptyMemoryAdressesCantAdd() {
+        new LevelBuilder().setTitle("Busy Mail Room").setMemoryAddressesCount(0)
+                .setInputGenerator(new RandomIntegersGenerator()).addAllowedInstruction(Input.class)
+                .addToSolution(new Input()).addValueToAddress(Value.number(0), 0).build();
+    }
+
+    @Test(expected = UnsupportedOperationException.class)
+    public void testDoubleCreationBuilder() {
+        final LevelBuilder builder = new LevelBuilder();
+        builder.setTitle("Mail Room").setInputGenerator(new RandomIntegersGenerator())
+                .addAllowedInstruction(Input.class).setDescription("Foo").addAllowedInstruction(Output.class)
+                .addToSolution(new Input()).build();
+        builder.setTitle("Mail Room").setInputGenerator(new RandomIntegersGenerator())
+                .addAllowedInstruction(Input.class).setDescription("Foo").addAllowedInstruction(Output.class)
+                .addToSolution(new Input()).build();
     }
 
     @Test(expected = IllegalArgumentException.class)
     public void testExceptionOnRegister() {
-        new LevelBuilder("Post Office", 0, -5);
+        new LevelBuilder().setTitle("Busy Mail Room").setMemoryAddressesCount(-5)
+                .setInputGenerator(new RandomIntegersGenerator());
     }
 
-    @Test(expected = IllegalArgumentException.class)
-    public void testExceptionOnIndex() {
-        new LevelBuilder("Post Office", -5, 2);
-    }
-
-    @Test(expected = IllegalArgumentException.class)
+    @Test(expected = IllegalStateException.class)
     public void testNullExceptionOnAllowed() {
-        new LevelBuilder("Post Office", 0, 1).addToSolution(new Input()).build();
+        new LevelBuilder().addToSolution(new Input()).build();
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test(expected = IllegalStateException.class)
     public void testNullExceptionOnSolution() {
-        new LevelBuilder("Post Office", 0, 1).addAllowedInstruction(new Output().getClass()).build();
+        new LevelBuilder().addAllowedInstruction(new Output().getClass()).build();
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test(expected = IllegalStateException.class)
     public void testMultipleAllowedInstruction() {
-        new LevelBuilder("Post Office", 0, 1).addAllowedInstruction(new Input().getClass())
-                .addAllowedInstruction(new Input().getClass()).build();
+        new LevelBuilder().addAllowedInstruction(Input.class).addAllowedInstruction(Input.class).build();
     }
 }

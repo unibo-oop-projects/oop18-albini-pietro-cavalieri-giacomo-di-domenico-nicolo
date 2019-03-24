@@ -13,14 +13,12 @@ class RemoveCommand extends AbstractCommand {
     }
 
     @Override
-    public void execute() {
-        super.execute();
+    protected void onExecute() {
         this.receiver.remove(this.index);
     }
 
     @Override
-    public void unexecute() {
-        super.unexecute();
+    protected void onUnexecute() {
         this.receiver.add(this.index, this.removed);
     }
 }

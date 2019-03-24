@@ -44,6 +44,14 @@ public interface VmState {
     void setMemoryAddress(int address, Value value) throws VmRuntimeException;
 
     /**
+     * Check if a memory address exists.
+     *
+     * @param address the memory address to check
+     * @return true if the memory address exists
+     */
+    boolean memoryAddressExists(int address);
+
+    /**
      * Get the next input value.
      *
      * @return a Value from the input
