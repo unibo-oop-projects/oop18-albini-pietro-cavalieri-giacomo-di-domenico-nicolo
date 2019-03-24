@@ -6,8 +6,8 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
-import todo.entities.BaseEntity;
 import todo.entities.EntityVisitor;
+import todo.entities.level.builders.BaseBeltBuilder;
 import todo.entities.level.builders.InputBeltBuilder;
 
 /**
@@ -38,8 +38,7 @@ public final class InputBeltImpl extends BaseBelt implements InputBelt {
     /**
      * This class is responsible for building the input belt.
      */
-    public static final class Builder extends BaseEntity.Builder<Builder, InputBelt>
-            implements InputBeltBuilder<Builder> {
+    public static final class Builder extends BaseBeltBuilder<Builder, InputBelt> implements InputBeltBuilder<Builder> {
         private final List<ValueBox> initialBoxes = new LinkedList<>();
 
         @Override

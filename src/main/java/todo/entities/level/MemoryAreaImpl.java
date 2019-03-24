@@ -1,11 +1,9 @@
 package todo.entities.level;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
-import java.util.stream.IntStream;
-import java.util.stream.Stream;
 
 import todo.entities.BaseEntity;
 import todo.entities.EntityVisitor;
@@ -20,26 +18,32 @@ public final class MemoryAreaImpl extends BaseEntity implements MemoryArea {
     private final int rowsCount;
     private final int colsCount;
 
-    private MemoryAreaImpl(final int rows, final int cols) {
+    private MemoryAreaImpl(final int rows, final int cols, final Optional<List<ValueBox>> initialValues) {
         super();
         this.rowsCount = rows;
         this.colsCount = cols;
         this.matrix = new ArrayList<>();
-        // Fill in the list of lists with all empty Optionals
-        IntStream.range(0, this.rowsCount).forEach(i -> this.matrix.add(new ArrayList<>()));
-        this.matrix.forEach(l -> l
-                .addAll(Stream.of(Optional.<ValueBox>empty()).limit(this.colsCount).collect(Collectors.toList())));
-
+        // Fill in the list of lists with all empty Optionals or with the specified
+        // initial values
+        final Optional<Iterator<ValueBox>> initialValuesIterator = initialValues.map(l -> l.iterator());
+        for (int y = 0; y < rows; y++) {
+            this.matrix.add(new ArrayList<>());
+            for (int x = 0; x < cols; x++) {
+                if (initialValuesIterator.isPresent()) {
+                    this.matrix.get(y)
+                               .add(initialValuesIterator.get().hasNext()
+                                       ? Optional.of(initialValuesIterator.get().next())
+                                       : Optional.empty());
+                } else {
+                    this.matrix.get(y).add(Optional.empty());
+                }
+            }
+        }
     }
 
     @Override
     public <T> T visit(final EntityVisitor<T> visitor) {
         return visitor.visit(this);
-    }
-
-    @Override
-    public void update(final float deltaTime) {
-        // Do nothing
     }
 
     @Override
@@ -63,13 +67,34 @@ public final class MemoryAreaImpl extends BaseEntity implements MemoryArea {
     }
 
     @Override
+    public Optional<ValueBox> getValueBox(final int index) {
+        final int y = index / this.colsCount;
+        final int x = index % this.colsCount;
+        return getValueBox(x, y);
+    }
+
+    @Override
     public void setValueBox(final int x, final int y, final ValueBox valueBox) {
         this.matrix.get(y).set(x, Optional.of(valueBox));
     }
 
     @Override
+    public void setValueBox(final int index, final ValueBox valueBox) {
+        final int y = index / this.colsCount;
+        final int x = index % this.colsCount;
+        setValueBox(x, y, valueBox);
+    }
+
+    @Override
     public void removeValueBox(final int x, final int y) {
         this.matrix.get(y).set(x, Optional.empty());
+    }
+
+    @Override
+    public void removeValueBox(final int index) {
+        final int y = index / this.colsCount;
+        final int x = index % this.colsCount;
+        removeValueBox(x, y);
     }
 
     /**
@@ -83,22 +108,24 @@ public final class MemoryAreaImpl extends BaseEntity implements MemoryArea {
 
         private int rows = DEFAULT_ROWS;
         private int cols = DEFAULT_COLS;
+        private Optional<List<ValueBox>> initialValues = Optional.empty();
 
         @Override
-        public Builder rows(final int rows) {
+        public Builder size(final int rows, final int columns) {
             this.rows = rows;
-            return this;
-        }
-
-        @Override
-        public Builder columns(final int columns) {
             this.cols = columns;
             return this;
         }
 
         @Override
+        public Builder initialValues(final List<ValueBox> values) {
+            this.initialValues = Optional.of(values);
+            return this;
+        }
+
+        @Override
         protected MemoryArea callConstructor() {
-            return new MemoryAreaImpl(this.rows, this.cols);
+            return new MemoryAreaImpl(this.rows, this.cols, this.initialValues);
         }
     }
 }

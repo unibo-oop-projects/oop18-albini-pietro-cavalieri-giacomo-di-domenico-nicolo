@@ -24,11 +24,6 @@ public final class ValueBoxImpl extends BaseEntity implements ValueBox {
     }
 
     @Override
-    public void update(final float deltaTime) {
-        // Do nothing
-    }
-
-    @Override
     public Value getValue() {
         return this.value;
     }

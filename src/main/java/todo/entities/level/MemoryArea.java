@@ -34,20 +34,47 @@ public interface MemoryArea extends Entity {
     Optional<ValueBox> getValueBox(int x, int y);
 
     /**
+     * Get the {@link ValueBox} stored in the specified cell, if present.
+     *
+     * @param index is the index of the cell, where 0 is on the top-left corner and
+     *            numbers go left to right, top to bottom.
+     * @return the {@link ValueBox} in the specified cell, if present
+     */
+    Optional<ValueBox> getValueBox(int index);
+
+    /**
      * Set the specified cell to the specified {@link ValueBox}.
      *
-     * @param x        is the X coordinate of the cell, with 0 on the left
-     * @param y        is the Y coordinate of the cell, with 0 on the top
+     * @param x is the X coordinate of the cell, with 0 on the left
+     * @param y is the Y coordinate of the cell, with 0 on the top
      * @param valueBox is the {@link ValueBox} that will be put in the specified
-     *                 cell
+     *            cell
      */
     void setValueBox(int x, int y, ValueBox valueBox);
 
     /**
+     * Set the specified cell to the specified {@link ValueBox}.
+     *
+     * @param index is the index of the cell, where 0 is on the top-left corner and
+     *            numbers go left to right, top to bottom.
+     * @param valueBox is the {@link ValueBox} that will be put in the specified
+     *            cell
+     */
+    void setValueBox(int index, ValueBox valueBox);
+
+    /**
      * Empty the specified cell.
-     * 
+     *
      * @param x is the X coordinate of the cell, with 0 on the left
      * @param y is the Y coordinate of the cell, with 0 on the top
      */
     void removeValueBox(int x, int y);
+
+    /**
+     * Empty the specified cell.
+     *
+     * @param index is the index of the cell, where 0 is on the top-left corner and
+     *            numbers go left to right, top to bottom.
+     */
+    void removeValueBox(int index);
 }
