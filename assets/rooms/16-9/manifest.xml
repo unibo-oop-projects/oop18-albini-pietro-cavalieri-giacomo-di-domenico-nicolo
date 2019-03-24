@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<roomAspectRatio widthRatio="16" heightRatio="9" atlas="room.atlas" originalWidth="3840" originalHeight="2160">
+    <walls texture="walls"/>
+    <floor texture="floor" x="466" y="111" tileSize="121"/>
+    <belts>
+        <input texture="input" x="432" fromY="88" toY="956"/>
+        <output texture="output" x="2292" fromY="88" toY="956"/>
+    </belts>
+</roomAspectRatio>

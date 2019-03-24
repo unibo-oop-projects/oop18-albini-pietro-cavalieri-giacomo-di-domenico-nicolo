@@ -1,0 +1,40 @@
+
+room.png
+size: 4096,4096
+format: RGBA8888
+filter: Nearest,Nearest
+repeat: none
+input
+  rotate: false
+  xy: 2, 2
+  size: 163, 994
+  orig: 163, 994
+  offset: 0, 0
+  index: -1
+output
+  rotate: false
+  xy: 3335, 2164
+  size: 134, 994
+  orig: 134, 994
+  offset: 0, 0
+  index: -1
+walls
+  rotate: false
+  xy: 2, 998
+  size: 3331, 2160
+  orig: 3331, 2160
+  offset: 0, 0
+  index: -1
+
+room2.png
+size: 4096,2048
+format: RGBA8888
+filter: Nearest,Nearest
+repeat: none
+floor
+  rotate: false
+  xy: 2, 2
+  size: 2932, 1954
+  orig: 2932, 1954
+  offset: 0, 0
+  index: -1
