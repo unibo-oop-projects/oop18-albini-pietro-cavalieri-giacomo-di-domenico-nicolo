@@ -1,0 +1,9 @@
+#!/bin/bash
+set -euo pipefail
+IFS=$'\n\t'
+
+touch /tmp/b2-creds
+chmod 0600 /tmp/b2-creds
+
+export B2_ACCOUNT_INFO=/tmp/b2-creds
+/tmp/b2-venv/bin/b2 $@
