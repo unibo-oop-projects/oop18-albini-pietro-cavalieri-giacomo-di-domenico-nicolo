@@ -5,11 +5,13 @@ import static org.junit.Assert.assertTrue;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 import org.junit.Before;
 import org.junit.Test;
 
+import todo.vm.instructions.Add;
 import todo.vm.instructions.Input;
 import todo.vm.instructions.Instruction;
 import todo.vm.instructions.Output;
@@ -20,7 +22,8 @@ public class ProgramManagerTest {
 
     @Before
     public void prepareManager() {
-        this.manager = new ProgramManagerImpl();
+        this.manager = new ProgramManagerImpl(
+                BASE_INSTRUCTIONS.stream().map(instr -> instr.getClass()).collect(Collectors.toSet()));
         addFromList(BASE_INSTRUCTIONS, this.manager);
     }
 
@@ -70,6 +73,12 @@ public class ProgramManagerTest {
         assertTrue(this.manager.getInstructions().isEmpty());
         this.manager.redo();
         this.manager.redo();
+        assertEquals(BASE_INSTRUCTIONS, this.manager.getInstructions());
+    }
+
+    @Test
+    public void testWrongInsertion() {
+        this.manager.add(0, new Add(0));
         assertEquals(BASE_INSTRUCTIONS, this.manager.getInstructions());
     }
 
