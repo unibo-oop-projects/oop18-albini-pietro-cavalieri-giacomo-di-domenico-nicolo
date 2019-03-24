@@ -23,14 +23,10 @@ public class LevelsStorageImpl implements LevelsStorage {
 
     public LevelsStorageImpl() throws IOException {
         try (final ScanResult levelsScan = new ClassGraph().whitelistPackages("levels").scan()) {
-            // Right now it's only the first level, when the parser is completed I will parse every level
-            this.levels = levelsScan.getAllResourcesAsMap()
-                                    .get("levels/MailRoom.xml")
-                                    .stream()
-                                    .map(CheckedFunction.unchecked(r -> r.open()))
-                                    .map(PARSER::parseLevel)
-                                    .collect(Collectors.toSet());
+            this.levels = levelsScan.getAllResources().stream().map(CheckedFunction.unchecked(r -> r.open()))
+                    .map(PARSER::parseLevel).collect(Collectors.toSet());
         }
+        System.out.println(this.levels);
     }
 
     @Override
@@ -40,9 +36,7 @@ public class LevelsStorageImpl implements LevelsStorage {
 
     @Override
     public Level getLevel(final String title) {
-        return this.levels.stream()
-                          .filter(lev -> lev.getTitle().equals(title))
-                          .findFirst()
-                          .orElseThrow(NoSuchElementException::new);
+        return this.levels.stream().filter(lev -> lev.getTitle().equals(title)).findFirst()
+                .orElseThrow(NoSuchElementException::new);
     }
 }

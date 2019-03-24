@@ -24,6 +24,7 @@ import todo.level.LevelImpl.LevelBuilder;
 import todo.level.inputs.InputGenerator;
 import todo.vm.instructions.Instruction;
 import todo.vm.instructions.Jump;
+import todo.vm.instructions.JumpInstruction;
 
 public class LevelParserImpl implements LevelParser {
     private static final String INPUTS_PACKAGE = "todo.level.inputs";
@@ -121,7 +122,7 @@ public class LevelParserImpl implements LevelParser {
     private void parseSolution() throws LevelParsingException {
         // First part, create the temporary solution and populate the jumps map
         final List<Instruction> temporarySolution = new ArrayList<>();
-        final Map<String, Jump> jumps = new HashMap<>();
+        final Map<String, JumpInstruction> jumps = new HashMap<>();
         final NodeList solutionList = this.level.getElementsByTagName("solution").item(0).getChildNodes();
         for (int i = 0; i < solutionList.getLength(); i++) {
             if (solutionList.item(i).getNodeType() == Node.ELEMENT_NODE) {
@@ -139,8 +140,8 @@ public class LevelParserImpl implements LevelParser {
                             PARSER_PACKAGE);
                 }
                 // Populate the jump map
-                if (type.getClass() == Jump.class) {
-                    final Jump jump = (Jump) type;
+                if (JumpInstruction.class.isAssignableFrom(type.getClass())) {
+                    final JumpInstruction jump = (JumpInstruction) type;
                     jumps.put(singleInstruction.getAttribute("label"), jump);
                 }
                 if (type.getClass() == Target.class) {
