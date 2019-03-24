@@ -26,7 +26,6 @@ public class LevelsStorageImpl implements LevelsStorage {
             this.levels = levelsScan.getAllResources().stream().map(CheckedFunction.unchecked(r -> r.open()))
                     .map(PARSER::parseLevel).collect(Collectors.toSet());
         }
-        System.out.println(this.levels);
     }
 
     @Override
