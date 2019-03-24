@@ -42,6 +42,9 @@ matrix:
       # Travis CI for Windows doesn't yet support Java, so we use a generic VM
       # image and install OpenJDK 8 on it ourselves
       language: shell
+      # Travis CI is broken if there are secret variables set, this fixes the
+      # problem.
+      filter_secrets: false
       env:
         PLATFORM: windows-oraclejdk8
         ORACLEJDK_VERSION: 201
