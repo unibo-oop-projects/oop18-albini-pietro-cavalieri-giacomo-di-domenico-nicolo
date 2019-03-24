@@ -24,9 +24,6 @@ public class ExecutionControllerImpl implements ExecutionController {
     @Override
     public Action step() {
         Checks.require(!this.stopped, IllegalStateException.class);
-        // TODO: Ci sarebbe un modo migliore di gestirlo? io devo necessariamente
-        // impostarlo inizialmente a Action.none() perché altrimenti mi segna un
-        // problema quando povo a fare il return dopo il try catch
         Action result = Action.none();
         try {
             result = this.vm.step();

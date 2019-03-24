@@ -9,6 +9,7 @@ import todo.events.EventManager;
 import todo.events.EventManagerImpl;
 import todo.level.Level;
 import todo.vm.Value;
+import todo.vm.VmImpl;
 import todo.vm.instructions.Instruction;
 
 public class LevelControllerImpl implements LevelController {
@@ -39,11 +40,8 @@ public class LevelControllerImpl implements LevelController {
 
     @Override
     public ExecutionController start() {
-        // TODO: passare l'input alla VM e passare l'eventMAnager al execution
-        // controller così che possa usarlo
-        throw new UnsupportedOperationException();
-        // return new ExecutionControllerImpl(new
-        // VmImpl(this.programManager.getInstructions(), null));
+        return new ExecutionControllerImpl(new VmImpl(this.programManager.getInstructions(), this.level.getInput(),
+                this.level.getMemoryAddresses()), this.eventManager);
     }
 
     @Override
