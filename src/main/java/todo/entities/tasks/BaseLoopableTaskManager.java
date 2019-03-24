@@ -47,7 +47,7 @@ public abstract class BaseLoopableTaskManager<T extends Collection<LoopableTask>
 
     @Override
     public final void removeAll() {
-        this.container.stream().forEach(LoopableTask::onDestroy);
+        this.container.forEach(LoopableTask::onDestroy);
         this.container.clear();
     }
 
