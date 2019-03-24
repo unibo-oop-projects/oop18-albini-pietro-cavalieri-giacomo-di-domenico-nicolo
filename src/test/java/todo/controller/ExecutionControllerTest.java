@@ -4,6 +4,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -21,7 +22,7 @@ public class ExecutionControllerTest {
     private final List<String> errors;
     private ExecutionController executionController;
 
-    public ExecutionControllerTest() {
+    public ExecutionControllerTest() throws IOException {
         this.levelController = new ControllerImpl().loadLevel("Mail Room");
         this.errors = new ArrayList<>();
         this.levelController.getEventManager().listen(ExecutionErrorEvent.class, e -> this.errors.add(e.getMessage()));

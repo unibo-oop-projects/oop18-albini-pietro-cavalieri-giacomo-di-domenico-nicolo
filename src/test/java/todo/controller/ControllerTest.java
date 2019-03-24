@@ -2,19 +2,16 @@ package todo.controller;
 
 import static org.junit.Assert.assertEquals;
 
+import java.io.IOException;
 import java.util.NoSuchElementException;
 
 import org.junit.Test;
-
-import todo.controller.Controller;
-import todo.controller.ControllerImpl;
-import todo.controller.LevelController;
 
 public class ControllerTest {
     private final static String LEVEL_TITLE = "Mail Room";
     private final Controller controller;
 
-    public ControllerTest() {
+    public ControllerTest() throws IOException {
         this.controller = new ControllerImpl();
     }
 

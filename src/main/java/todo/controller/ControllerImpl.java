@@ -16,14 +16,9 @@ public class ControllerImpl implements Controller {
     private final LevelsStorage levels;
     private float gameSpeed;
 
-    public ControllerImpl() {
+    public ControllerImpl() throws IOException {
         this.gameSpeed = STARTING_SPEED;
-        try {
-            this.levels = new LevelsStorageImpl();
-        } catch (final IOException e) {
-            // TODO: handle the exception in a different!
-            throw new IllegalArgumentException();
-        }
+        this.levels = new LevelsStorageImpl();
     }
 
     @Override

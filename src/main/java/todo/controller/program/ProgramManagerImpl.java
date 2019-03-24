@@ -46,7 +46,7 @@ public class ProgramManagerImpl implements ProgramManager {
     @Override
     public void add(final int to, final Instruction instruction) {
         if (this.allowedInstructions.contains(Objects.requireNonNull(instruction).getClass())) {
-            addNewCommand(new AddCommand(this.program, to, Objects.requireNonNull(instruction)));
+            addNewCommand(new AddCommand(this.program, to, instruction));
         }
     }
 
