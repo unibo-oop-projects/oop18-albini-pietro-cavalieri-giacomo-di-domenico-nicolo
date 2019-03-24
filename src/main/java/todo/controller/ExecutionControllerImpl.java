@@ -24,13 +24,12 @@ public class ExecutionControllerImpl implements ExecutionController {
     @Override
     public Action step() {
         Checks.require(!this.stopped, IllegalStateException.class);
-        Action result = Action.none();
         try {
-            result = this.vm.step();
+            return this.vm.step();
         } catch (final VmRuntimeException e) {
             this.eventManager.dispatch(new ExecutionErrorEvent(e.getMessage()));
         }
-        return result;
+        return Action.none();
     }
 
     @Override
