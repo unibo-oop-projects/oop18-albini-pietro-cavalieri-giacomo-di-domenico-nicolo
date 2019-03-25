@@ -2,14 +2,18 @@ package todo.drawables.screens;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Graphics.DisplayMode;
 
+import todo.utils.Checks;
+
 public class ResolutionManagerImpl implements ResolutionManager {
 
     private static final float EPSILON = 0.001f;
+    private static final String UNSAVED_CHANGES_ERROR = "You must apply the changes first";
     private static ResolutionManager INSTANCE = null;
 
     public static ResolutionManager getInstance() {
@@ -24,6 +28,7 @@ public class ResolutionManagerImpl implements ResolutionManager {
     private RoomAspectRatio scaledAspectRatio;
     private boolean fullscreen;
     private boolean modified;
+    private final List<Float> aspectRatios;
 
     private ResolutionManagerImpl() {
         // TODO read config from file?
@@ -32,70 +37,57 @@ public class ResolutionManagerImpl implements ResolutionManager {
         this.currentDisplayMode = Gdx.graphics.getDisplayMode();
         this.scaledAspectRatio = new ScaledRoomAspectRatio(this.currentAspectRatio.getRoomAspectRatio(),
                 getScaleFactor());
+        this.aspectRatios = Arrays.asList(AspectRatio.values())
+                                  .stream()
+                                  .map(ar -> (float) ar.getRoomAspectRatio().getAspectRatioWidth()
+                                          / ar.getRoomAspectRatio().getAspectRatioHeight())
+                                  .collect(Collectors.toList());
     }
 
     @Override
     public List<DisplayMode> getSupportedDisplayModes() {
         // Find every display mode that has a supported aspect ratio
-        final List<Float> aspectRatios = Arrays.asList(AspectRatio.values())
-                                               .stream()
-                                               .map(ar -> (float) ar.getRoomAspectRatio().getAspectRatioWidth()
-                                                       / ar.getRoomAspectRatio().getAspectRatioHeight())
-                                               .collect(Collectors.toList());
         return Arrays.asList(Gdx.graphics.getDisplayModes())
                      .stream()
-                     .filter(dm -> aspectRatios.stream()
-                                               .anyMatch(ar -> Math.abs((float) dm.width / dm.height - ar) < EPSILON))
+                     .filter(dm -> this.aspectRatios.stream()
+                                                    .anyMatch(ar -> Math.abs(
+                                                            (float) dm.width / dm.height - ar) < EPSILON))
                      .collect(Collectors.toList());
     }
 
     @Override
     public DisplayMode getCurrentDisplayMode() {
-        if (!this.modified) {
-            return this.currentDisplayMode;
-        } else {
-            throw new IllegalStateException("You must apply the changes first");
-        }
+        Checks.require(!this.modified, IllegalStateException.class, UNSAVED_CHANGES_ERROR);
+        return this.currentDisplayMode;
     }
 
     @Override
     public AspectRatio getCurrentAspectRatio() {
-        if (!this.modified) {
-            return this.currentAspectRatio;
-        } else {
-            throw new IllegalStateException("You must apply the changes first");
-        }
+        Checks.require(!this.modified, IllegalStateException.class, UNSAVED_CHANGES_ERROR);
+        return this.currentAspectRatio;
     }
 
     @Override
     public RoomAspectRatio getScaledRoomAspectRatio() {
-        if (!this.modified) {
-            return this.scaledAspectRatio;
-        } else {
-            throw new IllegalStateException("You must apply the changes first");
-        }
+        Checks.require(!this.modified, IllegalStateException.class, UNSAVED_CHANGES_ERROR);
+        return this.scaledAspectRatio;
     }
 
     @Override
     public void setDisplayMode(final DisplayMode mode) {
-        if (getSupportedDisplayModes().contains(mode)) {
-            this.currentDisplayMode = mode;
-            this.currentAspectRatio = findAspectRatioFromDisplayMode(mode);
-            this.scaledAspectRatio = new ScaledRoomAspectRatio(this.currentAspectRatio.getRoomAspectRatio(),
-                    getScaleFactor());
-            this.modified = true;
-        } else {
-            throw new IllegalArgumentException("The specified display mode is't supported");
-        }
+        Checks.require(getSupportedDisplayModes().contains(Objects.requireNonNull(mode)),
+                IllegalArgumentException.class, "The specified display mode is't supported");
+        this.currentDisplayMode = mode;
+        this.currentAspectRatio = findAspectRatioFromDisplayMode(mode);
+        this.scaledAspectRatio = new ScaledRoomAspectRatio(this.currentAspectRatio.getRoomAspectRatio(),
+                getScaleFactor());
+        this.modified = true;
     }
 
     @Override
     public boolean isFullscreen() {
-        if (!this.modified) {
-            return this.fullscreen;
-        } else {
-            throw new IllegalStateException("You must apply the changes first");
-        }
+        Checks.require(!this.modified, IllegalStateException.class, UNSAVED_CHANGES_ERROR);
+        return this.fullscreen;
     }
 
     @Override
@@ -116,17 +108,7 @@ public class ResolutionManagerImpl implements ResolutionManager {
 
     @Override
     public float getScaleFactor() {
-        // Find all the supported aspect ratios, then match the current window
-        // resolution to its aspect ratio
-        final float windowAspectRatio = (float) this.currentDisplayMode.width / this.currentDisplayMode.height;
-        final AspectRatio match = Arrays.asList(AspectRatio.values())
-                                        .stream()
-                                        .filter(ar -> Math.abs((float) ar.getRoomAspectRatio().getAspectRatioWidth()
-                                                / ar.getRoomAspectRatio().getAspectRatioHeight()
-                                                - windowAspectRatio) < EPSILON)
-                                        .findFirst()
-                                        .get(); // A match must always be present
-        return (float) this.currentDisplayMode.width / match.getRoomAspectRatio().getOriginalWidth();
+        return (float) this.currentDisplayMode.width / this.currentAspectRatio.getRoomAspectRatio().getOriginalWidth();
     }
 
     private AspectRatio findAspectRatioFromDisplayMode(final DisplayMode mode) {

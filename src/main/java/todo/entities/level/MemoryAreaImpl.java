@@ -8,6 +8,7 @@ import java.util.Optional;
 import todo.entities.BaseEntity;
 import todo.entities.EntityVisitor;
 import todo.entities.level.builders.MemoryAreaBuilder;
+import todo.utils.Checks;
 
 /**
  * This class represents an implementation of the {@link MemoryArea} interface.
@@ -125,6 +126,8 @@ public final class MemoryAreaImpl extends BaseEntity implements MemoryArea {
 
         @Override
         protected MemoryArea callConstructor() {
+            Checks.require(this.rows > 0, IllegalArgumentException.class, "Rows can't be zero or negative");
+            Checks.require(this.cols > 0, IllegalArgumentException.class, "Columns can't be zero or negative");
             return new MemoryAreaImpl(this.rows, this.cols, this.initialValues);
         }
     }

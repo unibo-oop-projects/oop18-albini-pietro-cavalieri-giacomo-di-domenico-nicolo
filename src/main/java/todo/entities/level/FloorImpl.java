@@ -3,6 +3,7 @@ package todo.entities.level;
 import todo.entities.BaseEntity;
 import todo.entities.EntityVisitor;
 import todo.entities.level.builders.FloorBuilder;
+import todo.utils.Checks;
 
 public final class FloorImpl extends BaseEntity implements Floor {
 
@@ -42,12 +43,8 @@ public final class FloorImpl extends BaseEntity implements Floor {
 
         @Override
         protected Floor callConstructor() {
-            if (this.width <= 0) {
-                throw new IllegalArgumentException("Width can't be negative");
-            }
-            if (this.height <= 0) {
-                throw new IllegalArgumentException("Height can't be negative");
-            }
+            Checks.require(this.width > 0, IllegalArgumentException.class, "Width can't be negative");
+            Checks.require(this.height > 0, IllegalArgumentException.class, "Height can't be negative");
             return new FloorImpl(this.width, this.height);
         }
     }
