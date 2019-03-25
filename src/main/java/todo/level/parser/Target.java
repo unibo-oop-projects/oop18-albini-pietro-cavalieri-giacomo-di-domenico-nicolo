@@ -11,7 +11,6 @@ import todo.vm.instructions.Jump;
  * labels.
  */
 class Target extends BaseInstruction {
-
     private String label;
 
     public void setLabel(final String label) {

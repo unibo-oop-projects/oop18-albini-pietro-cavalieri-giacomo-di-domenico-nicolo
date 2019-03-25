@@ -13,7 +13,6 @@ import todo.vm.Value;
  * {@link Value}.
  */
 public class RandomIntegersGenerator implements InputGenerator {
-
     protected int size;
     protected int minValue;
     protected int maxValue;

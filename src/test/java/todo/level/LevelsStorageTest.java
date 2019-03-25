@@ -6,6 +6,7 @@ import static org.junit.Assert.assertThat;
 import static org.junit.Assert.fail;
 
 import java.io.IOException;
+import java.util.NoSuchElementException;
 
 import org.junit.Test;
 
@@ -24,36 +25,39 @@ public class LevelsStorageTest {
         generator.setSize(12);
         final Jump jump = new Jump();
         return new LevelBuilder().setTitle("Mail Room")
-                                 .setDescription("Grab each thing from the INPUT and drop each one into the OUTPUT.")
-                                 .setInputGenerator(generator)
-                                 .addAllowedInstruction(Output.class)
-                                 .addAllowedInstruction(Input.class)
-                                 .addAllowedInstruction(Jump.class)
-                                 .addAllowedInstruction(new Jump().getTarget().getClass())
-                                 .addToSolution(jump.getTarget())
-                                 .addToSolution(new Input())
-                                 .addToSolution(new Output())
-                                 .addToSolution(jump)
-                                 .setMemoryAddressesCount(0)
-                                 .build();
+                .setDescription("Grab each thing from the INPUT and drop each one into the OUTPUT.")
+                .setInputGenerator(generator).addAllowedInstruction(Output.class).addAllowedInstruction(Input.class)
+                .addAllowedInstruction(Jump.class).addAllowedInstruction(new Jump().getTarget().getClass())
+                .addToSolution(jump.getTarget()).addToSolution(new Input()).addToSolution(new Output())
+                .addToSolution(jump).setMemoryAddressesCount(0).build();
+    }
+
+    private LevelsStorage getStorageInstance() {
+        LevelsStorage storage = null;
+        try {
+            storage = new LevelsStorageImpl();
+        } catch (final IOException e) {
+            fail("An error occured while creating a new Levels Storage");
+        }
+        return storage;
     }
 
     @Test
     public void testAllLevels() {
-        try {
-            assertThat(new LevelsStorageImpl().getAllLevels(), hasItems(getFirstLevel()));
-        } catch (IOException e) {
-            fail("An error occured while creating a new Levels Storage");
-        }
+        assertThat(getStorageInstance().getAllLevels(), hasItems(getFirstLevel()));
     }
 
     @Test
     public void testGetLevel() {
+        assertEquals(getFirstLevel(), getStorageInstance().getLevel("Mail Room"));
+    }
+
+    @Test
+    public void testExceptions() {
         try {
-            final LevelsStorage levels = new LevelsStorageImpl();
-            assertEquals(getFirstLevel(), levels.getLevel("Mail Room"));
-        } catch (IOException e) {
-            fail("An error occured while creating a new Levels Storage");
+            getStorageInstance().getLevel("Tester");
+            fail();
+        } catch (final NoSuchElementException e) {
         }
     }
 }
