@@ -40,4 +40,9 @@ public interface Vm {
      * @return the {@link UniqueId} of the next instruction
      */
     public UniqueId getNextInstructionId();
+
+    /**
+     * @return the number of executed instructions
+     */
+    public int getExecutedInstructionsCount();
 }

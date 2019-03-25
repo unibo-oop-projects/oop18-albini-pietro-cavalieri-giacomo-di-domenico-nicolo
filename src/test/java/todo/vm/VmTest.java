@@ -143,9 +143,7 @@ public class VmTest {
     @Test
     public void testLoop() throws VmRuntimeException {
         final List<Value> data = IntStream.range(0, 10).mapToObj(n -> Value.number(n)).collect(Collectors.toList());
-        final Jump jump = new Jump();
-        final Vm vm = new VmImpl(Arrays.asList(jump.getTarget(), new Input(), new Output(), jump), data,
-                Collections.emptyList());
+        final Vm vm = presetLoop(data);
         vm.execute();
         assertTrue(vm.hasFinished());
         assertEquals(data, vm.getOutput());
@@ -174,9 +172,23 @@ public class VmTest {
         assertEquals(jump.getId(), vm.getNextInstructionId());
     }
 
+    @Test
+    public void testExecutedInstructionsCount() throws VmRuntimeException {
+        final Vm vm = presetLoop(Arrays.asList(Value.number(1), Value.number(2)));
+        vm.execute();
+        assertEquals(7, vm.getExecutedInstructionsCount());
+    }
+
     private Vm presetSimpleIO() {
         return new VmImpl(Arrays.asList(new Input(), new Output()), Arrays.asList(Value.number(1)),
                 Collections.emptyList());
+    }
+
+    private Vm presetLoop(final List<Value> data) {
+        final Jump jump = new Jump();
+        final Vm vm = new VmImpl(Arrays.asList(jump.getTarget(), new Input(), new Output(), jump), data,
+                Collections.emptyList());
+        return vm;
     }
 
     private Vm presetDummy(final MicroInstruction... micros) {
