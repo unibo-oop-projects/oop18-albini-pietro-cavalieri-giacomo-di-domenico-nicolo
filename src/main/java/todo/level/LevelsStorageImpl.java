@@ -14,6 +14,7 @@ import io.github.classgraph.ClassGraph;
 import io.github.classgraph.ScanResult;
 import todo.level.parser.LevelParser;
 import todo.level.parser.LevelParserImpl;
+import todo.utils.Checks;
 
 /**
  * See {@link LevelsStorage}.
@@ -37,9 +38,8 @@ public class LevelsStorageImpl implements LevelsStorage {
 
     @Override
     public Level getLevel(final String title) {
-        if (!this.levels.containsKey(title)) {
-            throw new NoSuchElementException("There is no level with the given name");
-        }
+        Checks.require(!this.levels.containsKey(title), NoSuchElementException.class,
+                "There is no level with the given name");
         return this.levels.get(title);
     }
 }
