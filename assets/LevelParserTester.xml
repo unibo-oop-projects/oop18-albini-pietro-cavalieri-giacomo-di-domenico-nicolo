@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+	<level>
+		<title ref="Tester"/>
+		<description ref="This XML is a tester for parser"/>
+		<memoryAddresses ref="1"/>
+		<inputGenerator size="10" max="10" min="-10">RandomIntegersGenerator</inputGenerator>
+		<allowedInstructions>
+			<input/>
+			<output/>
+			<copyTo/>
+			<copyFrom/>
+			<add/>
+			<sub/>
+			<jump/>
+		</allowedInstructions>
+		<solution>
+			<target label="mainLoop"/>
+			<input/>
+			<copyTo position="0"/>
+			<add position="0"/>
+			<sub position="0"/>
+			<output/>
+			<jump label="mainLoop"/>
+		</solution>
+	</level>

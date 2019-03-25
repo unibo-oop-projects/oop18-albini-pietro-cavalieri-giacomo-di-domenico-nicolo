@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+	<level>
+		<title ref="Absolute Positivity"/>
+		<memoryAddresses ref="3"/>
+		<description ref="Send each thing from INPUT to OUTPUT. BUT, if a number is negative, first remove its negative sign."/>
+		<inputGenerator size="10" max="10" min="-10">RandomIntegersGenerator</inputGenerator>
+		<allowedInstructions>
+			<input/>
+			<output/>
+			<copyFrom/>
+			<copyTo/>
+			<add/>
+			<sub/>
+			<jump/>
+			<jumpZero/>
+			<jumpNegative/>
+		</allowedInstructions>
+		<solution>
+			<jump label="skipOperations"/>
+			<target label="ifNegative"/>
+			<copyTo position="0"/>
+			<sub position="0"/>
+			<sub position="0"/>
+			<target label="ifPositive"/>
+			<output/>
+			<target label="skipOperations"/>
+			<input/>
+			<jumpNegative label="ifNegative"/>
+			<jump label="ifPositive"/>
+		</solution>
+		</level>

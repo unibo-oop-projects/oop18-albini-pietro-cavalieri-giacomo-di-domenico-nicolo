@@ -22,6 +22,8 @@ dependencies {
     testImplementation("junit:junit:4.12")
     compile("com.badlogicgames.gdx:gdx-freetype:$gdxVersion")
     compile("com.badlogicgames.gdx:gdx-freetype-platform:$gdxVersion:natives-desktop")
+    compile("io.github.classgraph:classgraph:4.8.16")
+    compile("org.jooq:jool-java-8:0.9.14")
     compile("com.badlogicgames.gdx:gdx:$gdxVersion")
     compile("com.badlogicgames.gdx:gdx-backend-lwjgl3:$gdxVersion")
     compile("com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-desktop")

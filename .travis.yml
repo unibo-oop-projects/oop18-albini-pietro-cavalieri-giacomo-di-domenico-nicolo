@@ -1,25 +1,32 @@
+stages:
+  - test
+  - promote
+
 matrix:
   include:
 
     - name: Lints
+      stage: test
       os: linux
       dist: xenial
       language: python
       python: 3.7
       env:
         PLATFORM: linux-lints
-      if: type = pull_request OR branch = master
+      if: type != pull_request
 
     - name: OpenJDK 8 on Ubuntu 16.04 LTS
+      stage: test
       os: linux
       dist: xenial
       language: java
       jdk: openjdk8
       env:
         PLATFORM: linux-openjdk8
-      if: type = pull_request OR branch = master
+      if: type != pull_request
 
     - name: Oracle JDK 8 on macOS 10.13
+      stage: test
       os: osx
       # This is the latest image with Oracle JDK 8
       # https://docs.travis-ci.com/user/reference/osx/#jdk-and-macos
@@ -27,17 +34,30 @@ matrix:
       language: java
       env:
         PLATFORM: macos-oraclejdk8
-      if: type = pull_request OR branch = master
+      if: type != pull_request
 
     - name: Oracle JDK 8 on Windows Server 1803
+      stage: test
       os: windows
       # Travis CI for Windows doesn't yet support Java, so we use a generic VM
       # image and install OpenJDK 8 on it ourselves
       language: shell
+      # Travis CI is broken if there are secret variables set, this fixes the
+      # problem.
+      filter_secrets: false
       env:
         PLATFORM: windows-oraclejdk8
         ORACLEJDK_VERSION: 201
-      if: type = pull_request OR branch = master
+      if: type != pull_request
+
+    - name: Promote artifacts
+      stage: promote
+      os: linux
+      dist: xenial
+      language: generic
+      env:
+        PLATFORM: promote
+      if: type != pull_request AND branch = master
 
 install: "ci/install/${PLATFORM}.sh"
 script: "ci/run/${PLATFORM}.sh"

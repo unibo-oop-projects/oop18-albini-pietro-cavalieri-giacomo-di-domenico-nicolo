@@ -15,14 +15,12 @@ class AddCommand extends AbstractCommand {
     }
 
     @Override
-    public void execute() {
-        super.execute();
+    protected void onExecute() {
         this.receiver.add(this.index, this.toAdd);
     }
 
     @Override
-    public void unexecute() {
-        super.unexecute();
+    protected void onUnexecute() {
         this.receiver.remove(this.index);
     }
 }

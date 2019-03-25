@@ -1,0 +1,27 @@
+package todo.vm.instructions;
+
+import todo.vm.MicrocodeBuilder;
+
+/**
+ * The incr instruction increments the content of the provided memory address,
+ * copying the result in the hand.
+ */
+public class Incr extends BaseInstruction {
+    private final int memoryAddress;
+
+    public Incr(final int memoryAddress) {
+        this.memoryAddress = memoryAddress;
+    }
+
+    @Override
+    public void buildMicrocode(final MicrocodeBuilder builder) {
+        builder.add(new MicroResolveMemoryAddress(this.memoryAddress));
+        builder.add(new MicroIncr());
+        builder.add(new MicroCopyFrom());
+    }
+
+    @Override
+    public boolean equals(final Object other) {
+        return other instanceof Incr && ((Incr) other).memoryAddress == this.memoryAddress;
+    }
+}

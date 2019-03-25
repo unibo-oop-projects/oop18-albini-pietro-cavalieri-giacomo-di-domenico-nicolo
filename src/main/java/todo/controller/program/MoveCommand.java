@@ -11,14 +11,12 @@ class MoveCommand extends AbstractCommand {
     }
 
     @Override
-    public void execute() {
-        super.execute();
+    protected void onExecute() {
         this.receiver.move(this.from, this.to);
     }
 
     @Override
-    public void unexecute() {
-        super.unexecute();
+    protected void onUnexecute() {
         this.receiver.move(this.to, this.from);
     }
 

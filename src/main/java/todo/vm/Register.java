@@ -6,5 +6,6 @@ package todo.vm;
 public enum Register {
     MAIN_HAND,
     JUMP_CONDITION,
+    RESOLVED_ADDRESS,
     PROGRAM_COUNTER;
 }
