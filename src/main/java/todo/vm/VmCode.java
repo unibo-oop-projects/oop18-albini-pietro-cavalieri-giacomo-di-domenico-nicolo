@@ -1,5 +1,6 @@
 package todo.vm;
 
+import todo.utils.UniqueId;
 import todo.vm.instructions.Instruction;
 import todo.vm.instructions.MicroInstruction;
 
@@ -25,4 +26,14 @@ public interface VmCode {
      * @return the index of the related microinstruction
      */
     int getInstructionIndex(Instruction instr);
+
+    /**
+     * Get the {@link UniqueID} of the instruction that generated the
+     * microinstruction at the provided index.
+     *
+     * @param instr the index you want to look for
+     * @throws IllegalArgumentException if the microinstruction is not in the code
+     * @return the {@link UniqueId} of the related instruction
+     */
+    UniqueId getInstructionId(int idx);
 }

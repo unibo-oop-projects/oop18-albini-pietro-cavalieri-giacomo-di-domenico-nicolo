@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Objects;
 
 import todo.utils.Checks;
+import todo.utils.UniqueId;
 import todo.vm.exceptions.EmptyValueInOutputException;
 import todo.vm.exceptions.InvalidMemoryAddressException;
 import todo.vm.exceptions.VmRuntimeException;
@@ -55,6 +56,11 @@ public class VmImpl implements Vm {
     @Override
     public boolean hasFinished() {
         return this.state.shouldEnd || programCounter() >= this.code.size();
+    }
+
+    @Override
+    public UniqueId getNextInstructionId() {
+        return this.code.getInstructionId(programCounter());
     }
 
     private int programCounter() {

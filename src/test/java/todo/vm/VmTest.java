@@ -17,7 +17,6 @@ import todo.vm.exceptions.InvalidMemoryAddressException;
 import todo.vm.exceptions.VmRuntimeException;
 import todo.vm.instructions.DummyInstruction;
 import todo.vm.instructions.Input;
-import todo.vm.instructions.Instruction;
 import todo.vm.instructions.Jump;
 import todo.vm.instructions.MicroInstruction;
 import todo.vm.instructions.Output;
@@ -159,6 +158,20 @@ public class VmTest {
                 Collections.emptyList());
         vm.execute();
         assertTrue(vm.hasFinished());
+    }
+
+    @Test
+    public void testGetNextInstructionId() throws VmRuntimeException {
+        final Input input = new Input();
+        final Output output = new Output();
+        final Jump jump = new Jump();
+        final Vm vm = new VmImpl(Arrays.asList(jump.getTarget(), input, output, jump), Arrays.asList(Value.number(0)),
+                Collections.emptyList());
+        assertEquals(input.getId(), vm.getNextInstructionId());
+        assertEquals(Action.pickInput(), vm.step());
+        assertEquals(output.getId(), vm.getNextInstructionId());
+        assertEquals(Action.dropOutput(), vm.step());
+        assertEquals(jump.getId(), vm.getNextInstructionId());
     }
 
     private Vm presetSimpleIO() {
