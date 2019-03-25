@@ -1,5 +1,6 @@
 package todo.drawables;
 
+import java.util.Objects;
 import java.util.Optional;
 
 import com.badlogic.gdx.graphics.Texture;
@@ -21,11 +22,11 @@ public abstract class BaseDrawable<E extends Entity> implements Drawable<E> {
 
     /**
      * Create a new base drawable.
-     * 
+     *
      * @param entity is the associated entity to the drawable
      */
     public BaseDrawable(final E entity) {
-        this.entity = entity;
+        this.entity = Objects.requireNonNull(entity);
         this.parent = Optional.empty();
     }
 

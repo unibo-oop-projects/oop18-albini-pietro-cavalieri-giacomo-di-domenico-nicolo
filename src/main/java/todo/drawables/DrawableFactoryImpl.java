@@ -24,9 +24,13 @@ import todo.entities.level.ValueBox;
  * {@link Drawable}.
  */
 public final class DrawableFactoryImpl implements DrawableFactory {
+    private final Map<Entity, Drawable<? extends Entity>> drawableEntities;
+    private final EntityVisitor<Drawable<? extends Entity>> visitor;
 
-    private final Map<Entity, Drawable<? extends Entity>> drawableEntities = new HashMap<>();
-    private final EntityVisitor<Drawable<? extends Entity>> visitor = getVisitor();
+    public DrawableFactoryImpl() {
+        this.drawableEntities = new HashMap<>();
+        this.visitor = getVisitor();
+    }
 
     @Override
     public Drawable<? extends Entity> fromEntity(final Entity entity) {

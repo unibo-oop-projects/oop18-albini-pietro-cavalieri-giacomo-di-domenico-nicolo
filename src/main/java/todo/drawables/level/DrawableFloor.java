@@ -12,13 +12,12 @@ import todo.entities.level.Floor;
  * This class represents a drawable floor.
  */
 public final class DrawableFloor extends BaseDrawable<Floor> {
-
     private final TextureRegion floorTexture;
     private final TextureRegion wallsTexture;
 
     /**
      * Create a drawable floor
-     * 
+     *
      * @param entity is the floor entity associated with this drawable
      */
     public DrawableFloor(final Floor entity) {
