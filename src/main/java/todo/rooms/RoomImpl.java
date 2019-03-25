@@ -3,6 +3,7 @@ package todo.rooms;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 import com.badlogic.gdx.math.Vector2;
@@ -20,7 +21,7 @@ import todo.entities.level.OutputBeltImpl;
 import todo.entities.level.Player;
 import todo.entities.level.PlayerImpl;
 import todo.entities.level.ValueBox;
-import todo.entities.level.FloorImpl.Builder;
+import todo.utils.Checks;
 
 public final class RoomImpl implements Room {
 
@@ -33,7 +34,10 @@ public final class RoomImpl implements Room {
 
     private RoomImpl(final List<ValueBox> input, final int memoryAreaWidth, final int memoryAreaHeight) {
         this.aspectRatio = ResolutionManagerImpl.getInstance().getScaledRoomAspectRatio();
-        this.player = new PlayerImpl.Builder().position(Vector2.Zero) // FIXME set position
+        final Vector2 playerStartingPosition = this.aspectRatio.getInputBeltFrom()
+                                                               .add(this.aspectRatio.getOutputBeltTo())
+                                                               .scl(0.5f);
+        this.player = new PlayerImpl.Builder().position(playerStartingPosition) // FIXME set position
                                               .build();
         this.floor = new FloorImpl.Builder().position(this.aspectRatio.getFloorPosition())
                                             .size(this.aspectRatio.getFloorWidth(), this.aspectRatio.getFloorHeight())
@@ -80,17 +84,25 @@ public final class RoomImpl implements Room {
     }
 
     public static final class Builder implements RoomBuilder {
-        private int memoryAreaWidth = 0;
-        private int memoryAreaHeight = 0;
+        private int memoryAreaWidth;
+        private int memoryAreaHeight;
         private final List<ValueBox> initialInput;
 
         public Builder() {
+            this.memoryAreaWidth = 0;
+            this.memoryAreaHeight = 0;
             this.initialInput = new ArrayList<>();
         }
 
         @Override
         public RoomBuilder initialInput(final ValueBox... boxes) {
-            this.initialInput.addAll(Arrays.asList(boxes));
+            return initialInput(Arrays.asList(boxes));
+        }
+
+        @Override
+        public RoomBuilder initialInput(final List<ValueBox> boxes) {
+            Checks.requireOnIterable(Objects.requireNonNull(boxes), p -> p != null, IllegalArgumentException.class);
+            this.initialInput.addAll(boxes);
             return this;
         }
 
@@ -104,10 +116,8 @@ public final class RoomImpl implements Room {
         @Override
         public Room build() {
             // Perform sanity checks on memory area width and height
-            if (this.memoryAreaWidth < 0 || this.memoryAreaHeight < 0) {
-                throw new IllegalArgumentException("Memory area can't be negative");
-            }
-
+            Checks.require(this.memoryAreaWidth >= 0 && this.memoryAreaHeight >= 0, IllegalArgumentException.class,
+                    "Memory area can't be negative");
             return new RoomImpl(this.initialInput, this.memoryAreaWidth, this.memoryAreaHeight);
         }
     }

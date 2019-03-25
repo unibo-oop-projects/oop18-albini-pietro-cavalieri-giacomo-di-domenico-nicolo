@@ -33,7 +33,7 @@ public final class PlayerImpl extends BaseTaskAcceptingEntity<SequentialLoopable
 
     @Override
     public void fallbackUpdate(final float deltaTime) {
-        setPosition(getPosition().add(100 * deltaTime, 0));
+        // Do nothing
     }
 
     @Override

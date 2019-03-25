@@ -1,5 +1,7 @@
 package todo.entities.level.builders;
 
+import java.util.Objects;
+
 import com.badlogic.gdx.math.Vector2;
 
 import todo.entities.BaseEntity;
@@ -20,7 +22,7 @@ public abstract class BaseBeltBuilder<S extends BaseBeltBuilder<? extends S, E>,
     @SuppressWarnings("unchecked")
     @Override
     public S endPosition(final Vector2 endPosition) {
-        this.endPos = endPosition;
+        this.endPos = Objects.requireNonNull(endPosition);
         return (S) this;
     }
 
