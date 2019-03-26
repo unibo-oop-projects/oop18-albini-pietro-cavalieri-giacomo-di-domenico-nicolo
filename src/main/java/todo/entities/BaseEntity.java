@@ -116,6 +116,11 @@ public abstract class BaseEntity implements Entity {
     }
 
     @Override
+    public void update(final float deltaTime) {
+        // Do nothing
+    }
+
+    @Override
     public UniqueId getId() {
         return this.id;
     }

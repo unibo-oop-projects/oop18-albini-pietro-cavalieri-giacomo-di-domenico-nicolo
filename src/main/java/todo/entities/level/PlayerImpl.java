@@ -33,7 +33,7 @@ public final class PlayerImpl extends BaseTaskAcceptingEntity<SequentialLoopable
 
     @Override
     public void fallbackUpdate(final float deltaTime) {
-        setPosition(getPosition().add(100 * deltaTime, 0));
+        // Do nothing
     }
 
     @Override
@@ -82,7 +82,7 @@ public final class PlayerImpl extends BaseTaskAcceptingEntity<SequentialLoopable
      * This class is responsible for building the player.
      */
     public static final class Builder extends BaseEntity.Builder<Builder, Player> implements PlayerBuilder<Builder> {
-        Optional<ValueBox> hand = Optional.empty();
+        private Optional<ValueBox> hand = Optional.empty();
 
         @Override
         public Builder hand(final ValueBox valueBox) {

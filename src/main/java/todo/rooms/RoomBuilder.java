@@ -1,0 +1,42 @@
+package todo.rooms;
+
+import java.util.List;
+
+import todo.entities.level.ValueBox;
+
+/**
+ * This interface represents a builder to create {@link Room} objects.
+ */
+public interface RoomBuilder {
+    /**
+     * Set the initial input for the room.
+     *
+     * @param boxes is a comma-separated list of value boxes
+     * @return the builder
+     */
+    RoomBuilder initialInput(ValueBox... boxes);
+
+    /**
+     * Set the initial input for the room.
+     *
+     * @param boxes is a list of value boxes
+     * @return the builder
+     */
+    RoomBuilder initialInput(List<ValueBox> boxes);
+
+    /**
+     * Set the width and height of the memory area
+     *
+     * @param width is the width of the memory area
+     * @param height is the height of the memory area
+     * @return the builder
+     */
+    RoomBuilder memoryArea(int width, int height);
+
+    /**
+     * Build the room.
+     *
+     * @return the built room
+     */
+    Room build();
+}
