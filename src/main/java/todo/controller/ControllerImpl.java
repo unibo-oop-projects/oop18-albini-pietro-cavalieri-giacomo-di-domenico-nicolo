@@ -10,14 +10,13 @@ import todo.level.LevelsStorageImpl;
 import todo.utils.Checks;
 
 public class ControllerImpl implements Controller {
-    private final static float STARTING_SPEED = (float) 0.5;
     private final static float MINIMUM_SPEED = (float) 0.1;
     private final static float MAXIMUM_SPEED = (float) 1.0;
     private final LevelsStorage levels;
     private float gameSpeed;
 
     public ControllerImpl() throws IOException {
-        this.gameSpeed = STARTING_SPEED;
+        this.gameSpeed = MINIMUM_SPEED;
         this.levels = new LevelsStorageImpl();
     }
 
@@ -33,7 +32,7 @@ public class ControllerImpl implements Controller {
 
     @Override
     public void setGameSpeed(final float gameSpeed) {
-        Checks.require(gameSpeed > MINIMUM_SPEED && gameSpeed <= MAXIMUM_SPEED, IllegalArgumentException.class);
+        Checks.require(gameSpeed >= MINIMUM_SPEED && gameSpeed <= MAXIMUM_SPEED, IllegalArgumentException.class);
         this.gameSpeed = gameSpeed;
     }
 
