@@ -38,7 +38,7 @@ public class LevelsStorageImpl implements LevelsStorage {
 
     @Override
     public Level getLevel(final String title) {
-        Checks.require(!this.levels.containsKey(title), NoSuchElementException.class,
+        Checks.require(this.levels.containsKey(title), NoSuchElementException.class,
                 "There is no level with the given name");
         return this.levels.get(title);
     }
