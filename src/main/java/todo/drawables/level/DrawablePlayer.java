@@ -3,8 +3,10 @@ package todo.drawables.level;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.math.Vector2;
 
 import todo.drawables.BaseDrawable;
+import todo.drawables.screens.ResolutionManagerImpl;
 import todo.entities.level.Player;
 
 /**
@@ -21,18 +23,18 @@ public final class DrawablePlayer extends BaseDrawable<Player> {
      */
     public DrawablePlayer(final Player player) {
         super(player);
-        this.playerTexture = new Texture(Gdx.files.internal("assets/player-placeholder.png"));
-        this.playerShadowTexture = new Texture(Gdx.files.internal("assets/player-shadow-placeholder.png"));
+        this.playerTexture = new Texture(Gdx.files.internal("assets/player.png"));
+        this.playerShadowTexture = new Texture(Gdx.files.internal("assets/player-shadow.png"));
     }
 
     @Override
     public float getUnscaledWidth() {
-        return this.playerTexture.getWidth();
+        return ResolutionManagerImpl.getInstance().getScaledRoomAspectRatio().getFloorTileSize() * 2;
     }
 
     @Override
     public float getUnscaledHeight() {
-        return this.playerTexture.getHeight();
+        return ResolutionManagerImpl.getInstance().getScaledRoomAspectRatio().getFloorTileSize() * 2;
     }
 
     @Override
@@ -42,9 +44,8 @@ public final class DrawablePlayer extends BaseDrawable<Player> {
 
     @Override
     public void onDraw(final SpriteBatch batch, final float deltaTime) {
-        batch.draw(this.playerShadowTexture, getEntity().getPosition().x,
-                getEntity().getPosition().y - getEntity().getHeight());
-        batch.draw(this.playerTexture, getEntity().getPosition().x, getEntity().getPosition().y);
+        super.draw(batch, this.playerShadowTexture, new Vector2(0f, -getEntity().getHeight()));
+        super.draw(batch, this.playerTexture);
     }
 
     @Override
