@@ -1,6 +1,7 @@
 package todo.controller;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
 import todo.controller.program.ProgramManager;
@@ -9,6 +10,7 @@ import todo.events.EventManager;
 import todo.events.EventManagerImpl;
 import todo.level.Level;
 import todo.vm.Value;
+import todo.vm.VmImpl;
 import todo.vm.instructions.Instruction;
 
 public class LevelControllerImpl implements LevelController {
@@ -16,10 +18,10 @@ public class LevelControllerImpl implements LevelController {
     private final EventManager eventManager;
     private final Level level;
 
-    public LevelControllerImpl(final Level level) {
-        this.programManager = new ProgramManagerImpl();
+    LevelControllerImpl(final Level level) {
         this.eventManager = new EventManagerImpl();
-        this.level = level;
+        this.level = Objects.requireNonNull(level);
+        this.programManager = new ProgramManagerImpl(this.level.getAllowedInstructions());
     }
 
     @Override
@@ -39,10 +41,8 @@ public class LevelControllerImpl implements LevelController {
 
     @Override
     public ExecutionController start() {
-        // TODO: passare l'input alla VM
-        throw new UnsupportedOperationException();
-        // return new ExecutionControllerImpl(new
-        // VmImpl(this.programManager.getInstructions(), null));
+        return new ExecutionControllerImpl(new VmImpl(this.programManager.getInstructions(), this.level.getInput(),
+                this.level.getMemoryAddresses()), this.eventManager);
     }
 
     @Override

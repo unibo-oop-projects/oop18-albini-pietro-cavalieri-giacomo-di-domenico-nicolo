@@ -2,18 +2,22 @@ package todo.controller.program;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 import todo.utils.Checks;
 import todo.vm.instructions.Instruction;
 
 public class ProgramManagerImpl implements ProgramManager {
+    private final Set<Class<? extends Instruction>> allowedInstructions;
     private final Program program;
     private final List<ProgramCommand> commands;
     private int historyPosition;
 
-    public ProgramManagerImpl() {
+    public ProgramManagerImpl(final Set<Class<? extends Instruction>> allowedInstructions) {
+        this.allowedInstructions = new LinkedHashSet<>(Objects.requireNonNull(allowedInstructions));
         this.program = new Program();
         this.commands = new ArrayList<>();
         this.historyPosition = 0;
@@ -41,7 +45,9 @@ public class ProgramManagerImpl implements ProgramManager {
 
     @Override
     public void add(final int to, final Instruction instruction) {
-        addNewCommand(new AddCommand(this.program, to, Objects.requireNonNull(instruction)));
+        if (this.allowedInstructions.contains(Objects.requireNonNull(instruction).getClass())) {
+            addNewCommand(new AddCommand(this.program, to, instruction));
+        }
     }
 
     @Override
