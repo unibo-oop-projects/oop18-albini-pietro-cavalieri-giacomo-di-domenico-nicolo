@@ -10,6 +10,7 @@ import java.util.Set;
 import java.util.stream.IntStream;
 
 import todo.level.inputs.InputGenerator;
+import todo.utils.Checks;
 import todo.vm.Value;
 import todo.vm.instructions.Instruction;
 
@@ -120,25 +121,20 @@ public class LevelImpl implements Level {
         }
 
         public LevelBuilder setMemoryAddressesCount(final int memoryAddresses) {
-            require(memoryAddresses >= 0, new IllegalArgumentException());
+            Checks.require(memoryAddresses >= 0, IllegalArgumentException.class);
             this.addressesValues.clear();
             IntStream.range(0, memoryAddresses).forEach(i -> this.addressesValues.add(Optional.empty()));
             return this;
         }
 
-        private void require(final boolean condition, final RuntimeException exception) {
-            if (!condition) {
-                throw exception;
-            }
-        }
-
         public Level build() {
-            require(!this.alreadyBuilt, new UnsupportedOperationException("Can't build twice with the same Builder"));
+            Checks.require(!this.alreadyBuilt, UnsupportedOperationException.class,
+                    "Can't build twice with the same Builder");
             this.alreadyBuilt = true;
-            require(!this.allowedInstructions.isEmpty(), new IllegalStateException());
-            require(!this.solution.isEmpty(), new IllegalStateException());
-            this.solution.forEach(
-                    instr -> require(this.allowedInstructions.contains(instr.getClass()), new IllegalStateException()));
+            Checks.require(!this.allowedInstructions.isEmpty(), IllegalStateException.class);
+            Checks.require(!this.solution.isEmpty(), IllegalStateException.class);
+            this.solution.forEach(instr -> Checks.require(this.allowedInstructions.contains(instr.getClass()),
+                    IllegalStateException.class));
             Objects.requireNonNull(this.title);
             Objects.requireNonNull(this.inputGenerator);
             Objects.requireNonNull(this.description);

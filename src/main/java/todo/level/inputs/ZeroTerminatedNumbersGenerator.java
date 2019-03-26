@@ -5,6 +5,7 @@ import java.util.Random;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
+import todo.utils.Checks;
 import todo.vm.Value;
 
 /**
@@ -16,7 +17,7 @@ public class ZeroTerminatedNumbersGenerator extends RandomIntegersGenerator impl
 
     @Override
     public List<Value> getNewInput() {
-        require(this.maxValue > this.minValue, new IllegalStateException());
+        Checks.require(this.maxValue > this.minValue, IllegalStateException.class);
         return IntStream.generate(() -> new Random().nextInt(this.maxValue - this.minValue + 1) + this.minValue)
                 .limit(this.size).map(i -> {
                     if (new Random().nextDouble() <= ZERO_CHANCE) {
@@ -24,11 +25,5 @@ public class ZeroTerminatedNumbersGenerator extends RandomIntegersGenerator impl
                     }
                     return i;
                 }).mapToObj(Value::number).collect(Collectors.toList());
-    }
-
-    private void require(final boolean condition, final RuntimeException exception) {
-        if (!condition) {
-            throw exception;
-        }
     }
 }

@@ -5,6 +5,7 @@ import java.util.Random;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
+import todo.utils.Checks;
 import todo.vm.Value;
 
 /**
@@ -12,14 +13,13 @@ import todo.vm.Value;
  * {@link Value}.
  */
 public class RandomIntegersGenerator implements InputGenerator {
-
     protected int size;
     protected int minValue;
     protected int maxValue;
 
     @Override
     public List<Value> getNewInput() {
-        require(this.maxValue > this.minValue, new IllegalStateException());
+        Checks.require(this.maxValue > this.minValue, IllegalStateException.class);
         return IntStream.generate(() -> new Random().nextInt(this.maxValue - this.minValue + 1) + this.minValue)
                 .limit(this.size).mapToObj(Value::number).collect(Collectors.toList());
     }
@@ -28,7 +28,7 @@ public class RandomIntegersGenerator implements InputGenerator {
      * @param size set the number of {@link Value} to be generated
      */
     public void setSize(final int size) {
-        require(size > 0, new IllegalStateException());
+        Checks.require(size > 0, IllegalArgumentException.class);
         this.size = size;
     }
 
@@ -48,11 +48,5 @@ public class RandomIntegersGenerator implements InputGenerator {
      */
     public void setMax(final int max) {
         this.maxValue = max;
-    }
-
-    private void require(final boolean condition, final RuntimeException exception) {
-        if (!condition) {
-            throw exception;
-        }
     }
 }

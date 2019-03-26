@@ -24,20 +24,19 @@ import todo.vm.instructions.CopyTo;
 import todo.vm.instructions.Input;
 import todo.vm.instructions.Instruction;
 import todo.vm.instructions.Jump;
+import todo.vm.instructions.JumpInstruction;
+import todo.vm.instructions.JumpZero;
 import todo.vm.instructions.Output;
 import todo.vm.instructions.Sub;
 
 public class LevelParserTest {
     private static final String FILE_NAME = "LevelParserTester.xml";
     private static final LevelParser PARSER = new LevelParserImpl();
-    
+
     private final Level getLevel() {
         try (final ScanResult levelScan = new ClassGraph().scan()) {
-            return levelScan.getResourcesWithPath(FILE_NAME).stream()
-                                                            .map(CheckedFunction.unchecked(r -> r.open()))
-                                                            .map(PARSER::parseLevel)
-                                                            .collect(Collectors.toList())
-                                                            .get(0);
+            return levelScan.getResourcesWithPath(FILE_NAME).stream().map(CheckedFunction.unchecked(r -> r.open()))
+                    .map(PARSER::parseLevel).collect(Collectors.toList()).get(0);
         }
     }
 
@@ -62,20 +61,24 @@ public class LevelParserTest {
         expected.add(Sub.class);
         expected.add(CopyTo.class);
         expected.add(CopyFrom.class);
+        expected.add(JumpZero.class);
         assertEquals(expected, getLevel().getAllowedInstructions());
     }
 
     @Test
     public void testSolution() {
         final List<Instruction> expected = new ArrayList<>();
-        final Jump mainLoop = new Jump();
+        final JumpInstruction ifZero = new JumpZero();
+        final JumpInstruction mainLoop = new Jump();
         expected.add(mainLoop.getTarget());
         expected.add(new Input());
+        expected.add(ifZero.getTarget());
         expected.add(new CopyTo(0));
         expected.add(new Add(0));
         expected.add(new Sub(0));
         expected.add(new Output());
         expected.add(mainLoop);
+        expected.add(ifZero);
         assertEquals(expected, getLevel().getSolution());
     }
 
