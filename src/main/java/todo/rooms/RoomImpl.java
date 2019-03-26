@@ -118,6 +118,7 @@ public final class RoomImpl implements Room {
             // Perform sanity checks on memory area width and height
             Checks.require(this.memoryAreaWidth >= 0 && this.memoryAreaHeight >= 0, IllegalArgumentException.class,
                     "Memory area can't be negative");
+            Checks.require(this.initialInput.size() > 0, IllegalArgumentException.class, "Input can't be empty");
             return new RoomImpl(this.initialInput, this.memoryAreaWidth, this.memoryAreaHeight);
         }
     }

@@ -9,6 +9,7 @@ import java.util.Optional;
 import todo.entities.EntityVisitor;
 import todo.entities.level.builders.BaseBeltBuilder;
 import todo.entities.level.builders.InputBeltBuilder;
+import todo.utils.Checks;
 
 /**
  * This class represents an implementation of the {@link InputBelt} interface.
@@ -53,7 +54,9 @@ public final class InputBeltImpl extends BaseBelt implements InputBelt {
 
         @Override
         public Builder valueBoxes(final List<ValueBox> boxes) {
-            this.initialBoxes.addAll(Objects.requireNonNull(boxes));
+            Checks.require(Objects.requireNonNull(boxes).size() > 0, IllegalArgumentException.class,
+                    "The input list must be non-empty");
+            this.initialBoxes.addAll(boxes);
             return this;
         }
 
