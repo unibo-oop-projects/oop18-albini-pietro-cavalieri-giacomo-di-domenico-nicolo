@@ -12,6 +12,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.jooq.lambda.fi.util.function.CheckedFunction;
+import org.junit.Before;
 import org.junit.Test;
 
 import io.github.classgraph.ClassGraph;
@@ -33,21 +34,28 @@ public class LevelParserTest {
     private static final String FILE_NAME = "LevelParserTester.xml";
     private static final LevelParser PARSER = new LevelParserImpl();
 
-    private final Level getLevel() {
+    private Level level;
+
+    @Before
+    private final void populateLevel() {
         try (final ScanResult levelScan = new ClassGraph().scan()) {
-            return levelScan.getResourcesWithPath(FILE_NAME).stream().map(CheckedFunction.unchecked(r -> r.open()))
-                    .map(PARSER::parseLevel).collect(Collectors.toList()).get(0);
+            this.level = levelScan.getResourcesWithPath(FILE_NAME)
+                                  .stream()
+                                  .map(CheckedFunction.unchecked(r -> r.open()))
+                                  .map(PARSER::parseLevel)
+                                  .collect(Collectors.toList())
+                                  .get(0);
         }
     }
 
     @Test
     public void testTitle() {
-        assertEquals("Tester", getLevel().getTitle());
+        assertEquals("Tester", this.level.getTitle());
     }
 
     @Test
     public void testDescription() {
-        assertEquals("This XML is a tester for parser", getLevel().getDescription());
+        assertEquals("This XML is a tester for parser", this.level.getDescription());
     }
 
     @Test
@@ -62,7 +70,7 @@ public class LevelParserTest {
         expected.add(CopyTo.class);
         expected.add(CopyFrom.class);
         expected.add(JumpZero.class);
-        assertEquals(expected, getLevel().getAllowedInstructions());
+        assertEquals(expected, this.level.getAllowedInstructions());
     }
 
     @Test
@@ -79,21 +87,21 @@ public class LevelParserTest {
         expected.add(new Output());
         expected.add(mainLoop);
         expected.add(ifZero);
-        assertEquals(expected, getLevel().getSolution());
+        assertEquals(expected, this.level.getSolution());
     }
 
     @Test
     public void testInput() {
-        getLevel().getInput().stream().map(Value::asNumber).forEach(nat -> {
+        this.level.getInput().stream().map(Value::asNumber).forEach(nat -> {
             assertTrue(nat >= -10 && nat <= 10);
         });
-        assertTrue(getLevel().getInput().stream().count() == 10);
+        assertTrue(this.level.getInput().stream().count() == 10);
     }
 
     @Test
     public void testMemoryAddresses() {
-        assertTrue(getLevel().getMemoryAddresses().size() == 1);
-        assertThat(getLevel().getMemoryAddresses(), hasItems(Value.empty()));
+        assertTrue(this.level.getMemoryAddresses().size() == 1);
+        assertThat(this.level.getMemoryAddresses(), hasItems(Value.number(0)));
     }
 
 }
