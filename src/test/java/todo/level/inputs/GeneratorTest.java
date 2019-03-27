@@ -12,7 +12,7 @@ import todo.vm.Value;
 public class GeneratorTest {
 
     @Test
-    public void testNaturalGenerator() {
+    public void testIntegersGenerator() {
         final RandomIntegersGenerator generator = new RandomIntegersGenerator();
         generator.setMin(1);
         generator.setMax(20);

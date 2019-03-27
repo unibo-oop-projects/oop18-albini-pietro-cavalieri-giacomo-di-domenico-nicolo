@@ -26,8 +26,11 @@ public class LevelsStorageImpl implements LevelsStorage {
 
     public LevelsStorageImpl() throws IOException {
         try (final ScanResult levelsScan = new ClassGraph().whitelistPackages("levels").scan()) {
-            this.levels = levelsScan.getAllResources().stream().map(CheckedFunction.unchecked(r -> r.open()))
-                    .map(PARSER::parseLevel).collect(Collectors.toMap(Level::getTitle, Function.identity()));
+            this.levels = levelsScan.getAllResources()
+                                    .stream()
+                                    .map(CheckedFunction.unchecked(r -> r.open()))
+                                    .map(PARSER::parseLevel)
+                                    .collect(Collectors.toMap(Level::getTitle, Function.identity()));
         }
     }
 

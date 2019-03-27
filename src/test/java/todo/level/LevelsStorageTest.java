@@ -25,11 +25,18 @@ public class LevelsStorageTest {
         generator.setSize(12);
         final Jump jump = new Jump();
         return new LevelBuilder().setTitle("Mail Room")
-                .setDescription("Grab each thing from the INPUT and drop each one into the OUTPUT.")
-                .setInputGenerator(generator).addAllowedInstruction(Output.class).addAllowedInstruction(Input.class)
-                .addAllowedInstruction(Jump.class).addAllowedInstruction(new Jump().getTarget().getClass())
-                .addToSolution(jump.getTarget()).addToSolution(new Input()).addToSolution(new Output())
-                .addToSolution(jump).setMemoryAddressesCount(0).build();
+                                 .setDescription("Grab each thing from the INPUT and drop each one into the OUTPUT.")
+                                 .setInputGenerator(generator)
+                                 .addAllowedInstruction(Output.class)
+                                 .addAllowedInstruction(Input.class)
+                                 .addAllowedInstruction(Jump.class)
+                                 .addAllowedInstruction(new Jump().getTarget().getClass())
+                                 .addToSolution(jump.getTarget())
+                                 .addToSolution(new Input())
+                                 .addToSolution(new Output())
+                                 .addToSolution(jump)
+                                 .setMemoryAddressesCount(0)
+                                 .build();
     }
 
     private LevelsStorage getStorageInstance() {

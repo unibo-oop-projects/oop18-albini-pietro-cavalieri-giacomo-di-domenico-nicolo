@@ -1,0 +1,66 @@
+package todo.level.parser;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.fail;
+
+import java.util.stream.Collectors;
+
+import org.jooq.lambda.fi.util.function.CheckedFunction;
+import org.junit.Test;
+
+import io.github.classgraph.ClassGraph;
+import io.github.classgraph.ScanResult;
+import todo.level.Level;
+
+/**
+ * Extensions of this class check that the levels contained in assets/levels
+ */
+public abstract class BaseParserTest {
+    private static final LevelParser PARSER = new LevelParserImpl();
+
+    protected Level builtLevel;
+    protected final Level parsedLevel = getParsedLevel(getFilePath());
+
+    private final Level getParsedLevel(final String pathfile) {
+        try (final ScanResult levelScan = new ClassGraph().whitelistPackages("levels").scan()) {
+            return levelScan.getResourcesWithPath(pathfile)
+                            .stream()
+                            .map(CheckedFunction.unchecked(r -> r.open()))
+                            .map(PARSER::parseLevel)
+                            .collect(Collectors.toList())
+                            .get(0);
+        }
+    }
+
+    protected abstract String getFilePath();
+
+    @Test
+    public void testTitle() {
+        assertEquals(this.builtLevel.getTitle(), this.parsedLevel.getTitle());
+    }
+
+    @Test
+    public void testDescription() {
+        assertEquals(this.builtLevel.getDescription(), this.parsedLevel.getDescription());
+    }
+
+    @Test
+    public void testAllowedInstruction() {
+        assertEquals(this.builtLevel.getAllowedInstructions(), this.parsedLevel.getAllowedInstructions());
+    }
+
+    @Test
+    public void testSolution() {
+        assertEquals(this.builtLevel.getSolution(), this.parsedLevel.getSolution());
+    }
+
+    @Test
+    public void testMemoryAddresses() {
+        assertEquals(this.builtLevel.getMemoryAddresses(), this.parsedLevel.getMemoryAddresses());
+    }
+
+    @Test
+    public void testInput() {
+        fail("Input test must be overridden because it's case specific");
+    }
+}
