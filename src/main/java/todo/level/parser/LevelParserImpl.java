@@ -22,6 +22,7 @@ import org.xml.sax.SAXException;
 import todo.level.Level;
 import todo.level.LevelImpl.LevelBuilder;
 import todo.level.inputs.InputGenerator;
+import todo.vm.Value;
 import todo.vm.instructions.Instruction;
 import todo.vm.instructions.Jump;
 import todo.vm.instructions.JumpInstruction;
@@ -42,6 +43,7 @@ public class LevelParserImpl implements LevelParser {
         parseInputGenerator();
         parseAllowedInstructions();
         parseSolution();
+        parseMemoryAddresses();
         return this.builder.build();
     }
 
@@ -85,8 +87,9 @@ public class LevelParserImpl implements LevelParser {
                 final String setter = attribute.getNodeName().substring(0, 1).toUpperCase()
                         + attribute.getNodeName().substring(1);
                 try {
-                    generator.getClass().getMethod("set" + setter, int.class).invoke(generator,
-                            Integer.parseInt(attribute.getNodeValue()));
+                    generator.getClass()
+                             .getMethod("set" + setter, int.class)
+                             .invoke(generator, Integer.parseInt(attribute.getNodeValue()));
                 } catch (final IllegalAccessException e) {
                     throw new LevelParsingException(
                             "You don't have access to the setter for: " + setter + " inside " + generator.getClass());
@@ -102,8 +105,9 @@ public class LevelParserImpl implements LevelParser {
     }
 
     private void parseAllowedInstructions() throws LevelParsingException {
-        final NodeList instructionsList = this.level.getElementsByTagName("allowedInstructions").item(0)
-                .getChildNodes();
+        final NodeList instructionsList = this.level.getElementsByTagName("allowedInstructions")
+                                                    .item(0)
+                                                    .getChildNodes();
         for (int i = 0; i < instructionsList.getLength(); i++) {
             if (instructionsList.item(i).getNodeType() == Node.ELEMENT_NODE) {
                 final Element singleInstruction = (Element) instructionsList.item(i);
@@ -161,6 +165,23 @@ public class LevelParserImpl implements LevelParser {
             }
             return instr;
         }).forEach(this.builder::addToSolution);
+    }
+
+    private void parseMemoryAddresses() {
+        if (this.level.getElementsByTagName("addressesValues").item(0) != null) {
+            final NodeList memoryAddressesList = this.level.getElementsByTagName("addressesValues")
+                                                           .item(0)
+                                                           .getChildNodes();
+            for (int i = 0; i < memoryAddressesList.getLength(); i++) {
+                if (memoryAddressesList.item(i).getNodeType() == Node.ELEMENT_NODE) {
+                    final Element singleAddress = (Element) memoryAddressesList.item(i);
+                    final int number = Integer.parseInt(singleAddress.getAttribute("value"));
+                    final String format = singleAddress.getAttribute("format");
+                    final Value value = format.equals("ascii") ? Value.ascii((char) number) : Value.number(number);
+                    this.builder.addValueToAddress(value, Integer.parseInt(singleAddress.getAttribute("index")));
+                }
+            }
+        }
     }
 
     private <T> T getInstance(final String className, final Class<T> parent, final Optional<Integer> position,

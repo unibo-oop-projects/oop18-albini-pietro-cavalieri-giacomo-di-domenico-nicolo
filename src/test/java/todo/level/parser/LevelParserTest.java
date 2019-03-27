@@ -37,7 +37,7 @@ public class LevelParserTest {
     private Level level;
 
     @Before
-    private final void populateLevel() {
+    public final void getLevel() {
         try (final ScanResult levelScan = new ClassGraph().scan()) {
             this.level = levelScan.getResourcesWithPath(FILE_NAME)
                                   .stream()

@@ -25,4 +25,7 @@
 			<jump label="mainLoop"/>
 			<jumpZero label="ifZero"/>
 		</solution>
+		<addressesValues>
+			<address value="0" index="0" format="number"/>
+		</addressesValues>
 	</level>
