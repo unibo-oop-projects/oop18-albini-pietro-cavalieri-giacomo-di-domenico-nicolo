@@ -2,7 +2,7 @@
 	<level>
 		<title ref="Tester"/>
 		<description ref="This XML is a tester for parser"/>
-		<memoryAddresses ref="1"/>
+		<memoryAddresses ref="2"/>
 		<inputGenerator size="10" max="10" min="-10">RandomIntegersGenerator</inputGenerator>
 		<allowedInstructions>
 			<input/>

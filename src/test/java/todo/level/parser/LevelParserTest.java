@@ -95,13 +95,13 @@ public class LevelParserTest {
         this.level.getInput().stream().map(Value::asNumber).forEach(nat -> {
             assertTrue(nat >= -10 && nat <= 10);
         });
-        assertTrue(this.level.getInput().stream().count() == 10);
+        assertTrue(this.level.getInput().size() == 10);
     }
 
     @Test
     public void testMemoryAddresses() {
-        assertTrue(this.level.getMemoryAddresses().size() == 1);
-        assertThat(this.level.getMemoryAddresses(), hasItems(Value.number(0)));
+        assertTrue(this.level.getMemoryAddresses().size() == 2);
+        assertThat(this.level.getMemoryAddresses(), hasItems(Value.number(0), Value.empty()));
     }
 
 }

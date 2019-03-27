@@ -168,18 +168,18 @@ public class LevelParserImpl implements LevelParser {
     }
 
     private void parseMemoryAddresses() {
-        if (this.level.getElementsByTagName("addressesValues").item(0) != null) {
-            final NodeList memoryAddressesList = this.level.getElementsByTagName("addressesValues")
-                                                           .item(0)
-                                                           .getChildNodes();
-            for (int i = 0; i < memoryAddressesList.getLength(); i++) {
-                if (memoryAddressesList.item(i).getNodeType() == Node.ELEMENT_NODE) {
-                    final Element singleAddress = (Element) memoryAddressesList.item(i);
-                    final int number = Integer.parseInt(singleAddress.getAttribute("value"));
-                    final String format = singleAddress.getAttribute("format");
-                    final Value value = format.equals("ascii") ? Value.ascii((char) number) : Value.number(number);
-                    this.builder.addValueToAddress(value, Integer.parseInt(singleAddress.getAttribute("index")));
-                }
+        // If there's no tag for memory addresses' values it leaves all empty Optional
+        if (this.level.getElementsByTagName("addressesValues").item(0) == null) {
+            return;
+        }
+        final NodeList memoryAddressesList = this.level.getElementsByTagName("addressesValues").item(0).getChildNodes();
+        for (int i = 0; i < memoryAddressesList.getLength(); i++) {
+            if (memoryAddressesList.item(i).getNodeType() == Node.ELEMENT_NODE) {
+                final Element singleAddress = (Element) memoryAddressesList.item(i);
+                final int number = Integer.parseInt(singleAddress.getAttribute("value"));
+                final String format = singleAddress.getAttribute("format");
+                final Value value = format.equals("ascii") ? Value.ascii((char) number) : Value.number(number);
+                this.builder.addValueToAddress(value, Integer.parseInt(singleAddress.getAttribute("index")));
             }
         }
     }
