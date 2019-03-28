@@ -9,7 +9,7 @@ import todo.utils.Checks;
  * start and end position inside the input string. The span doesn't contain the
  * actual input string.
  */
-public class Span {
+public class Span implements Comparable<Span> {
     public static final Span DUMMY = new Span();
 
     private final int start;
@@ -45,7 +45,7 @@ public class Span {
      */
     public Span to(final Span other) {
         Objects.requireNonNull(other);
-        Checks.require(!other.equals(DUMMY) || equals(DUMMY), IllegalArgumentException.class,
+        Checks.require(!other.equals(DUMMY) && !equals(DUMMY), IllegalArgumentException.class,
                 "can't merge dummy spans");
         return new Span(Math.min(this.start, other.start), Math.max(this.end, other.end));
     }
@@ -54,6 +54,7 @@ public class Span {
      * @return the start position of this span
      */
     public int getStart() {
+        Checks.require(!equals(DUMMY), IllegalStateException.class, "can't get the start position of dummy spans");
         return this.start;
     }
 
@@ -61,6 +62,7 @@ public class Span {
      * @return the end position of this span
      */
     public int getEnd() {
+        Checks.require(!equals(DUMMY), IllegalStateException.class, "can't get the end position of dummy spans");
         return this.end;
     }
 
@@ -72,5 +74,13 @@ public class Span {
     @Override
     public String toString() {
         return "Span(" + (!equals(DUMMY) ? this.start + " -> " + this.end : "dummy") + ")";
+    }
+
+    @Override
+    public int compareTo(final Span other) {
+        Checks.require(!other.equals(DUMMY) && !equals(DUMMY), IllegalArgumentException.class,
+                "can't compare dummy spans");
+        final int start = this.start - other.start;
+        return start != 0 ? start : this.end - other.end;
     }
 }
