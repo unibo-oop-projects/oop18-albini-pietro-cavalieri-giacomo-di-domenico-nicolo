@@ -1,21 +1,10 @@
 package todo.level;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotEquals;
-
-import java.util.stream.Collectors;
-
-import org.jooq.lambda.fi.util.function.CheckedFunction;
-import org.junit.Before;
 import org.junit.Test;
 
-import io.github.classgraph.ClassGraph;
-import io.github.classgraph.ScanResult;
 import todo.level.LevelImpl.LevelBuilder;
 import todo.level.inputs.RandomIntegersGenerator;
 import todo.level.parser.BaseParserTest;
-import todo.level.parser.LevelParser;
-import todo.level.parser.LevelParserImpl;
 import todo.vm.Value;
 import todo.vm.instructions.Input;
 import todo.vm.instructions.Output;
@@ -25,39 +14,6 @@ import todo.vm.instructions.Output;
  * {@link BaseParserTest}.
  */
 public class LevelBuilderTest {
-    private static final LevelParser PARSER = new LevelParserImpl();
-
-    private Level level;
-
-    @Before
-    public void getLevel() {
-        try (final ScanResult levelScan = new ClassGraph().whitelistPackages("levels").scan()) {
-            this.level = levelScan.getAllResourcesAsMap()
-                                  .get("levels/MailRoom.xml")
-                                  .stream()
-                                  .map(CheckedFunction.unchecked(r -> r.open()))
-                                  .map(PARSER::parseLevel)
-                                  .collect(Collectors.toList())
-                                  .get(0);
-        }
-    }
-
-    @Test
-    public void testEquals() {
-        final Level lev1 = this.level;
-        final Level lev2 = this.level;
-        final Level lev3 = new LevelBuilder().setTitle("Busy Mail Room")
-                                             .setMemoryAddressesCount(3)
-                                             .setDescription("Foo")
-                                             .setInputGenerator(new RandomIntegersGenerator())
-                                             .addAllowedInstruction(Input.class)
-                                             .addAllowedInstruction(Output.class)
-                                             .addToSolution(new Input())
-                                             .build();
-        assertEquals(lev1, lev2);
-        assertNotEquals(lev1, lev3);
-
-    }
 
     @Test(expected = IndexOutOfBoundsException.class)
     public void testEmptyMemoryAddressesCantAdd() {

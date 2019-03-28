@@ -28,6 +28,7 @@ public class RandomIntegersGenerator implements InputGenerator {
 
     /**
      * @param size set the number of {@link Value} to be generated
+     * @return this allowing for fluent construction
      */
     public RandomIntegersGenerator setSize(final int size) {
         Checks.require(size > 0, IllegalArgumentException.class);
@@ -39,6 +40,7 @@ public class RandomIntegersGenerator implements InputGenerator {
      * Set the minimum {@link Value} to be generated
      *
      * @param min the minimum valid {@link Value}
+     * @return this allowing for fluent construction
      */
     public RandomIntegersGenerator setMin(final int min) {
         this.minValue = min;
@@ -49,6 +51,7 @@ public class RandomIntegersGenerator implements InputGenerator {
      * Set the maximum {@link Value} to be generated
      *
      * @param max the maximum valid {@link Value}
+     * @return this allowing for fluent construction
      */
     public RandomIntegersGenerator setMax(final int max) {
         this.maxValue = max;
