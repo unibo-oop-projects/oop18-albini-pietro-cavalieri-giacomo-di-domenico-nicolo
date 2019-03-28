@@ -1,11 +1,13 @@
 package todo.vm.parser.tokenizer;
 
+import todo.vm.parser.Span;
+
 /**
  * A symbol is a {@link Token} containing a {@link SymbolKind}.
  */
 public class Symbol extends BaseToken<SymbolKind> {
-    public Symbol(final SymbolKind kind) {
-        super(kind);
+    public Symbol(final SymbolKind kind, final Span span) {
+        super(kind, span);
     }
 
     @Override
