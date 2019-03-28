@@ -3,25 +3,18 @@ package todo.vm.parser.tokenizer;
 /**
  * A keyword is a {@link Token} containing a word.
  */
-public class Keyword implements Token<String> {
-    private final String keyword;
-
+public class Keyword extends BaseToken<String> {
     public Keyword(final String keyword) {
-        this.keyword = keyword;
-    }
-
-    @Override
-    public String getContent() {
-        return this.keyword;
+        super(keyword);
     }
 
     @Override
     public boolean equals(final Object other) {
-        return other instanceof Keyword && ((Keyword) other).keyword.equals(this.keyword);
+        return other instanceof Keyword && ((Keyword) other).getContent().equals(getContent());
     }
 
     @Override
     public String toString() {
-        return "KEYWORD(" + this.keyword + ")";
+        return "KEYWORD(" + getContent() + ")";
     }
 }
