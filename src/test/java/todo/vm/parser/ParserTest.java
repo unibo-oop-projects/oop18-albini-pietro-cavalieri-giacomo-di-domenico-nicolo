@@ -32,20 +32,49 @@ public class ParserTest {
     @Test
     public void testSimpleProgram() {
         final Jump jump = new Jump();
-        assertEquals(Arrays.asList(jump.getTarget(), new Input(), new Output(), jump),
-                parse("loop:\ninput\noutput\njump loop"));
+        assertEquals(l(jump.getTarget(), new Input(), new Output(), jump), parse("loop:\ninput\noutput\njump loop"));
     }
 
     @Test
     public void testUnknownInstruction() {
-        assertEquals("unknown instruction: foo", assertParseError("foo").getMessage());
+        final ParserException e = assertParseError("input\nfoo\noutput");
+        assertEquals("unknown instruction: foo", e.getMessage());
+        assertEquals(l(new Span(6, 9)), e.getSpans());
     }
 
     @Test
-    public void testInvalidJumpTargets() {
-        assertEquals("duplicate jump target: foo", assertParseError("foo:\njump foo\njumpzero foo").getMessage());
-        assertEquals("some jumps point to nothing", assertParseError("jump foo").getMessage());
-        assertEquals("unused jump target: foo", assertParseError("foo:\ninput").getMessage());
+    public void testDuplicateJumpTarget() {
+        final ParserException e = assertParseError("foo:\njump foo\njumpzero foo");
+        assertEquals("duplicate jump target: foo", e.getMessage());
+        assertEquals(l(new Span(10, 13), new Span(23, 26)), e.getSpans());
+    }
+
+    @Test
+    public void testJumpToNothing() {
+        final ParserException e = assertParseError("bar:\njump foo\njumpzero bar\njumpneg baz");
+        assertEquals("some jumps point to nothing", e.getMessage());
+        assertEquals(l(new Span(10, 13), new Span(35, 38)), e.getSpans());
+    }
+
+    @Test
+    public void testUnusedJumpTarget() {
+        final ParserException e = assertParseError("foo:\ninput");
+        assertEquals("unused jump target: foo", e.getMessage());
+        assertEquals(l(new Span(0, 4)), e.getSpans());
+    }
+
+    @Test
+    public void testInvalidToken() {
+        final ParserException e = assertParseError(":");
+        assertEquals("expected token Keyword, found SYMBOL(COLON)", e.getMessage());
+        assertEquals(l(new Span(0, 1)), e.getSpans());
+    }
+
+    @Test
+    public void testInvalidTokenContent() {
+        final ParserException e = assertParseError("add 1:");
+        assertEquals("expected token Symbol with content NEW_LINE, found content COLON", e.getMessage());
+        assertEquals(l(new Span(5, 6)), e.getSpans());
     }
 
     @Test

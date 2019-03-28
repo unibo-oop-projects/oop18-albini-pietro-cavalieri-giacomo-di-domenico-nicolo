@@ -6,7 +6,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
-import todo.utils.Checks;
+import org.jooq.lambda.tuple.Tuple2;
+
 import todo.utils.PeekableIterator;
 import todo.utils.PeekableIteratorImpl;
 import todo.vm.MicrocodeBuilder;
@@ -64,11 +65,13 @@ public class ParserImpl implements Parser {
 
     private class State {
         private final PeekableIterator<Token<?>> tokens;
-        private final Map<String, Instruction> jumpTargets;
+        private final Map<String, Tuple2<Instruction, Span>> jumpTargets;
+        private Span currentSpan;
 
         private State(final String input) {
             this.tokens = new PeekableIteratorImpl<>(new Tokenizer(input));
             this.jumpTargets = new HashMap<>();
+            this.currentSpan = Span.DUMMY;
         }
 
         private List<Instruction> parse(final String input) {
@@ -87,12 +90,13 @@ public class ParserImpl implements Parser {
 
         private Instruction parseInstruction() {
             final String name = expect(Keyword.class);
+            final Span span = this.currentSpan;
             if (eat(Symbol.class, SymbolKind.COLON)) {
-                return new DummyTarget(name);
+                return new DummyTarget(name, span.to(this.currentSpan));
             } else if (ParserImpl.this.instructionsTable.containsKey(name)) {
                 return ParserImpl.this.instructionsTable.get(name).apply(this);
             } else {
-                throw new ParserException("unknown instruction: " + name);
+                throw new ParserException("unknown instruction: " + name).withSpan(span);
             }
         }
 
@@ -102,9 +106,12 @@ public class ParserImpl implements Parser {
 
         private Instruction prepareJump(final JumpInstruction jump) {
             final String target = expect(Keyword.class);
-            Checks.require(!this.jumpTargets.containsKey(target), ParserException.class,
-                    "duplicate jump target: " + target);
-            this.jumpTargets.put(target, jump.getTarget());
+            if (this.jumpTargets.containsKey(target)) {
+                throw new ParserException("duplicate jump target: " + target).withSpan(this.currentSpan)
+                                                                             .withSpan(
+                                                                                     this.jumpTargets.get(target).v2());
+            }
+            this.jumpTargets.put(target, new Tuple2<>(jump.getTarget(), this.currentSpan));
             return jump;
         }
 
@@ -113,31 +120,42 @@ public class ParserImpl implements Parser {
             for (int i = 0; i < instructions.size(); i++) {
                 final Instruction instr = instructions.get(i);
                 if (instr instanceof DummyTarget) {
-                    final String target = ((DummyTarget) instr).target;
-                    Checks.require(this.jumpTargets.containsKey(target), ParserException.class,
-                            "unused jump target: " + target);
-                    instructions.set(i, this.jumpTargets.remove(target));
+                    final DummyTarget dummy = (DummyTarget) instr;
+                    if (!this.jumpTargets.containsKey(dummy.target)) {
+                        throw new ParserException("unused jump target: " + dummy.target).withSpan(dummy.span);
+                    }
+                    final Tuple2<Instruction, Span> targetTuple = this.jumpTargets.remove(dummy.target);
+                    instructions.set(i, targetTuple.v1());
                 }
             }
-            Checks.require(this.jumpTargets.isEmpty(), ParserException.class, "some jumps point to nothing");
+            if (!this.jumpTargets.isEmpty()) {
+                ParserException e = new ParserException("some jumps point to nothing");
+                for (final Tuple2<Instruction, Span> tuple : this.jumpTargets.values()) {
+                    e = e.withSpan(tuple.v2());
+                }
+                throw e;
+            }
         }
 
         @SuppressWarnings("unchecked")
         private <T> T expect(final Class<? extends Token<T>> type) {
             final Token<?> next = this.tokens.next();
             if (type.isInstance(next)) {
+                this.currentSpan = next.getSpan();
                 // The cast is safe since the type was checked at runtime.
                 return ((Token<T>) next).getContent();
             } else {
-                throw new ParserException("Expected token " + type.getName() + ", found " + next.toString());
+                throw new ParserException(
+                        "expected token " + type.getSimpleName() + ", found " + next.toString()).withSpan(
+                                next.getSpan());
             }
         }
 
         private <T> void expect(final Class<? extends Token<T>> type, final T content) {
             final T next = expect(type);
             if (!next.equals(content)) {
-                throw new ParserException("Expected token " + type.getName() + " with content " + content.toString()
-                        + ", found content " + next.toString());
+                throw new ParserException("expected token " + type.getSimpleName() + " with content "
+                        + content.toString() + ", found content " + next.toString()).withSpan(this.currentSpan);
             }
         }
 
@@ -146,7 +164,8 @@ public class ParserImpl implements Parser {
             final Token<?> peek = this.tokens.peek();
             // The cast is safe since the type was checked at runtime.
             if (type.isInstance(peek) && ((Token<T>) peek).getContent().equals(content)) {
-                this.tokens.next();
+                final Token<?> token = this.tokens.next();
+                this.currentSpan = token.getSpan();
                 return true;
             }
             return false;
@@ -161,9 +180,11 @@ public class ParserImpl implements Parser {
 
     private static class DummyTarget extends BaseInstruction {
         private final String target;
+        private final Span span;
 
-        private DummyTarget(final String target) {
+        private DummyTarget(final String target, final Span span) {
             this.target = target;
+            this.span = span;
         }
 
         @Override

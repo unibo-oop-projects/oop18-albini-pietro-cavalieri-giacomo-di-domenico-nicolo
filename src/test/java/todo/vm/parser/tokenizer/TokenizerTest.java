@@ -1,6 +1,7 @@
 package todo.vm.parser.tokenizer;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.fail;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -80,9 +81,16 @@ public class TokenizerTest {
         assertEquals(new Span(17, 17), tokens.get(4).getSpan());
     }
 
-    @Test(expected = ParserException.class)
+    @Test
     public void testKeywordsWithInvalidEnding() {
-        expect("foo!", FOO, EOI);
+        try {
+            expect("foo!", FOO, EOI);
+            fail("unexpected success");
+        } catch (final ParserException e) {
+            assertEquals(Arrays.asList(new Span(3, 4)), e.getSpans());
+        } catch (final Exception e) {
+            fail("unexpected exception: " + e.toString());
+        }
     }
 
     private List<Token<?>> expect(final String input, final Token<?>... tokens) {

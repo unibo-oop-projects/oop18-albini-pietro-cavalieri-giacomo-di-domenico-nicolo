@@ -67,7 +67,7 @@ public class Tokenizer implements Iterator<Token<?>> {
                     this.buffer.append(current);
                     this.state = State.KEYWORD;
                 } else {
-                    throw new ParserException("Unexpected char during tokenization: " + current);
+                    throw new ParserException("Unexpected char during tokenization: " + current).withSpan(span);
                 }
                 break;
             case COMMENT:
