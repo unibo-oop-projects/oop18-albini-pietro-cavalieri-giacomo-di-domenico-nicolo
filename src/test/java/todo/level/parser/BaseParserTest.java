@@ -13,7 +13,8 @@ import io.github.classgraph.ScanResult;
 import todo.level.Level;
 
 /**
- * Extensions of this class check that the levels contained in assets/levels
+ * Extensions of this class are made to check that the parser works for every
+ * possible use-case
  */
 public abstract class BaseParserTest {
     private static final LevelParser PARSER = new LevelParserImpl();
