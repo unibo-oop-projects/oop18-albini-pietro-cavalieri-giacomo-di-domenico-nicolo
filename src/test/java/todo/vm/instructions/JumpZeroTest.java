@@ -30,6 +30,13 @@ public class JumpZeroTest extends BaseJumpTest {
         fallibleJump();
     }
 
+    @Test
+    public void testPrintable() {
+        final JumpZero jmp = new JumpZero();
+        assertPrintable("label0:", jmp.getTarget());
+        assertPrintable("jumpzero label0", jmp);
+    }
+
     @Override
     protected BaseJump getInstruction() {
         return new JumpZero();

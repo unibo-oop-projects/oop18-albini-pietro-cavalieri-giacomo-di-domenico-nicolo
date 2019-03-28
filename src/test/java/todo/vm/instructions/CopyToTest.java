@@ -23,6 +23,11 @@ public class CopyToTest extends BaseInstructionTest {
         assertEquals(Value.number(10), this.state.getRegister(Register.MAIN_HAND));
     }
 
+    @Test
+    public void testPrintable() {
+        assertPrintable("copyto 5", new CopyTo(5));
+    }
+
     @Test(expected = EmptyHandException.class)
     public void testWithoutHandContent() throws VmRuntimeException {
         this.state.setMemoryAddresses(Arrays.asList(Value.empty()));

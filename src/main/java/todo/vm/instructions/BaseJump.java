@@ -1,16 +1,18 @@
 package todo.vm.instructions;
 
 import todo.vm.MicrocodeBuilder;
+import todo.vm.printer.PrintableInstruction;
+import todo.vm.printer.PrinterState;
 
 public abstract class BaseJump extends BaseInstruction implements JumpInstruction {
-    private final Instruction target;
+    private final PrintableInstruction target;
 
     public BaseJump() {
         this.target = new JumpTarget();
     }
 
     @Override
-    public Instruction getTarget() {
+    public PrintableInstruction getTarget() {
         return this.target;
     }
 
@@ -28,6 +30,11 @@ public abstract class BaseJump extends BaseInstruction implements JumpInstructio
         @Override
         public boolean equals(final Object other) {
             return other instanceof JumpTarget;
+        }
+
+        @Override
+        public String generatePrintableString(final PrinterState state) {
+            return state.getJumpLabel(getId()) + ":";
         }
     }
 }

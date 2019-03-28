@@ -1,6 +1,7 @@
 package todo.vm.instructions;
 
 import todo.vm.MicrocodeBuilder;
+import todo.vm.printer.PrinterState;
 
 /**
  * The add instruction adds the values of the hand and the provided memory
@@ -22,5 +23,10 @@ public class Add extends BaseInstruction {
     @Override
     public boolean equals(final Object other) {
         return other instanceof Add && ((Add) other).memoryAddress == this.memoryAddress;
+    }
+
+    @Override
+    public String generatePrintableString(final PrinterState state) {
+        return "add " + this.memoryAddress;
     }
 }

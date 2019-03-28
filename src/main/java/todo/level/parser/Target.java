@@ -5,6 +5,7 @@ import java.util.Objects;
 import todo.vm.MicrocodeBuilder;
 import todo.vm.instructions.BaseInstruction;
 import todo.vm.instructions.Jump;
+import todo.vm.printer.PrinterState;
 
 /**
  * This class is exclusively used by the parser to manage the {@link Jump}
@@ -31,4 +32,8 @@ class Target extends BaseInstruction {
         return other instanceof Target;
     }
 
+    @Override
+    public String generatePrintableString(final PrinterState state) {
+        throw new UnsupportedOperationException("dummy instructions can't be printed");
+    }
 }

@@ -1,6 +1,7 @@
 package todo.vm.instructions;
 
 import todo.vm.MicrocodeBuilder;
+import todo.vm.printer.PrinterState;
 
 /**
  * The sub instruction subtracts the value in the memory address from the value
@@ -24,4 +25,8 @@ public class Sub extends BaseInstruction {
         return other instanceof Sub && ((Sub) other).memoryAddress == this.memoryAddress;
     }
 
+    @Override
+    public String generatePrintableString(final PrinterState state) {
+        return "sub " + this.memoryAddress;
+    }
 }

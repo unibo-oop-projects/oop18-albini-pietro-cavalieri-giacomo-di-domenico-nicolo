@@ -1,6 +1,7 @@
 package todo.vm.instructions;
 
 import todo.vm.MicrocodeBuilder;
+import todo.vm.printer.PrinterState;
 
 /**
  * The incr instruction increments the content of the provided memory address,
@@ -23,5 +24,10 @@ public class Incr extends BaseInstruction {
     @Override
     public boolean equals(final Object other) {
         return other instanceof Incr && ((Incr) other).memoryAddress == this.memoryAddress;
+    }
+
+    @Override
+    public String generatePrintableString(final PrinterState state) {
+        return "incr " + this.memoryAddress;
     }
 }

@@ -1,5 +1,6 @@
 package todo.vm.instructions;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 
 import java.util.ArrayList;
@@ -9,6 +10,8 @@ import todo.vm.Action;
 import todo.vm.DummyVmState;
 import todo.vm.VmCodeImpl;
 import todo.vm.exceptions.VmRuntimeException;
+import todo.vm.printer.DummyPrinterState;
+import todo.vm.printer.PrintableInstruction;
 
 abstract class BaseInstructionTest {
     protected final List<Action> executedActions;
@@ -40,5 +43,9 @@ abstract class BaseInstructionTest {
         } catch (final VmRuntimeException e) {
             fail(e.toString());
         }
+    }
+
+    protected void assertPrintable(final String expected, final PrintableInstruction instr) {
+        assertEquals(expected, instr.generatePrintableString(new DummyPrinterState()));
     }
 }

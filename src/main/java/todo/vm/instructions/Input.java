@@ -1,6 +1,7 @@
 package todo.vm.instructions;
 
 import todo.vm.MicrocodeBuilder;
+import todo.vm.printer.PrinterState;
 
 /**
  * The input instruction takes a value from the input queue, and if that's empty
@@ -17,5 +18,10 @@ public class Input extends BaseInstruction {
     @Override
     public boolean equals(final Object other) {
         return other instanceof Input;
+    }
+
+    @Override
+    public String generatePrintableString(final PrinterState state) {
+        return "input";
     }
 }

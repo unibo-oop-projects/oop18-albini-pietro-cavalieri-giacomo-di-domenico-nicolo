@@ -12,6 +12,11 @@ public class DecrTest extends BaseUnaryTest {
         unary(Value.number(43), Value.number(42));
     }
 
+    @Test
+    public void testPrintable() {
+        assertPrintable("decr 5", new Decr(5));
+    }
+
     @Override
     protected Instruction getInstance(final int memoryAddress) {
         return new Decr(memoryAddress);

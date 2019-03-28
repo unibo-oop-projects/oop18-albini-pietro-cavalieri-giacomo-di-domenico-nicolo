@@ -1,6 +1,7 @@
 package todo.vm.instructions;
 
 import todo.vm.MicrocodeBuilder;
+import todo.vm.printer.PrinterState;
 
 /**
  * The output instruction puts the value held in the hand in the output queue,
@@ -15,5 +16,10 @@ public class Output extends BaseInstruction {
     @Override
     public boolean equals(final Object other) {
         return other instanceof Output;
+    }
+
+    @Override
+    public String generatePrintableString(final PrinterState state) {
+        return "output";
     }
 }

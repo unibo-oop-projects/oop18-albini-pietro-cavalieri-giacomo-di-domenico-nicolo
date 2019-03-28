@@ -22,6 +22,11 @@ public class CopyFromTest extends BaseInstructionTest {
         assertEquals(Value.number(42), this.state.getMemoryAddress(0));
     }
 
+    @Test
+    public void testPrintable() {
+        assertPrintable("copyfrom 5", new CopyFrom(5));
+    }
+
     @Test(expected = EmptyMemoryAddressException.class)
     public void testWithEmptyMemoryAddress() throws VmRuntimeException {
         this.state.setMemoryAddresses(Arrays.asList(Value.empty()));

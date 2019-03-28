@@ -12,6 +12,7 @@ import org.junit.Test;
 import todo.vm.Action;
 import todo.vm.Register;
 import todo.vm.Value;
+import todo.vm.printer.DummyPrinterState;
 
 public class InputTest extends BaseInstructionTest {
     @Test
@@ -54,5 +55,10 @@ public class InputTest extends BaseInstructionTest {
         assertEquals(Arrays.asList(Action.dropMainHand()), this.executedActions);
         assertEquals(Value.empty(), this.state.getRegister(Register.MAIN_HAND));
         assertFalse(this.state.isRunning());
+    }
+
+    @Test
+    public void testPrintable() {
+        assertPrintable("input", new Input());
     }
 }
