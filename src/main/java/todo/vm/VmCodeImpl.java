@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+import todo.utils.Checks;
 import todo.utils.UniqueId;
 import todo.vm.instructions.Instruction;
 import todo.vm.instructions.MicroInstruction;
@@ -16,10 +17,12 @@ import todo.vm.instructions.MicroInstruction;
 public class VmCodeImpl implements VmCode {
     private final List<MicroInstruction> microcode;
     private final Map<UniqueId, Integer> instrToIdx;
+    private final Map<Integer, UniqueId> idxToInstr;
 
     public VmCodeImpl() {
         this.microcode = new ArrayList<>();
         this.instrToIdx = new HashMap<>();
+        this.idxToInstr = new HashMap<>();
     }
 
     /**
@@ -31,11 +34,13 @@ public class VmCodeImpl implements VmCode {
      */
     public void addInstruction(final Instruction instr) {
         Objects.requireNonNull(instr);
-        if (this.instrToIdx.containsKey(instr.getId())) {
-            throw new IllegalArgumentException("duplicate instruction: " + instr.getId());
-        }
+        Checks.require(!this.instrToIdx.containsKey(instr.getId()), IllegalArgumentException.class,
+                "duplicate instruction: " + instr.getId());
         this.instrToIdx.put(instr.getId(), size());
-        instr.buildMicrocode(this.microcode::add);
+        instr.buildMicrocode(micro -> {
+            this.idxToInstr.put(size(), instr.getId());
+            this.microcode.add(micro);
+        });
     }
 
     @Override
@@ -60,5 +65,12 @@ public class VmCodeImpl implements VmCode {
         } else {
             throw new IllegalArgumentException("instruction not part of the code: " + id);
         }
+    }
+
+    @Override
+    public UniqueId getInstructionId(final int idx) {
+        Checks.require(this.idxToInstr.containsKey(idx), IllegalArgumentException.class,
+                "Index is not part of the code: " + idx);
+        return this.idxToInstr.get(idx);
     }
 }

@@ -2,6 +2,7 @@ package todo.vm;
 
 import java.util.List;
 
+import todo.utils.UniqueId;
 import todo.vm.exceptions.VmRuntimeException;
 
 public interface Vm {
@@ -34,4 +35,14 @@ public interface Vm {
      * @return true if the execution of the program finished
      */
     public boolean hasFinished();
+
+    /**
+     * @return the {@link UniqueId} of the next instruction
+     */
+    public UniqueId getNextInstructionId();
+
+    /**
+     * @return the number of executed instructions
+     */
+    public int getExecutedInstructionsCount();
 }

@@ -17,7 +17,6 @@ import todo.vm.exceptions.InvalidMemoryAddressException;
 import todo.vm.exceptions.VmRuntimeException;
 import todo.vm.instructions.DummyInstruction;
 import todo.vm.instructions.Input;
-import todo.vm.instructions.Instruction;
 import todo.vm.instructions.Jump;
 import todo.vm.instructions.MicroInstruction;
 import todo.vm.instructions.Output;
@@ -144,9 +143,7 @@ public class VmTest {
     @Test
     public void testLoop() throws VmRuntimeException {
         final List<Value> data = IntStream.range(0, 10).mapToObj(n -> Value.number(n)).collect(Collectors.toList());
-        final Jump jump = new Jump();
-        final Vm vm = new VmImpl(Arrays.asList(jump.getTarget(), new Input(), new Output(), jump), data,
-                Collections.emptyList());
+        final Vm vm = presetLoop(data);
         vm.execute();
         assertTrue(vm.hasFinished());
         assertEquals(data, vm.getOutput());
@@ -161,9 +158,37 @@ public class VmTest {
         assertTrue(vm.hasFinished());
     }
 
+    @Test
+    public void testGetNextInstructionId() throws VmRuntimeException {
+        final Input input = new Input();
+        final Output output = new Output();
+        final Jump jump = new Jump();
+        final Vm vm = new VmImpl(Arrays.asList(jump.getTarget(), input, output, jump), Arrays.asList(Value.number(0)),
+                Collections.emptyList());
+        assertEquals(input.getId(), vm.getNextInstructionId());
+        assertEquals(Action.pickInput(), vm.step());
+        assertEquals(output.getId(), vm.getNextInstructionId());
+        assertEquals(Action.dropOutput(), vm.step());
+        assertEquals(jump.getId(), vm.getNextInstructionId());
+    }
+
+    @Test
+    public void testExecutedInstructionsCount() throws VmRuntimeException {
+        final Vm vm = presetLoop(Arrays.asList(Value.number(1), Value.number(2)));
+        vm.execute();
+        assertEquals(7, vm.getExecutedInstructionsCount());
+    }
+
     private Vm presetSimpleIO() {
         return new VmImpl(Arrays.asList(new Input(), new Output()), Arrays.asList(Value.number(1)),
                 Collections.emptyList());
+    }
+
+    private Vm presetLoop(final List<Value> data) {
+        final Jump jump = new Jump();
+        final Vm vm = new VmImpl(Arrays.asList(jump.getTarget(), new Input(), new Output(), jump), data,
+                Collections.emptyList());
+        return vm;
     }
 
     private Vm presetDummy(final MicroInstruction... micros) {

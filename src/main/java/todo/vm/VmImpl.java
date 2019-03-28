@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Objects;
 
 import todo.utils.Checks;
+import todo.utils.UniqueId;
 import todo.vm.exceptions.EmptyValueInOutputException;
 import todo.vm.exceptions.InvalidMemoryAddressException;
 import todo.vm.exceptions.VmRuntimeException;
@@ -36,6 +37,11 @@ public class VmImpl implements Vm {
     public Action step() throws VmRuntimeException {
         while (!hasFinished()) {
             final int idx = programCounter();
+            final UniqueId instrId = this.code.getInstructionId(idx);
+            if (!instrId.equals(this.state.lastExecutedInstruction)) {
+                this.state.lastExecutedInstruction = instrId;
+                this.state.executedInstructionsCount++;
+            }
             // The program counter is incremented before executing the instruction because
             // the instruction can override it (for example with a jump).
             this.state.setRegister(Register.PROGRAM_COUNTER, Value.number(idx + 1));
@@ -57,6 +63,16 @@ public class VmImpl implements Vm {
         return this.state.shouldEnd || programCounter() >= this.code.size();
     }
 
+    @Override
+    public UniqueId getNextInstructionId() {
+        return this.code.getInstructionId(programCounter());
+    }
+
+    @Override
+    public int getExecutedInstructionsCount() {
+        return this.state.executedInstructionsCount;
+    }
+
     private int programCounter() {
         final Value register = this.state.getRegister(Register.PROGRAM_COUNTER);
         return register.isPresent() ? register.asNumber() : 0;
@@ -68,6 +84,8 @@ public class VmImpl implements Vm {
         private final List<Value> memoryAddresses;
         private final Deque<Value> input;
         private final List<Value> output;
+        private UniqueId lastExecutedInstruction;
+        private int executedInstructionsCount;
 
         private State(final Deque<Value> input, final List<Value> memoryAddresses) {
             this.shouldEnd = false;
@@ -75,6 +93,8 @@ public class VmImpl implements Vm {
             this.memoryAddresses = new ArrayList<>(Objects.requireNonNull(memoryAddresses));
             this.input = input;
             this.output = new ArrayList<>();
+            this.lastExecutedInstruction = null;
+            this.executedInstructionsCount = 0;
         }
 
         @Override
