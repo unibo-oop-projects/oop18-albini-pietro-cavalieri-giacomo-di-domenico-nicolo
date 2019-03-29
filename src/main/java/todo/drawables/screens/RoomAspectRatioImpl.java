@@ -9,30 +9,21 @@ import javax.xml.parsers.ParserConfigurationException;
 import org.xml.sax.SAXException;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.graphics.g2d.TextureAtlas;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.badlogic.gdx.math.Vector2;
 
 public class RoomAspectRatioImpl implements RoomAspectRatio {
     private static final float VALUEBOX_TO_TILE_RATIO = 0.75f;
     private final XPathDocument document;
-    private final TextureAtlas atlas;
     private final int aspectRatioWidth;
     private final int aspectRatioHeight;
     private final int originalWidth;
     private final int originalHeight;
-    private final TextureRegion wallsTexture;
-    private final TextureRegion floorTexture;
-    private final Vector2 floorPosition;
     private final int floorTileSize;
-    private final BeltResolution inputBeltResolution;
-    private final BeltResolution outputBeltResolution;
 
     public RoomAspectRatioImpl(final String aspectRatioDirectory) {
         // Try and load the manifest: the exceptions are unchecked because they should
         // never happen as the stream is opened from an internal file and it's not
         // user-operated
-        try (final InputStream manifestStream = Gdx.files.internal(aspectRatioDirectory + "manifest.xml").read()) {
+        try (final InputStream manifestStream = Gdx.files.internal(aspectRatioDirectory + "/manifest.xml").read()) {
             try {
                 this.document = new XPathDocument(
                         DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(manifestStream),
@@ -53,15 +44,7 @@ public class RoomAspectRatioImpl implements RoomAspectRatio {
         this.aspectRatioHeight = this.document.getIntegerFromXPath("/@heightRatio");
         this.originalWidth = this.document.getIntegerFromXPath("/@originalWidth");
         this.originalHeight = this.document.getIntegerFromXPath("/@originalHeight");
-        this.floorPosition = this.document.getVector2FromXPath("/floor/@x", "/floor/@y");
-        this.floorTileSize = this.document.getIntegerFromXPath("/floor/@tileSize");
-        // Load the atlas and the corresponding regions
-        this.atlas = new TextureAtlas(aspectRatioDirectory + this.document.getStringFromXPath("/@atlas"));
-        this.wallsTexture = this.atlas.findRegion(this.document.getStringFromXPath("/walls/@texture"));
-        this.floorTexture = this.atlas.findRegion(this.document.getStringFromXPath("/floor/@texture"));
-        // Load the belts
-        this.inputBeltResolution = new BeltResolutionImpl(this.atlas, this.document, "/belts/input");
-        this.outputBeltResolution = new BeltResolutionImpl(this.atlas, this.document, "/belts/output");
+        this.floorTileSize = this.document.getIntegerFromXPath("/@floorTileSize");
     }
 
     @Override
@@ -85,31 +68,6 @@ public class RoomAspectRatioImpl implements RoomAspectRatio {
     }
 
     @Override
-    public TextureRegion getWallsTexture() {
-        return this.wallsTexture;
-    }
-
-    @Override
-    public TextureRegion getFloorTexture() {
-        return this.floorTexture;
-    }
-
-    @Override
-    public Vector2 getFloorPosition() {
-        return this.floorPosition.cpy();
-    }
-
-    @Override
-    public float getFloorWidth() {
-        return this.floorTexture.getRegionWidth();
-    }
-
-    @Override
-    public float getFloorHeight() {
-        return this.floorTexture.getRegionHeight();
-    }
-
-    @Override
     public float getFloorTileSize() {
         return this.floorTileSize;
     }
@@ -117,20 +75,5 @@ public class RoomAspectRatioImpl implements RoomAspectRatio {
     @Override
     public float getValueBoxSize() {
         return this.floorTileSize * VALUEBOX_TO_TILE_RATIO;
-    }
-
-    @Override
-    public BeltResolution getInputBeltResolution() {
-        return this.inputBeltResolution;
-    }
-
-    @Override
-    public BeltResolution getOutputBeltResolution() {
-        return this.outputBeltResolution;
-    }
-
-    @Override
-    public void dispose() {
-        this.atlas.dispose();
     }
 }

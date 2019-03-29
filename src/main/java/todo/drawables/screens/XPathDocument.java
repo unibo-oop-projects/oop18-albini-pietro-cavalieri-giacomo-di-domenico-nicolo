@@ -1,13 +1,14 @@
 package todo.drawables.screens;
 
-import javax.xml.xpath.XPath;
 import javax.xml.xpath.XPathConstants;
+import javax.xml.xpath.XPathExpression;
 import javax.xml.xpath.XPathExpressionException;
 import javax.xml.xpath.XPathFactory;
 
 import org.w3c.dom.Document;
+import org.w3c.dom.NodeList;
 
-import com.badlogic.gdx.math.Vector2;
+import todo.utils.Checks;
 
 class XPathDocument {
     private final Document document;
@@ -19,9 +20,10 @@ class XPathDocument {
     }
 
     public String getStringFromXPath(final String xpath) {
-        final XPath xPath = XPathFactory.newInstance().newXPath();
         try {
-            return (String) xPath.compile(this.rootName + xpath).evaluate(this.document, XPathConstants.STRING);
+            final XPathExpression expr = XPathFactory.newInstance().newXPath().compile(this.rootName + xpath);
+            Checks.require(exists(expr), NoXPathResultsException.class, "no xpath results for " + xpath);
+            return (String) expr.evaluate(this.document, XPathConstants.STRING);
         } catch (final XPathExpressionException e) {
             throw new IllegalStateException(
                     "An error occurred when parsing the XPath. Is the syntax correct and is the XML correctly formed?",
@@ -33,9 +35,8 @@ class XPathDocument {
         return Integer.parseInt(getStringFromXPath(xpath));
     }
 
-    public Vector2 getVector2FromXPath(final String xpathX, final String xpathY) {
-        final float x = Float.parseFloat(getStringFromXPath(xpathX));
-        final float y = Float.parseFloat(getStringFromXPath(xpathY));
-        return new Vector2(x, y);
+    private boolean exists(final XPathExpression expr) throws XPathExpressionException {
+        final NodeList nodes = (NodeList) expr.evaluate(this.document, XPathConstants.NODESET);
+        return nodes != null && nodes.getLength() > 0;
     }
 }

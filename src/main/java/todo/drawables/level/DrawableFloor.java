@@ -1,19 +1,20 @@
 package todo.drawables.level;
 
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
 
 import todo.drawables.BaseDrawable;
 import todo.drawables.screens.ResolutionManagerImpl;
+import todo.drawables.screens.Texture;
+import todo.drawables.screens.Textures;
 import todo.entities.level.Floor;
 
 /**
  * This class represents a drawable floor.
  */
 public final class DrawableFloor extends BaseDrawable<Floor> {
-    private final TextureRegion floorTexture;
-    private final TextureRegion wallsTexture;
+    private final Texture floor;
+    private final Texture walls;
 
     /**
      * Create a drawable floor
@@ -22,18 +23,19 @@ public final class DrawableFloor extends BaseDrawable<Floor> {
      */
     public DrawableFloor(final Floor entity) {
         super(entity);
-        this.floorTexture = ResolutionManagerImpl.getInstance().getScaledRoomAspectRatio().getFloorTexture();
-        this.wallsTexture = ResolutionManagerImpl.getInstance().getScaledRoomAspectRatio().getWallsTexture();
+        final Textures textures = ResolutionManagerImpl.getInstance().getCurrentAspectRatio().getTextures();
+        this.floor = textures.getTexture(Textures.FLOOR).scaled();
+        this.walls = textures.getTexture(Textures.WALLS).scaled();
     }
 
     @Override
     public float getUnscaledWidth() {
-        return this.floorTexture.getRegionWidth() * ResolutionManagerImpl.getInstance().getScaleFactor();
+        return this.floor.getWidth();
     }
 
     @Override
     public float getUnscaledHeight() {
-        return this.floorTexture.getRegionHeight() * ResolutionManagerImpl.getInstance().getScaleFactor();
+        return this.floor.getHeight();
     }
 
     @Override
@@ -44,12 +46,8 @@ public final class DrawableFloor extends BaseDrawable<Floor> {
     @Override
     public void onDraw(final SpriteBatch batch, final float deltaTime) {
         final Vector2 pos = getEntity().getPosition();
-        final float wallsWidth = this.wallsTexture.getRegionWidth()
-                * ResolutionManagerImpl.getInstance().getScaleFactor();
-        final float wallsHeight = this.wallsTexture.getRegionHeight()
-                * ResolutionManagerImpl.getInstance().getScaleFactor();
         // First draw the floor, then the surrounding walls
-        batch.draw(this.floorTexture, pos.x, pos.y, getWidth(), getHeight());
-        batch.draw(this.wallsTexture, 0f, 0f, wallsWidth, wallsHeight);
+        batch.draw(this.floor.getRegion(), pos.x, pos.y, getWidth(), getHeight());
+        batch.draw(this.walls.getRegion(), 0f, 0f, this.walls.getWidth(), this.walls.getHeight());
     }
 }

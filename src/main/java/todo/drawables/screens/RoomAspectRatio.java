@@ -1,8 +1,5 @@
 package todo.drawables.screens;
 
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.badlogic.gdx.math.Vector2;
-
 /**
  * This interface contains methods to properly display a room with a specific
  * aspect ratio. The room is designed with a fixed size (original width and
@@ -36,31 +33,6 @@ public interface RoomAspectRatio {
     int getOriginalHeight();
 
     /**
-     * @return the texture region representing the walls
-     */
-    TextureRegion getWallsTexture();
-
-    /**
-     * @return the texture region representing the floor
-     */
-    TextureRegion getFloorTexture();
-
-    /**
-     * @return the position of the floor
-     */
-    Vector2 getFloorPosition();
-
-    /**
-     * @return the width of the floor
-     */
-    float getFloorWidth();
-
-    /**
-     * @return the height of the floor
-     */
-    float getFloorHeight();
-
-    /**
      * @return the size of a single square tile of the floor
      */
     float getFloorTileSize();
@@ -69,19 +41,4 @@ public interface RoomAspectRatio {
      * @return the size of a value box
      */
     float getValueBoxSize();
-
-    /**
-     * @return the resolution data of the input belt
-     */
-    BeltResolution getInputBeltResolution();
-
-    /**
-     * @return the resolution data of the output belt
-     */
-    BeltResolution getOutputBeltResolution();
-
-    /**
-     * Dispose of the loaded textures.
-     */
-    void dispose();
 }

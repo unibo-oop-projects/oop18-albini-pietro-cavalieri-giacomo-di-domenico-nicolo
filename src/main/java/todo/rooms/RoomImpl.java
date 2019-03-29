@@ -8,8 +8,11 @@ import java.util.Optional;
 
 import com.badlogic.gdx.math.Vector2;
 
+import todo.drawables.screens.ResolutionManager;
 import todo.drawables.screens.ResolutionManagerImpl;
 import todo.drawables.screens.RoomAspectRatio;
+import todo.drawables.screens.Texture;
+import todo.drawables.screens.Textures;
 import todo.entities.level.Floor;
 import todo.entities.level.FloorImpl;
 import todo.entities.level.InputBelt;
@@ -33,30 +36,30 @@ public final class RoomImpl implements Room {
     private final Player player;
 
     private RoomImpl(final List<ValueBox> input, final int memoryAreaWidth, final int memoryAreaHeight) {
-        this.aspectRatio = ResolutionManagerImpl.getInstance().getScaledRoomAspectRatio();
-        final Vector2 playerStartingPosition = this.aspectRatio.getInputBeltResolution()
-                                                               .getFrom()
-                                                               .add(this.aspectRatio.getOutputBeltResolution().getTo())
-                                                               .scl(0.5f);
+        final ResolutionManager res = ResolutionManagerImpl.getInstance();
+        final Textures textures = res.getCurrentAspectRatio().getTextures();
+        final Texture floor = textures.getTexture(Textures.FLOOR).scaled();
+        final Texture beltInput = textures.getTexture(Textures.BELT_INPUT).scaled();
+        final Texture beltOutput = textures.getTexture(Textures.BELT_OUTPUT).scaled();
+        this.aspectRatio = res.getScaledRoomAspectRatio();
+        final Vector2 playerStartingPosition = beltInput.getFrom().add(beltOutput.getTo()).scl(0.5f);
         final float beltHorizontalMargin = 16f;
         final float beltVerticalMargin = this.aspectRatio.getValueBoxSize() + 16f;
         this.player = new PlayerImpl.Builder().position(playerStartingPosition).build();
-        this.floor = new FloorImpl.Builder().position(this.aspectRatio.getFloorPosition())
-                                            .size(this.aspectRatio.getFloorWidth(), this.aspectRatio.getFloorHeight())
+        this.floor = new FloorImpl.Builder().position(floor.getFrom())
+                                            .size(floor.getWidth(), floor.getHeight())
                                             .build();
-        this.inputBelt = new InputBeltImpl.Builder().position(this.aspectRatio.getInputBeltResolution().getFrom())
-                                                    .endPosition(this.aspectRatio.getInputBeltResolution().getTo())
+        this.inputBelt = new InputBeltImpl.Builder().position(beltInput.getFrom())
+                                                    .endPosition(beltInput.getTo())
                                                     .valueBoxBoundaries(beltHorizontalMargin, beltVerticalMargin)
                                                     .valueBoxes(input)
                                                     .build();
-        this.outputBelt = new OutputBeltImpl.Builder().position(this.aspectRatio.getOutputBeltResolution().getFrom())
-                                                      .endPosition(this.aspectRatio.getOutputBeltResolution().getTo())
+        this.outputBelt = new OutputBeltImpl.Builder().position(beltOutput.getFrom())
+                                                      .endPosition(beltOutput.getTo())
                                                       .valueBoxBoundaries(beltHorizontalMargin, beltVerticalMargin)
                                                       .build();
         if (memoryAreaWidth > 0 && memoryAreaHeight > 0) {
-            final Vector2 memoryAreaPosition = this.aspectRatio.getFloorPosition()
-                                                               .add(this.aspectRatio.getFloorWidth() / 2,
-                                                                       this.aspectRatio.getFloorHeight() / 2);
+            final Vector2 memoryAreaPosition = floor.getFrom().add(floor.getWidth() / 2, floor.getWidth() / 2);
             this.memoryArea = Optional.of(new MemoryAreaImpl.Builder().position(memoryAreaPosition)
                                                                       .size(memoryAreaHeight, memoryAreaWidth)
                                                                       .build());
