@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
+import com.badlogic.gdx.math.Vector2;
+
 import todo.entities.EntityVisitor;
 import todo.entities.level.builders.BaseBeltBuilder;
 import todo.entities.level.builders.InputBeltBuilder;
@@ -15,9 +17,9 @@ import todo.utils.Checks;
  * This class represents an implementation of the {@link InputBelt} interface.
  */
 public final class InputBeltImpl extends BaseBelt implements InputBelt {
-
-    private InputBeltImpl(final List<ValueBox> initialBoxes) {
-        super();
+    private InputBeltImpl(final Vector2 endPosition, final float horizontalBoxMargin, final float verticalBoxMargin,
+            final List<ValueBox> initialBoxes) {
+        super(endPosition, horizontalBoxMargin, verticalBoxMargin);
         super.getModifiableCollection().addAll(Objects.requireNonNull(initialBoxes));
     }
 
@@ -62,7 +64,19 @@ public final class InputBeltImpl extends BaseBelt implements InputBelt {
 
         @Override
         protected InputBelt callConstructor() {
-            return new InputBeltImpl(this.initialBoxes);
+            return new InputBeltImpl(super.getEndPosition(), super.getHorizontalMargin(), super.getVerticalMargin(),
+                    new LinkedList<>(this.initialBoxes));
+        }
+
+        @Override
+        protected InputBelt additionalBuild(final InputBelt belt) {
+            for (int i = 0; i < this.initialBoxes.size(); i++) {
+                final ValueBox box = this.initialBoxes.get(i);
+                box.setParent(belt);
+                box.setRelativePosition(new Vector2(belt.getHorizontalBoxMargin(),
+                        belt.getEndPosition().y - belt.getPosition().y - belt.getVerticalBoxMargin() * i));
+            }
+            return belt;
         }
     }
 }

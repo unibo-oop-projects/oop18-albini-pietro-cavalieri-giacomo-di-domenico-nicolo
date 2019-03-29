@@ -1,11 +1,12 @@
 package todo.entities.level.builders;
 
-import java.util.Objects;
+import java.util.Optional;
 
 import com.badlogic.gdx.math.Vector2;
 
 import todo.entities.BaseEntity;
 import todo.entities.level.Belt;
+import todo.utils.Checks;
 
 /**
  * This abstract class is used to simplify the creation of the builders that
@@ -17,18 +18,35 @@ import todo.entities.level.Belt;
 public abstract class BaseBeltBuilder<S extends BaseBeltBuilder<? extends S, E>, E extends Belt>
         extends BaseEntity.Builder<S, E> implements BeltBuilder<S, E> {
 
-    private Vector2 endPos = Vector2.Zero;
+    private Optional<Vector2> endPos = Optional.empty();
+    private float boxToBeltMargin;
+    private float boxToBoxMargin;
 
     @SuppressWarnings("unchecked")
     @Override
     public S endPosition(final Vector2 endPosition) {
-        this.endPos = Objects.requireNonNull(endPosition);
+        this.endPos = Optional.of(endPosition);
         return (S) this;
     }
 
+    @SuppressWarnings("unchecked")
     @Override
-    protected E additionalBuild(final E entity) {
-        entity.setEndPosition(this.endPos);
-        return entity;
+    public S valueBoxBoundaries(final float boxToBeltHorizontalMargin, final float boxToBoxVerticalMargin) {
+        this.boxToBeltMargin = boxToBeltHorizontalMargin;
+        this.boxToBoxMargin = boxToBoxVerticalMargin;
+        return (S) this;
+    }
+
+    protected final Vector2 getEndPosition() {
+        Checks.require(this.endPos.isPresent(), IllegalArgumentException.class, "An end position must be provided");
+        return this.endPos.get();
+    }
+
+    protected final float getHorizontalMargin() {
+        return this.boxToBeltMargin;
+    }
+
+    protected final float getVerticalMargin() {
+        return this.boxToBoxMargin;
     }
 }

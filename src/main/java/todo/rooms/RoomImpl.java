@@ -34,18 +34,25 @@ public final class RoomImpl implements Room {
 
     private RoomImpl(final List<ValueBox> input, final int memoryAreaWidth, final int memoryAreaHeight) {
         this.aspectRatio = ResolutionManagerImpl.getInstance().getScaledRoomAspectRatio();
-        final Vector2 playerStartingPosition = this.aspectRatio.getInputBeltFrom()
-                                                               .add(this.aspectRatio.getOutputBeltTo())
+        final Vector2 playerStartingPosition = this.aspectRatio.getInputBeltResolution()
+                                                               .getFrom()
+                                                               .add(this.aspectRatio.getOutputBeltResolution().getTo())
                                                                .scl(0.5f);
-        this.player = new PlayerImpl.Builder().position(playerStartingPosition) // FIXME set position
-                                              .build();
+        final float beltHorizontalMargin = 16f;
+        final float beltVerticalMargin = this.aspectRatio.getValueBoxSize() + 16f;
+        this.player = new PlayerImpl.Builder().position(playerStartingPosition).build();
         this.floor = new FloorImpl.Builder().position(this.aspectRatio.getFloorPosition())
                                             .size(this.aspectRatio.getFloorWidth(), this.aspectRatio.getFloorHeight())
                                             .build();
-        this.inputBelt = new InputBeltImpl.Builder().position(this.aspectRatio.getInputBeltFrom())
+        this.inputBelt = new InputBeltImpl.Builder().position(this.aspectRatio.getInputBeltResolution().getFrom())
+                                                    .endPosition(this.aspectRatio.getInputBeltResolution().getTo())
+                                                    .valueBoxBoundaries(beltHorizontalMargin, beltVerticalMargin)
                                                     .valueBoxes(input)
                                                     .build();
-        this.outputBelt = new OutputBeltImpl.Builder().position(this.aspectRatio.getOutputBeltFrom()).build();
+        this.outputBelt = new OutputBeltImpl.Builder().position(this.aspectRatio.getOutputBeltResolution().getFrom())
+                                                      .endPosition(this.aspectRatio.getOutputBeltResolution().getTo())
+                                                      .valueBoxBoundaries(beltHorizontalMargin, beltVerticalMargin)
+                                                      .build();
         if (memoryAreaWidth > 0 && memoryAreaHeight > 0) {
             final Vector2 memoryAreaPosition = this.aspectRatio.getFloorPosition()
                                                                .add(this.aspectRatio.getFloorWidth() / 2,
