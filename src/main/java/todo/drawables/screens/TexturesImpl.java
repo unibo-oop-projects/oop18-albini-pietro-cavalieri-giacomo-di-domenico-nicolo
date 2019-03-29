@@ -1,17 +1,10 @@
 package todo.drawables.screens;
 
-import java.io.IOException;
-import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Map;
 
-import javax.xml.parsers.DocumentBuilderFactory;
-import javax.xml.parsers.ParserConfigurationException;
-
 import org.jooq.lambda.tuple.Tuple2;
-import org.xml.sax.SAXException;
 
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
@@ -21,27 +14,10 @@ public class TexturesImpl implements Textures {
     private final TextureAtlas atlas;
     private final XPathDocument manifest;
 
-    public TexturesImpl(final String texturesDirectory) {
+    public TexturesImpl(final String texturesDirectory, final ResolutionManifest manifest) {
         this.texturesCache = new HashMap<>();
         this.atlas = new TextureAtlas(texturesDirectory + "/textures.atlas");
-        // Try and load the manifest: the exceptions are unchecked because they should
-        // never happen as the stream is opened from an internal file and it's not
-        // user-operated
-        try (final InputStream manifestStream = Gdx.files.internal(texturesDirectory + "/manifest.xml").read()) {
-            try {
-                this.manifest = new XPathDocument(
-                        DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(manifestStream),
-                        "/roomAspectRatio");
-            } catch (final SAXException e) {
-                throw new IllegalStateException("The XML parser has encountered a SAX exception", e);
-            } catch (final IOException e) {
-                throw new IllegalArgumentException("The provided manifest file has encountered an IO error", e);
-            } catch (final ParserConfigurationException e) {
-                throw new IllegalStateException("The XML parser has been improperly configured", e);
-            }
-        } catch (final IOException e) {
-            throw new IllegalStateException("Reading the manifest file has triggered an IO exception", e);
-        }
+        this.manifest = manifest.getQueryableManifest();
     }
 
     @Override

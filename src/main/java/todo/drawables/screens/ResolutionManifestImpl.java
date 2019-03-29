@@ -10,24 +10,21 @@ import org.xml.sax.SAXException;
 
 import com.badlogic.gdx.Gdx;
 
-public class RoomAspectRatioImpl implements RoomAspectRatio {
+public class ResolutionManifestImpl implements ResolutionManifest {
     private static final float VALUEBOX_TO_TILE_RATIO = 0.75f;
-    private final XPathDocument document;
-    private final int aspectRatioWidth;
-    private final int aspectRatioHeight;
+    private final XPathDocument manifest;
     private final int originalWidth;
     private final int originalHeight;
     private final int floorTileSize;
 
-    public RoomAspectRatioImpl(final String aspectRatioDirectory) {
+    public ResolutionManifestImpl(final String aspectRatioDirectory) {
         // Try and load the manifest: the exceptions are unchecked because they should
         // never happen as the stream is opened from an internal file and it's not
         // user-operated
         try (final InputStream manifestStream = Gdx.files.internal(aspectRatioDirectory + "/manifest.xml").read()) {
             try {
-                this.document = new XPathDocument(
-                        DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(manifestStream),
-                        "/roomAspectRatio");
+                this.manifest = new XPathDocument(
+                        DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(manifestStream), "/manifest");
             } catch (final SAXException e) {
                 throw new IllegalStateException("The XML parser has encountered a SAX exception", e);
             } catch (final IOException e) {
@@ -38,23 +35,15 @@ public class RoomAspectRatioImpl implements RoomAspectRatio {
         } catch (final IOException e) {
             throw new IllegalStateException("Reading the manifest file has triggered an IO exception", e);
         }
-
         // Populate the fields of the class here, so they can be immutable
-        this.aspectRatioWidth = this.document.getIntegerFromXPath("/@widthRatio");
-        this.aspectRatioHeight = this.document.getIntegerFromXPath("/@heightRatio");
-        this.originalWidth = this.document.getIntegerFromXPath("/@originalWidth");
-        this.originalHeight = this.document.getIntegerFromXPath("/@originalHeight");
-        this.floorTileSize = this.document.getIntegerFromXPath("/@floorTileSize");
+        this.originalWidth = this.manifest.getIntegerFromXPath("/properties/originalWidth");
+        this.originalHeight = this.manifest.getIntegerFromXPath("/properties/originalHeight");
+        this.floorTileSize = this.manifest.getIntegerFromXPath("/properties/floorTileSize");
     }
 
     @Override
-    public int getAspectRatioWidth() {
-        return this.aspectRatioWidth;
-    }
-
-    @Override
-    public int getAspectRatioHeight() {
-        return this.aspectRatioHeight;
+    public float getAspectRatio() {
+        return (float) this.originalWidth / (float) this.originalHeight;
     }
 
     @Override
@@ -73,7 +62,17 @@ public class RoomAspectRatioImpl implements RoomAspectRatio {
     }
 
     @Override
-    public float getValueBoxSize() {
-        return this.floorTileSize * VALUEBOX_TO_TILE_RATIO;
+    public float getScaledFloorTileSize() {
+        return getFloorTileSize() * ResolutionManagerImpl.getInstance().getScaleFactor();
+    }
+
+    @Override
+    public float getScaledValueBoxSize() {
+        return getScaledFloorTileSize() * VALUEBOX_TO_TILE_RATIO;
+    }
+
+    @Override
+    public XPathDocument getQueryableManifest() {
+        return this.manifest;
     }
 }

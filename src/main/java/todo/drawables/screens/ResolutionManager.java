@@ -26,11 +26,6 @@ public interface ResolutionManager {
     AspectRatio getCurrentAspectRatio();
 
     /**
-     * @return a scaled (to the display size) room aspect ratio
-     */
-    RoomAspectRatio getScaledRoomAspectRatio();
-
-    /**
      * @return true if the display mode is fullscreen
      */
     boolean isFullscreen();

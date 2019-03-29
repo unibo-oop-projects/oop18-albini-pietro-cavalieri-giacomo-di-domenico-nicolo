@@ -1,9 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<roomAspectRatio floorTileSize="121" widthRatio="21" heightRatio="9" originalWidth="5040" originalHeight="2160">
+<manifest>
+    <properties>
+        <floorTileSize>121</floorTileSize>
+        <originalWidth>5040</originalWidth>
+        <originalHeight>2160</originalHeight>
+    </properties>
     <textures>
         <walls x="0" y="0"/>
         <floor x="230" y="103"/>
         <beltInput x="190" fromY="86" toY="956"/>
         <beltOutput x="3048" fromY="86" toY="956"/>
     </textures>
-</roomAspectRatio>
+</manifest>

@@ -10,7 +10,6 @@ import com.badlogic.gdx.math.Vector2;
 
 import todo.drawables.screens.ResolutionManager;
 import todo.drawables.screens.ResolutionManagerImpl;
-import todo.drawables.screens.RoomAspectRatio;
 import todo.drawables.screens.Texture;
 import todo.drawables.screens.Textures;
 import todo.entities.level.Floor;
@@ -28,7 +27,6 @@ import todo.utils.Checks;
 
 public final class RoomImpl implements Room {
 
-    private final RoomAspectRatio aspectRatio;
     private final Floor floor;
     private final InputBelt inputBelt;
     private final OutputBelt outputBelt;
@@ -41,10 +39,9 @@ public final class RoomImpl implements Room {
         final Texture floor = textures.getTexture(Textures.FLOOR).scaled();
         final Texture beltInput = textures.getTexture(Textures.BELT_INPUT).scaled();
         final Texture beltOutput = textures.getTexture(Textures.BELT_OUTPUT).scaled();
-        this.aspectRatio = res.getScaledRoomAspectRatio();
         final Vector2 playerStartingPosition = beltInput.getFrom().add(beltOutput.getTo()).scl(0.5f);
         final float beltHorizontalMargin = 16f;
-        final float beltVerticalMargin = this.aspectRatio.getValueBoxSize() + 16f;
+        final float beltVerticalMargin = res.getCurrentAspectRatio().getManifest().getScaledValueBoxSize() + 16f;
         this.player = new PlayerImpl.Builder().position(playerStartingPosition).build();
         this.floor = new FloorImpl.Builder().position(floor.getFrom())
                                             .size(floor.getWidth(), floor.getHeight())

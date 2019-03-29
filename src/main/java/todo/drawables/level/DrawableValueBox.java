@@ -18,8 +18,9 @@ import todo.entities.level.ValueBox;
  */
 public final class DrawableValueBox extends BaseDrawable<ValueBox> {
     private static final float BOX_SIZE = ResolutionManagerImpl.getInstance()
-                                                               .getScaledRoomAspectRatio()
-                                                               .getValueBoxSize();
+                                                               .getCurrentAspectRatio()
+                                                               .getManifest()
+                                                               .getScaledValueBoxSize();
 
     private final Texture numberTexture;
     private final Texture letterTexture;

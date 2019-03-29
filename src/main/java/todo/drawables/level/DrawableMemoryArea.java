@@ -11,7 +11,7 @@ import com.badlogic.gdx.math.Vector2;
 
 import todo.drawables.BaseDrawable;
 import todo.drawables.screens.ResolutionManagerImpl;
-import todo.drawables.screens.RoomAspectRatio;
+import todo.drawables.screens.ResolutionManifest;
 import todo.entities.level.MemoryArea;
 
 /**
@@ -25,18 +25,18 @@ public final class DrawableMemoryArea extends BaseDrawable<MemoryArea> {
     private final Texture memoryAreaFillTexture;
     private final Texture memoryAreaBorderTexture;
     private final NinePatch memoryAreaBorderPatch;
-    private final RoomAspectRatio roomAspectRatio;
+    private final ResolutionManifest resolutionManifest;
     private final BitmapFont memoryCellFont;
 
     /**
      * Create a drawable memory area.
-     * 
+     *
      * @param entity is the memory area entity associated with this drawable
      */
     public DrawableMemoryArea(final MemoryArea entity) {
         super(entity);
         final float scaleFactor = ResolutionManagerImpl.getInstance().getScaleFactor();
-        this.roomAspectRatio = ResolutionManagerImpl.getInstance().getScaledRoomAspectRatio();
+        this.resolutionManifest = ResolutionManagerImpl.getInstance().getCurrentAspectRatio().getManifest();
         // Load the textures
         this.memoryAreaFillTexture = new Texture("assets/rooms/memory-area-fill.png");
         this.memoryAreaBorderTexture = new Texture("assets/rooms/memory-area-border.png");
@@ -54,12 +54,12 @@ public final class DrawableMemoryArea extends BaseDrawable<MemoryArea> {
 
     @Override
     public float getUnscaledWidth() {
-        return this.roomAspectRatio.getFloorTileSize() * getEntity().getHorizontalSlotsCount();
+        return this.resolutionManifest.getScaledFloorTileSize() * getEntity().getHorizontalSlotsCount();
     }
 
     @Override
     public float getUnscaledHeight() {
-        return this.roomAspectRatio.getFloorTileSize() * getEntity().getVerticalSlotsCount();
+        return this.resolutionManifest.getScaledFloorTileSize() * getEntity().getVerticalSlotsCount();
     }
 
     @Override
@@ -79,7 +79,7 @@ public final class DrawableMemoryArea extends BaseDrawable<MemoryArea> {
                 scl.y, rot);
         // ...and finally the indices
         int indexToDraw = 1;
-        final float tileSize = this.roomAspectRatio.getFloorTileSize();
+        final float tileSize = this.resolutionManifest.getScaledFloorTileSize();
         for (int y = getEntity().getVerticalSlotsCount() - 1; y >= 0; y--) {
             for (int x = 0; x < getEntity().getHorizontalSlotsCount(); x++) {
                 final Vector2 textPos = pos.cpy()

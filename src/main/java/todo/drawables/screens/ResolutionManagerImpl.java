@@ -24,19 +24,15 @@ public class ResolutionManagerImpl implements ResolutionManager {
 
     private State state;
     private AspectRatio currentAspectRatio;
-    private RoomAspectRatio scaledAspectRatio;
     private final List<Float> aspectRatios;
 
     private ResolutionManagerImpl() {
         // TODO read config from file?
         this.state = new State();
         this.currentAspectRatio = AspectRatio.SIXTEEN_NINTHS;
-        this.scaledAspectRatio = new ScaledRoomAspectRatio(this.currentAspectRatio.getRoomAspectRatio(),
-                getScaleFactor());
         this.aspectRatios = Arrays.asList(AspectRatio.values())
                                   .stream()
-                                  .map(ar -> (float) ar.getRoomAspectRatio().getAspectRatioWidth()
-                                          / ar.getRoomAspectRatio().getAspectRatioHeight())
+                                  .map(ar -> ar.getManifest().getAspectRatio())
                                   .collect(Collectors.toList());
     }
 
@@ -62,11 +58,6 @@ public class ResolutionManagerImpl implements ResolutionManager {
     }
 
     @Override
-    public RoomAspectRatio getScaledRoomAspectRatio() {
-        return this.scaledAspectRatio;
-    }
-
-    @Override
     public boolean isFullscreen() {
         return this.state.fullscreen;
     }
@@ -81,15 +72,15 @@ public class ResolutionManagerImpl implements ResolutionManager {
 
     @Override
     public float getScaleFactor() {
-        return (float) this.state.displayMode.width / this.currentAspectRatio.getRoomAspectRatio().getOriginalWidth();
+        return (float) this.state.displayMode.width / this.currentAspectRatio.getManifest().getOriginalWidth();
     }
 
     private AspectRatio findAspectRatioFromDisplayMode(final DisplayMode mode) {
         final float modeAspectRatio = (float) mode.width / mode.height;
         return Arrays.asList(AspectRatio.values())
                      .stream()
-                     .filter(ar -> Math.abs((float) ar.getRoomAspectRatio().getAspectRatioWidth()
-                             / ar.getRoomAspectRatio().getAspectRatioHeight() - modeAspectRatio) < EPSILON)
+                     .filter(ar -> Math.abs(
+                             this.currentAspectRatio.getManifest().getAspectRatio() - modeAspectRatio) < EPSILON)
                      .findFirst()
                      .get();
     }
@@ -126,8 +117,6 @@ public class ResolutionManagerImpl implements ResolutionManager {
         public void apply() {
             final ResolutionManagerImpl parent = ResolutionManagerImpl.this;
             parent.currentAspectRatio = findAspectRatioFromDisplayMode(this.displayMode);
-            parent.scaledAspectRatio = new ScaledRoomAspectRatio(parent.currentAspectRatio.getRoomAspectRatio(),
-                    getScaleFactor());
             if (this.fullscreen) {
                 Gdx.graphics.setFullscreenMode(this.displayMode);
             } else {

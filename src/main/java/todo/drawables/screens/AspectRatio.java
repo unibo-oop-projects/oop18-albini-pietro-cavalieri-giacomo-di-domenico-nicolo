@@ -17,19 +17,19 @@ public enum AspectRatio {
      */
     TWENTYONE_NINTHS("assets/rooms/21-9");
 
-    private RoomAspectRatio roomAspectRatio;
-    private Textures textures;
+    private final ResolutionManifest manifest;
+    private final Textures textures;
 
     private AspectRatio(final String aspectRatioDirectory) {
-        this.roomAspectRatio = new RoomAspectRatioImpl(aspectRatioDirectory);
-        this.textures = new TexturesImpl(aspectRatioDirectory);
+        this.manifest = new ResolutionManifestImpl(aspectRatioDirectory);
+        this.textures = new TexturesImpl(aspectRatioDirectory, this.manifest);
     }
 
     /**
-     * @return the room aspect ratio for the selected aspect ratio
+     * @return the manifest for this aspect ratio
      */
-    public RoomAspectRatio getRoomAspectRatio() {
-        return this.roomAspectRatio;
+    public ResolutionManifest getManifest() {
+        return this.manifest;
     }
 
     /**
