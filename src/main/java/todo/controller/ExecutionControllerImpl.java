@@ -16,7 +16,9 @@ import todo.vm.VmImpl;
 import todo.vm.exceptions.VmRuntimeException;
 
 public class ExecutionControllerImpl implements ExecutionController {
-    private final LevelController outerController;
+    private final static int N_CHECKS = 20;
+
+    private final LevelController levelController;
     private final Level referenceLevel;
     private final Vm userVm;
     private final Vm correctVm;
@@ -25,7 +27,7 @@ public class ExecutionControllerImpl implements ExecutionController {
     private boolean minimumStepsReached;
 
     ExecutionControllerImpl(final LevelController outerController, final Level referenceLevel) {
-        this.outerController = Objects.requireNonNull(outerController);
+        this.levelController = Objects.requireNonNull(outerController);
         this.referenceLevel = Objects.requireNonNull(referenceLevel);
         this.userVm = new VmImpl(outerController.getProgramManager().getInstructions(),
                 outerController.getCurrentInput(), outerController.getLevelMemoryAddresses());
@@ -34,8 +36,7 @@ public class ExecutionControllerImpl implements ExecutionController {
         try {
             this.correctVm.execute();
         } catch (final VmRuntimeException e) {
-            // No exception should take place as the program is correct; therefore
-            // exceptions are not handled
+            throw new IllegalStateException("There is a bug in the level " + referenceLevel.getTitle());
         }
         this.stopped = false;
         this.minimumInstructionReached = false;
@@ -49,7 +50,7 @@ public class ExecutionControllerImpl implements ExecutionController {
         try {
             resultingAction = this.userVm.step();
         } catch (final VmRuntimeException e) {
-            this.outerController.getEventManager().dispatch(new ExecutionErrorEvent(e.toString()));
+            this.levelController.getEventManager().dispatch(new ExecutionErrorEvent(e.toString()));
             return Action.none();
         }
         // As soon as a step is performed the controller checks whether the output is
@@ -65,7 +66,7 @@ public class ExecutionControllerImpl implements ExecutionController {
 
     private final void checkOutput() {
         if (!this.correctVm.getOutput().subList(0, this.userVm.getOutput().size()).equals(this.userVm.getOutput())) {
-            this.outerController.getEventManager().dispatch(new WrongOutputEvent());
+            this.levelController.getEventManager().dispatch(new WrongOutputEvent());
         }
     }
 
@@ -73,19 +74,19 @@ public class ExecutionControllerImpl implements ExecutionController {
         // If the program has ended but the outputs have different sizes the program
         // must be wrong
         if (this.correctVm.getOutput().size() != this.userVm.getOutput().size()) {
-            this.outerController.getEventManager().dispatch(new WrongOutputEvent());
+            this.levelController.getEventManager().dispatch(new WrongOutputEvent());
             stop();
             return;
         }
         // Runs a vm with the user program and one with the correct program; both share
         // the same input to check the user Vm solves not only a particular input but
         // also many different cases
-        for (int i = 0; i < 20; i++) {
+        for (int i = 0; i < N_CHECKS; i++) {
             final List<Value> input = this.referenceLevel.getInput();
-            final Vm userVm = new VmImpl(this.outerController.getProgramManager().getInstructions(), input,
-                    this.outerController.getLevelMemoryAddresses());
+            final Vm userVm = new VmImpl(this.levelController.getProgramManager().getInstructions(), input,
+                    this.levelController.getLevelMemoryAddresses());
             final Vm correctVm = new VmImpl(this.referenceLevel.getSolution(), input,
-                    this.outerController.getLevelMemoryAddresses());
+                    this.levelController.getLevelMemoryAddresses());
             try {
                 this.userVm.execute();
                 this.correctVm.execute();
@@ -94,7 +95,7 @@ public class ExecutionControllerImpl implements ExecutionController {
                 // are not handled
             }
             if (!userVm.getOutput().equals(correctVm.getOutput())) {
-                this.outerController.getEventManager().dispatch(new PathologicalInputEvent(input));
+                this.levelController.getEventManager().dispatch(new PathologicalInputEvent(input));
                 stop();
                 return;
             }
@@ -103,12 +104,12 @@ public class ExecutionControllerImpl implements ExecutionController {
         if (this.userVm.getExecutedInstructionsCount() <= this.correctVm.getExecutedInstructionsCount()) {
             this.minimumStepsReached = true;
         }
-        if (this.outerController.getProgramManager().getInstructions().size() <= this.referenceLevel.getSolution()
+        if (this.levelController.getProgramManager().getInstructions().size() <= this.referenceLevel.getSolution()
                                                                                                     .size()) {
             this.minimumInstructionReached = true;
         }
         // At this point the program must be correct
-        this.outerController.getEventManager().dispatch(new SuccessfullExecutionEvent());
+        this.levelController.getEventManager().dispatch(new SuccessfullExecutionEvent());
     }
 
     @Override
