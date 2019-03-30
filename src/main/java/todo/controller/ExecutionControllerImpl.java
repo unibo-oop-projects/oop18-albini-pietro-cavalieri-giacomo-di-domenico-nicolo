@@ -44,7 +44,7 @@ public class ExecutionControllerImpl implements ExecutionController {
 
     @Override
     public Action step() {
-        Checks.require(!this.stopped, IllegalStateException.class);
+        Checks.require(!hasFinished(), IllegalStateException.class);
         Action resultingAction;
         try {
             resultingAction = this.userVm.step();
@@ -74,6 +74,7 @@ public class ExecutionControllerImpl implements ExecutionController {
         // must be wrong
         if (this.correctVm.getOutput().size() != this.userVm.getOutput().size()) {
             this.outerController.getEventManager().dispatch(new WrongOutputEvent());
+            stop();
             return;
         }
         // Runs a vm with the user program and one with the correct program; both share
@@ -94,6 +95,7 @@ public class ExecutionControllerImpl implements ExecutionController {
             }
             if (!userVm.getOutput().equals(correctVm.getOutput())) {
                 this.outerController.getEventManager().dispatch(new PathologicalInputEvent(input));
+                stop();
                 return;
             }
         }
@@ -121,7 +123,7 @@ public class ExecutionControllerImpl implements ExecutionController {
 
     @Override
     public boolean hasFinished() {
-        return this.userVm.hasFinished();
+        return this.userVm.hasFinished() || this.stopped;
     }
 
     @Override
