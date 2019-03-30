@@ -31,6 +31,12 @@ public class ExecutionControllerImpl implements ExecutionController {
                 outerController.getCurrentInput(), outerController.getLevelMemoryAddresses());
         this.correctVm = new VmImpl(referenceLevel.getSolution(), outerController.getCurrentInput(),
                 outerController.getLevelMemoryAddresses());
+        try {
+            this.correctVm.execute();
+        } catch (final VmRuntimeException e) {
+            // No exception should take place as the program is correct; therefore
+            // exceptions are not handled
+        }
         this.stopped = false;
         this.minimumInstructionReached = false;
         this.minimumStepsReached = false;
@@ -42,7 +48,6 @@ public class ExecutionControllerImpl implements ExecutionController {
         Action resultingAction;
         try {
             resultingAction = this.userVm.step();
-            this.correctVm.step();
         } catch (final VmRuntimeException e) {
             this.outerController.getEventManager().dispatch(new ExecutionErrorEvent(e.toString()));
             return Action.none();
@@ -59,12 +64,18 @@ public class ExecutionControllerImpl implements ExecutionController {
     }
 
     private final void checkOutput() {
-        if (!this.correctVm.getOutput().equals(this.userVm.getOutput())) {
+        if (!this.correctVm.getOutput().subList(0, this.userVm.getOutput().size()).equals(this.userVm.getOutput())) {
             this.outerController.getEventManager().dispatch(new WrongOutputEvent());
         }
     }
 
     private final void checkProgram() {
+        // If the program has ended but the outputs have different sizes the program
+        // must be wrong
+        if (this.correctVm.getOutput().size() != this.userVm.getOutput().size()) {
+            this.outerController.getEventManager().dispatch(new WrongOutputEvent());
+            return;
+        }
         // Runs a vm with the user program and one with the correct program; both share
         // the same input to check the user Vm solves not only a particular input but
         // also many different cases
@@ -94,6 +105,7 @@ public class ExecutionControllerImpl implements ExecutionController {
                                                                                                     .size()) {
             this.minimumInstructionReached = true;
         }
+        // At this point the program must be correct
         this.outerController.getEventManager().dispatch(new SuccessfullExecutionEvent());
     }
 
