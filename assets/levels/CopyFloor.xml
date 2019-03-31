@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+	<level>
+		<title ref="Copy Floor"/>
+		<memoryAddresses ref="6"/>
+		<description ref="Ignore the INPUT for now, and just send the following 3 letters to the OUTPUT: O O P"/>
+		<inputGenerator>ZeroTerminatedStringsGenerator</inputGenerator>
+		<allowedInstructions>
+			<input/>
+			<output/>
+			<copyFrom/>
+			<jump/>
+		</allowedInstructions>
+		<solution>
+			<copyFrom index="4"/>
+			<output/>
+			<copyFrom index="4"/>
+			<output/>
+			<copyFrom index="2"/>
+			<output/>
+		</solution>
+		<addressesValues>
+			<address index="0" format="ascii" value="85"/>
+			<address index="1" format="ascii" value="74"/>
+			<address index="2" format="ascii" value="80"/>
+			<address index="3" format="ascii" value="71"/>
+			<address index="4" format="ascii" value="79"/> 
+			<address index="5" format="ascii" value="69"/>
+		</addressesValues>
+	</level>

@@ -18,9 +18,9 @@
 		<solution>
 			<jump label="skipOperations"/>
 			<target label="ifNegative"/>
-			<copyTo position="0"/>
-			<sub position="0"/>
-			<sub position="0"/>
+			<copyTo index="0"/>
+			<sub index="0"/>
+			<sub index="0"/>
 			<target label="ifPositive"/>
 			<output/>
 			<target label="skipOperations"/>
