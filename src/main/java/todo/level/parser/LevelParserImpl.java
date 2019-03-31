@@ -32,6 +32,19 @@ public class LevelParserImpl implements LevelParser {
     private static final String INSTRUCTIONS_PACKAGE = "todo.vm.instructions";
     private static final String PARSER_PACKAGE = "todo.level.parser";
 
+    private static final String TITLE_NODE = "title";
+    private static final String DESCRIPTION_NODE = "description";
+    private static final String MEMORY_ADDRESS_COUNT_NODE = "memoryAddresses";
+    private static final String INPUT_GENERATOR_NODE = "inputGenerator";
+    private static final String ADDRESSES_VALUES_NODE = "addressesValues";
+    private static final String ALLOWED_INSTRUCTIONS_NODE = "allowedInstructions";
+    private static final String SOLUTION_NODE = "solution";
+    private static final String INDEX_ATTRIBUTE = "index";
+    private static final String LABEL_ATTRIBUTE = "label";
+    private static final String FORMAT_ATTRIBUTE = "format";
+    private static final String VALUE_ATTRIBUTE = "value";
+    private static final String ASCII_FORMAT = "ascii";
+
     private Document document;
     private LevelBuilder builder;
     private Element level;
@@ -65,9 +78,9 @@ public class LevelParserImpl implements LevelParser {
 
     private void parseSimpleInformations() {
         // null is safe because it is blocked in the builder
-        parseTag("title", this.builder::setTitle);
-        parseTag("memoryAddresses", n -> this.builder.setMemoryAddressesCount(Integer.parseInt(n)));
-        parseTag("description", this.builder::setDescription);
+        parseTag(TITLE_NODE, this.builder::setTitle);
+        parseTag(MEMORY_ADDRESS_COUNT_NODE, n -> this.builder.setMemoryAddressesCount(Integer.parseInt(n)));
+        parseTag(DESCRIPTION_NODE, this.builder::setDescription);
     }
 
     private void parseTag(final String parameter, final Consumer<String> setter) {
@@ -76,7 +89,7 @@ public class LevelParserImpl implements LevelParser {
     }
 
     private void parseInputGenerator() throws LevelParsingException {
-        final Node inputNode = this.level.getElementsByTagName("inputGenerator").item(0);
+        final Node inputNode = this.level.getElementsByTagName(INPUT_GENERATOR_NODE).item(0);
         final String className = inputNode.getTextContent();
         // Used for generator too, but it never has a position, hence the empty Optional
         final InputGenerator generator = getInstance(className, InputGenerator.class, Optional.empty(), INPUTS_PACKAGE);
@@ -105,7 +118,7 @@ public class LevelParserImpl implements LevelParser {
     }
 
     private void parseAllowedInstructions() throws LevelParsingException {
-        final NodeList instructionsList = this.level.getElementsByTagName("allowedInstructions")
+        final NodeList instructionsList = this.level.getElementsByTagName(ALLOWED_INSTRUCTIONS_NODE)
                                                     .item(0)
                                                     .getChildNodes();
         for (int i = 0; i < instructionsList.getLength(); i++) {
@@ -127,7 +140,7 @@ public class LevelParserImpl implements LevelParser {
         // First part, create the temporary solution and populate the jumps map
         final List<Instruction> temporarySolution = new ArrayList<>();
         final Map<String, JumpInstruction> jumps = new HashMap<>();
-        final NodeList solutionList = this.level.getElementsByTagName("solution").item(0).getChildNodes();
+        final NodeList solutionList = this.level.getElementsByTagName(SOLUTION_NODE).item(0).getChildNodes();
         for (int i = 0; i < solutionList.getLength(); i++) {
             if (solutionList.item(i).getNodeType() == Node.ELEMENT_NODE) {
                 final Element singleInstruction = (Element) solutionList.item(i);
@@ -135,9 +148,9 @@ public class LevelParserImpl implements LevelParser {
                         + singleInstruction.getTagName().substring(1);
                 Instruction type;
                 // If the instruction works with memory addresses
-                if (singleInstruction.hasAttribute("position")) {
+                if (singleInstruction.hasAttribute(INDEX_ATTRIBUTE)) {
                     type = getInstance(className, Instruction.class,
-                            Optional.of(Integer.parseInt(singleInstruction.getAttribute("position"))),
+                            Optional.of(Integer.parseInt(singleInstruction.getAttribute(INDEX_ATTRIBUTE))),
                             INSTRUCTIONS_PACKAGE, PARSER_PACKAGE);
                 } else {
                     type = getInstance(className, Instruction.class, Optional.empty(), INSTRUCTIONS_PACKAGE,
@@ -146,11 +159,11 @@ public class LevelParserImpl implements LevelParser {
                 // Populate the jump map
                 if (JumpInstruction.class.isAssignableFrom(type.getClass())) {
                     final JumpInstruction jump = (JumpInstruction) type;
-                    jumps.put(singleInstruction.getAttribute("label"), jump);
+                    jumps.put(singleInstruction.getAttribute(LABEL_ATTRIBUTE), jump);
                 }
                 if (type.getClass() == Target.class) {
                     final Target target = (Target) type;
-                    target.setLabel(singleInstruction.getAttribute("label"));
+                    target.setLabel(singleInstruction.getAttribute(LABEL_ATTRIBUTE));
                     type = target;
                 }
                 temporarySolution.add(type);
@@ -169,17 +182,19 @@ public class LevelParserImpl implements LevelParser {
 
     private void parseMemoryAddresses() {
         // If there's no tag for memory addresses' values it leaves all empty Optional
-        if (this.level.getElementsByTagName("addressesValues").item(0) == null) {
+        if (this.level.getElementsByTagName(ADDRESSES_VALUES_NODE).item(0) == null) {
             return;
         }
-        final NodeList memoryAddressesList = this.level.getElementsByTagName("addressesValues").item(0).getChildNodes();
+        final NodeList memoryAddressesList = this.level.getElementsByTagName(ADDRESSES_VALUES_NODE)
+                                                       .item(0)
+                                                       .getChildNodes();
         for (int i = 0; i < memoryAddressesList.getLength(); i++) {
             if (memoryAddressesList.item(i).getNodeType() == Node.ELEMENT_NODE) {
                 final Element singleAddress = (Element) memoryAddressesList.item(i);
-                final int number = Integer.parseInt(singleAddress.getAttribute("value"));
-                final String format = singleAddress.getAttribute("format");
-                final Value value = format.equals("ascii") ? Value.ascii((char) number) : Value.number(number);
-                this.builder.addValueToAddress(value, Integer.parseInt(singleAddress.getAttribute("index")));
+                final int number = Integer.parseInt(singleAddress.getAttribute(VALUE_ATTRIBUTE));
+                final String format = singleAddress.getAttribute(FORMAT_ATTRIBUTE);
+                final Value value = format.equals(ASCII_FORMAT) ? Value.ascii((char) number) : Value.number(number);
+                this.builder.addValueToAddress(value, Integer.parseInt(singleAddress.getAttribute(INDEX_ATTRIBUTE)));
             }
         }
     }
