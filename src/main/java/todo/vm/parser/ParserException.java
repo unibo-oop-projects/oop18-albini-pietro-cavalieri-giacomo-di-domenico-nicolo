@@ -8,7 +8,7 @@ import java.util.Objects;
 import todo.utils.Checks;
 
 /**
- * This exception is throws when there is an error during the parsing of a
+ * This exception is thrown when there is an error during the parsing of a
  * string into a list of instructions. The exception contains the relevant
  * {@link Span}s to identify where it happened inside the input string.
  */
@@ -37,7 +37,7 @@ public class ParserException extends RuntimeException {
     }
 
     /**
-     * @return the span that caused this exception
+     * @return the spans that caused this exception
      */
     public List<Span> getSpans() {
         return Collections.unmodifiableList(this.spans);

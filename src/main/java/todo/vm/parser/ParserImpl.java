@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Function;
 
 import org.jooq.lambda.tuple.Tuple2;
@@ -38,29 +39,32 @@ import todo.vm.printer.PrinterState;
  * contains a valid program.
  */
 public class ParserImpl implements Parser {
-    private final Map<String, Function<State, Instruction>> instructionsTable;
+    private static final Map<String, Function<State, Instruction>> INSTRUCTIONS_TABLE;
+
+    static {
+        INSTRUCTIONS_TABLE = new HashMap<>();
+        INSTRUCTIONS_TABLE.put("input", state -> new Input());
+        INSTRUCTIONS_TABLE.put("output", state -> new Output());
+        INSTRUCTIONS_TABLE.put("copyfrom", state -> new CopyFrom(state.parseAddress()));
+        INSTRUCTIONS_TABLE.put("copyto", state -> new CopyTo(state.parseAddress()));
+        INSTRUCTIONS_TABLE.put("add", state -> new Add(state.parseAddress()));
+        INSTRUCTIONS_TABLE.put("sub", state -> new Sub(state.parseAddress()));
+        INSTRUCTIONS_TABLE.put("incr", state -> new Incr(state.parseAddress()));
+        INSTRUCTIONS_TABLE.put("decr", state -> new Decr(state.parseAddress()));
+        INSTRUCTIONS_TABLE.put("jump", state -> state.prepareJump(new Jump()));
+        INSTRUCTIONS_TABLE.put("jumpzero", state -> state.prepareJump(new JumpZero()));
+        INSTRUCTIONS_TABLE.put("jumpneg", state -> state.prepareJump(new JumpNegative()));
+    }
 
     /**
      * Create a new instance of the parser.
      */
     public ParserImpl() {
-        this.instructionsTable = new HashMap<>();
-        this.instructionsTable.put("input", state -> new Input());
-        this.instructionsTable.put("output", state -> new Output());
-        this.instructionsTable.put("copyfrom", state -> new CopyFrom(state.parseAddress()));
-        this.instructionsTable.put("copyto", state -> new CopyTo(state.parseAddress()));
-        this.instructionsTable.put("add", state -> new Add(state.parseAddress()));
-        this.instructionsTable.put("sub", state -> new Sub(state.parseAddress()));
-        this.instructionsTable.put("incr", state -> new Incr(state.parseAddress()));
-        this.instructionsTable.put("decr", state -> new Decr(state.parseAddress()));
-        this.instructionsTable.put("jump", state -> state.prepareJump(new Jump()));
-        this.instructionsTable.put("jumpzero", state -> state.prepareJump(new JumpZero()));
-        this.instructionsTable.put("jumpneg", state -> state.prepareJump(new JumpNegative()));
     }
 
     @Override
     public List<Instruction> parse(final String input) {
-        return new State(input).parse(input);
+        return new State(Objects.requireNonNull(input)).parse();
     }
 
     private class State {
@@ -74,7 +78,7 @@ public class ParserImpl implements Parser {
             this.currentSpan = Span.DUMMY;
         }
 
-        private List<Instruction> parse(final String input) {
+        private List<Instruction> parse() {
             final List<Instruction> instructions = new ArrayList<>();
             eatNewlines();
             while (!eat(Symbol.class, SymbolKind.END_OF_INPUT)) {
@@ -93,8 +97,8 @@ public class ParserImpl implements Parser {
             final Span span = this.currentSpan;
             if (eat(Symbol.class, SymbolKind.COLON)) {
                 return new DummyTarget(name, span.to(this.currentSpan));
-            } else if (ParserImpl.this.instructionsTable.containsKey(name)) {
-                return ParserImpl.this.instructionsTable.get(name).apply(this);
+            } else if (ParserImpl.INSTRUCTIONS_TABLE.containsKey(name)) {
+                return ParserImpl.INSTRUCTIONS_TABLE.get(name).apply(this);
             } else {
                 throw new ParserException("unknown instruction: " + name).withSpan(span);
             }
