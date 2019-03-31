@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+	<level>
+		<title ref="Rainy Summer"/>
+		<memoryAddresses ref="3"/>
+		<description ref="For each two things in the INPUT add them together, and put the result in the OUTPUT. You got a new command! It ADDs the contents of a tile in the floor to whatever value you're currently holding."/>
+		<inputGenerator size="12" min="1" max="10">RandomIntegersGenerator</inputGenerator>
+		<allowedInstructions>
+			<input/>
+			<output/>
+			<copyFrom/>
+			<copyTo/>
+			<add/>
+			<jump/>
+		</allowedInstructions>
+		<solution>
+			<target label="mainLoop"/>
+			<input/>
+			<copyTo index="0"/>
+			<input/>
+			<add index="0"/>
+			<output/>
+			<jump label="mainLoop"/>
+		</solution>
+	</level>
