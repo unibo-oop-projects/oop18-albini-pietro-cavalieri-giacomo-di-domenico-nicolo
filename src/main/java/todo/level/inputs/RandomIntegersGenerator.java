@@ -21,32 +21,40 @@ public class RandomIntegersGenerator implements InputGenerator {
     public List<Value> getNewInput() {
         Checks.require(this.maxValue > this.minValue, IllegalStateException.class);
         return IntStream.generate(() -> new Random().nextInt(this.maxValue - this.minValue + 1) + this.minValue)
-                .limit(this.size).mapToObj(Value::number).collect(Collectors.toList());
+                        .limit(this.size)
+                        .mapToObj(Value::number)
+                        .collect(Collectors.toList());
     }
 
     /**
      * @param size set the number of {@link Value} to be generated
+     * @return this allowing for fluent construction
      */
-    public void setSize(final int size) {
+    public RandomIntegersGenerator setSize(final int size) {
         Checks.require(size > 0, IllegalArgumentException.class);
         this.size = size;
+        return this;
     }
 
     /**
      * Set the minimum {@link Value} to be generated
      *
      * @param min the minimum valid {@link Value}
+     * @return this allowing for fluent construction
      */
-    public void setMin(final int min) {
+    public RandomIntegersGenerator setMin(final int min) {
         this.minValue = min;
+        return this;
     }
 
     /**
      * Set the maximum {@link Value} to be generated
      *
      * @param max the maximum valid {@link Value}
+     * @return this allowing for fluent construction
      */
-    public void setMax(final int max) {
+    public RandomIntegersGenerator setMax(final int max) {
         this.maxValue = max;
+        return this;
     }
 }
