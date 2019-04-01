@@ -1,37 +1,55 @@
 package todo.drawables.level.ui;
 
-import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
-import java.util.stream.Collectors;
 
 import todo.vm.instructions.Instruction;
 
+/**
+ * This abstract class implements the base behavior of an instruction actor
+ * factory, which creates the corresponding actor given the associated
+ * instruction class name.
+ *
+ * @param <I> is the type of button that will be created
+ */
 public abstract class BaseInstructionActorFactory<I extends InstructionActor> implements InstructionActorFactory<I> {
-    private final Map<Class<? extends Instruction>, Supplier<I>> suppliersMap;
-    private final List<Supplier<I>> suppliersList;
-    private final float width;
+    private final Map<Class<? extends Instruction>, Supplier<List<I>>> suppliersMap;
+    private final InstructionActorStyling styling;
 
-    public BaseInstructionActorFactory(final float width) {
-        this.suppliersList = new ArrayList<>();
-        this.width = width;
-        this.addSuppliers(this.suppliersList, this.width);
-        this.suppliersMap = this.suppliersList.stream()
-                                              .collect(Collectors.toMap(e -> e.get().getInstructionClass(), e -> e));
+    /**
+     * Create a new base factory with the given styling.
+     *
+     * @param width is the width of the generated buttons
+     * @param styling is the styling of the buttons
+     */
+    public BaseInstructionActorFactory(final float width, final InstructionActorStyling styling) {
+        this.suppliersMap = new HashMap<>();
+        this.styling = styling;
     }
 
     @Override
-    public I fromInstruction(final Class<? extends Instruction> instruction) {
+    public final List<I> fromInstruction(final Class<? extends Instruction> instruction) {
         return this.suppliersMap.get(instruction).get();
     }
 
-    @Override
-    public List<I> getAll() {
-        return suppliersList.stream()
-                            .map(s -> s.get())
-                            .collect(Collectors.toList());
+    /**
+     * Add a supplier to the factory.
+     *
+     * @param instructionClass is the class of the instruction associated to the
+     *            supplier
+     * @param supplier is the supplier that will generate the button
+     */
+    protected final void addSupplier(final Class<? extends Instruction> instructionClass,
+            final Supplier<List<I>> supplier) {
+        this.suppliersMap.put(instructionClass, supplier);
     }
 
-    public abstract void addSuppliers(List<Supplier<I>> suppliersList, final float width);
+    /**
+     * @return the button styling specified when creating the factory
+     */
+    protected final InstructionActorStyling getStyling() {
+        return this.styling;
+    }
 }
