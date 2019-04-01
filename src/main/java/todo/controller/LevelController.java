@@ -29,6 +29,13 @@ public interface LevelController {
     Set<Class<? extends Instruction>> getLevelAllowedInstructions();
 
     /**
+     * The input will change each time an execution ends
+     *
+     * @return a list of the values of the input used for the current execution
+     */
+    List<Value> getCurrentInput();
+
+    /**
      * Start the execution of the vm giving it the current program written by the
      * user.
      *

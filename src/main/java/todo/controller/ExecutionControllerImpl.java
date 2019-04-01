@@ -1,35 +1,115 @@
 package todo.controller;
 
 import java.util.List;
+import java.util.Objects;
 
-import todo.events.EventManager;
 import todo.events.ExecutionErrorEvent;
+import todo.events.PathologicalInputEvent;
+import todo.events.SuccessfullExecutionEvent;
+import todo.events.WrongOutputEvent;
+import todo.level.Level;
 import todo.utils.Checks;
 import todo.vm.Action;
 import todo.vm.Value;
 import todo.vm.Vm;
+import todo.vm.VmImpl;
 import todo.vm.exceptions.VmRuntimeException;
 
 public class ExecutionControllerImpl implements ExecutionController {
-    private final EventManager eventManager;
-    private final Vm vm;
-    private boolean stopped;
+    private final static int N_CHECKS = 20;
 
-    ExecutionControllerImpl(final Vm vm, final EventManager eventManager) {
-        this.eventManager = eventManager;
-        this.vm = vm;
+    private final LevelController levelController;
+    private final Level referenceLevel;
+    private final Vm userVm;
+    private final Vm correctVm;
+    private boolean stopped;
+    private boolean minimumInstructionReached;
+    private boolean minimumStepsReached;
+
+    ExecutionControllerImpl(final LevelController outerController, final Level referenceLevel) {
+        this.levelController = Objects.requireNonNull(outerController);
+        this.referenceLevel = Objects.requireNonNull(referenceLevel);
+        this.userVm = new VmImpl(outerController.getProgramManager().getInstructions(),
+                outerController.getCurrentInput(), outerController.getLevelMemoryAddresses());
+        this.correctVm = new VmImpl(referenceLevel.getSolution(), outerController.getCurrentInput(),
+                outerController.getLevelMemoryAddresses());
+        try {
+            this.correctVm.execute();
+        } catch (final VmRuntimeException e) {
+            throw new IllegalStateException("There is a bug in the level " + referenceLevel.getTitle());
+        }
         this.stopped = false;
+        this.minimumInstructionReached = false;
+        this.minimumStepsReached = false;
     }
 
     @Override
     public Action step() {
-        Checks.require(!this.stopped, IllegalStateException.class);
+        Checks.require(!hasFinished(), IllegalStateException.class);
+        Action resultingAction;
         try {
-            return this.vm.step();
+            resultingAction = this.userVm.step();
         } catch (final VmRuntimeException e) {
-            this.eventManager.dispatch(new ExecutionErrorEvent(e.toString()));
+            this.levelController.getEventManager().dispatch(new ExecutionErrorEvent(e.toString()));
+            return Action.none();
         }
-        return Action.none();
+        // As soon as a step is performed the controller checks whether the output is
+        // correct or not
+        checkOutput();
+        // If the vm has finished the execution, the controller checks the program with
+        // other inputs
+        if (hasFinished()) {
+            checkProgram();
+        }
+        return resultingAction;
+    }
+
+    private final void checkOutput() {
+        if (!this.correctVm.getOutput().subList(0, this.userVm.getOutput().size()).equals(this.userVm.getOutput())) {
+            this.levelController.getEventManager().dispatch(new WrongOutputEvent());
+        }
+    }
+
+    private final void checkProgram() {
+        // If the program has ended but the outputs have different sizes the program
+        // must be wrong
+        if (this.correctVm.getOutput().size() != this.userVm.getOutput().size()) {
+            this.levelController.getEventManager().dispatch(new WrongOutputEvent());
+            stop();
+            return;
+        }
+        // Runs a vm with the user program and one with the correct program; both share
+        // the same input to check the user Vm solves not only a particular input but
+        // also many different cases
+        for (int i = 0; i < N_CHECKS; i++) {
+            final List<Value> input = this.referenceLevel.getInput();
+            final Vm userVm = new VmImpl(this.levelController.getProgramManager().getInstructions(), input,
+                    this.levelController.getLevelMemoryAddresses());
+            final Vm correctVm = new VmImpl(this.referenceLevel.getSolution(), input,
+                    this.levelController.getLevelMemoryAddresses());
+            try {
+                this.userVm.execute();
+                this.correctVm.execute();
+            } catch (final VmRuntimeException e) {
+                // At this point the user program is not supposed to throw any exception so they
+                // are not handled
+            }
+            if (!userVm.getOutput().equals(correctVm.getOutput())) {
+                this.levelController.getEventManager().dispatch(new PathologicalInputEvent(input));
+                stop();
+                return;
+            }
+        }
+        // Now checks whether the user reached the optimization goals
+        if (this.userVm.getExecutedInstructionsCount() <= this.correctVm.getExecutedInstructionsCount()) {
+            this.minimumStepsReached = true;
+        }
+        if (this.levelController.getProgramManager().getInstructions().size() <= this.referenceLevel.getSolution()
+                                                                                                    .size()) {
+            this.minimumInstructionReached = true;
+        }
+        // At this point the program must be correct
+        this.levelController.getEventManager().dispatch(new SuccessfullExecutionEvent());
     }
 
     @Override
@@ -39,12 +119,22 @@ public class ExecutionControllerImpl implements ExecutionController {
 
     @Override
     public List<Value> getOutput() {
-        return this.vm.getOutput();
+        return this.userVm.getOutput();
     }
 
     @Override
     public boolean hasFinished() {
-        return this.vm.hasFinished();
+        return this.userVm.hasFinished() || this.stopped;
+    }
+
+    @Override
+    public boolean hasReachedMinimumInstructionCount() {
+        return this.minimumInstructionReached;
+    }
+
+    @Override
+    public boolean hasReachedMinimumStepsCount() {
+        return this.minimumStepsReached;
     }
 
 }

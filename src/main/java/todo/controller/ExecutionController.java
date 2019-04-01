@@ -39,4 +39,16 @@ public interface ExecutionController {
      * @return true if the execution of the program has finished
      */
     public boolean hasFinished();
+
+    /**
+     * @return true if the user's program completed the problem with a minimum
+     *         number of instructions
+     */
+    public boolean hasReachedMinimumInstructionCount();
+
+    /**
+     * @return true if the user's program completed the problem with a minimum
+     *         number of steps
+     */
+    public boolean hasReachedMinimumStepsCount();
 }
