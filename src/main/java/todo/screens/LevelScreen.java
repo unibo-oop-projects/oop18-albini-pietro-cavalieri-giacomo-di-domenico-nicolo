@@ -9,30 +9,18 @@ import java.util.TreeMap;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.GL30;
-import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.scenes.scene2d.Stage;
-import com.badlogic.gdx.scenes.scene2d.ui.Image;
-import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
-import com.badlogic.gdx.scenes.scene2d.ui.Skin;
-import com.badlogic.gdx.scenes.scene2d.ui.Table;
-import com.badlogic.gdx.scenes.scene2d.ui.VerticalGroup;
-import com.badlogic.gdx.scenes.scene2d.utils.DragAndDrop;
-import com.badlogic.gdx.scenes.scene2d.utils.DragAndDrop.Payload;
-import com.badlogic.gdx.scenes.scene2d.utils.DragAndDrop.Source;
-import com.badlogic.gdx.scenes.scene2d.utils.DragAndDrop.Target;
 
 import todo.drawables.Drawable;
 import todo.drawables.DrawableFactory;
 import todo.drawables.DrawableFactoryImpl;
-import todo.drawables.level.ui.DraggableInstructionActor;
-import todo.drawables.level.ui.InstructionActor;
-import todo.drawables.level.ui.InstructionActorFactory;
-import todo.drawables.level.ui.TemplateInstructionActorFactory;
+import todo.drawables.level.ui.ProgramUI;
+import todo.drawables.level.ui.ProgramUIImpl;
 import todo.entities.Entity;
 import todo.entities.level.ValueBox;
 import todo.entities.level.ValueBoxImpl;
 import todo.rooms.Room;
+import todo.rooms.RoomController;
 import todo.rooms.RoomImpl;
 import todo.vm.Value;
 
@@ -42,11 +30,14 @@ public class LevelScreen implements Screen {
     private final SortedMap<Integer, List<Drawable<? extends Entity>>> drawables;
     private final SpriteBatch batch;
     private final Room room;
-    private final Stage stage;
+    private final ProgramUI programUI;
+    private final RoomController roomController;
 
-    public LevelScreen() {
+    public LevelScreen(final RoomController roomController) {
+        this.roomController = roomController;
         this.entities = new ArrayList<>();
         this.drawables = new TreeMap<>();
+        this.programUI = new ProgramUIImpl(roomController);
         this.batch = new SpriteBatch();
         final DrawableFactory drawableFactory = new DrawableFactoryImpl();
         final ValueBox box = new ValueBoxImpl.Builder().value(Value.ascii('A')).build();
@@ -63,51 +54,6 @@ public class LevelScreen implements Screen {
             this.drawables.putIfAbsent(drawable.getZIndex(), new ArrayList<>());
             this.drawables.get(drawable.getZIndex()).add(drawable);
         }
-
-        this.stage = new Stage();
-        Gdx.input.setInputProcessor(this.stage);
-
-        final Skin skin = new Skin();
-        skin.add("ui-bg", new Texture(Gdx.files.internal("assets/ui-bg.png")));
-        skin.add("placeholder", new Texture(Gdx.files.internal("assets/wall.png")));
-
-        final DragAndDrop dragAndDrop = new DragAndDrop();
-
-        final Table table = new Table();
-        table.setBounds(Gdx.graphics.getWidth() * 0.67f, 0, Gdx.graphics.getWidth() * 0.33f, Gdx.graphics.getHeight());
-        table.setBackground(skin.getDrawable("ui-bg"));
-
-        final VerticalGroup commandsGroup = new VerticalGroup();
-        commandsGroup.setWidth(table.getWidth() / 2);
-        final InstructionActorFactory<InstructionActor> templateFactory = new TemplateInstructionActorFactory(
-                table.getWidth() / 2);
-        for (final InstructionActor btn : templateFactory.getAll()) {
-            commandsGroup.addActor(new DraggableInstructionActor(btn, dragAndDrop).getActor());
-        }
-        table.add(commandsGroup).width(table.getWidth() / 2).expand();
-
-        final VerticalGroup programGroup = new VerticalGroup();
-        final Image img = new Image(skin.getDrawable("placeholder"));
-        programGroup.addActor(img);
-        final ScrollPane pane = new ScrollPane(programGroup);
-        table.add(pane).width(table.getWidth() / 2).expand();
-
-        table.setDebug(true, true);
-        this.stage.addActor(table);
-
-        dragAndDrop.addTarget(new Target(img) {
-
-            @Override
-            public boolean drag(final Source source, final Payload payload, final float x, final float y,
-                    final int pointer) {
-                return true;
-            }
-
-            @Override
-            public void drop(final Source source, final Payload payload, final float x, final float y,
-                    final int pointer) {
-            }
-        });
     }
 
     @Override
@@ -123,8 +69,8 @@ public class LevelScreen implements Screen {
         this.batch.begin();
         this.drawables.forEach((z, dl) -> dl.forEach(d -> d.onDraw(this.batch, delta)));
         this.batch.end();
-        this.stage.act(delta);
-        this.stage.draw();
+        this.programUI.getStage().act(delta);
+        this.programUI.getStage().draw();
     }
 
     @Override
@@ -155,5 +101,4 @@ public class LevelScreen implements Screen {
     public void dispose() {
         this.drawables.forEach((z, dl) -> dl.forEach(d -> d.onDestroy()));
     }
-
 }
