@@ -20,20 +20,20 @@
 		<solution>
 			<jump label="inbox"/>
 			<target label="terminateSum"/>
-			<copyFrom position="0"/>
+			<copyFrom index="0"/>
 			<target label="ifInboxZero"/>
 			<output/>
 			<target label="inbox"/>
 			<input/>
 			<jumpZero label="ifInboxZero"/>
 			<target label="iterationOnSum"/>
-			<copyTo position="0"/>
+			<copyTo index="0"/>
 			<input/>
 			<jumpZero label="terminateSum"/>
-			<add position="0"/>
+			<add index="0"/>
 			<jump label="iterationOnSum"/>
 		</solution>
 		<addressesValues>
-			<address value="0" index="5" format="number"/>
+			<address value="0" index="5"/>
 		</addressesValues>
 		</level>
