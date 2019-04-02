@@ -1,6 +1,7 @@
 package todo.drawables.level.ui;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 import com.badlogic.gdx.Gdx;
@@ -28,7 +29,7 @@ public class ProgramUIImpl implements ProgramUI {
 
     public ProgramUIImpl(final RoomController roomController) {
         final InstructionActorStyling instructionStyling = new InstructionActorStylingImpl();
-        this.roomController = roomController;
+        this.roomController = Objects.requireNonNull(roomController);
         this.programContainer = new ProgramInstructionActorContainerImpl(this::addProgramInstructionActor,
                 this::moveProgramInstructionActor, this::deleteProgramInstructionActor);
         this.stage = new Stage();

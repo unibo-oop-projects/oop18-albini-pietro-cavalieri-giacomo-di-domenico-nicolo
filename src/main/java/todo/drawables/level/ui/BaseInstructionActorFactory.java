@@ -3,8 +3,10 @@ package todo.drawables.level.ui;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.NoSuchElementException;
 import java.util.function.Supplier;
 
+import todo.utils.Checks;
 import todo.vm.instructions.Instruction;
 
 /**
@@ -31,6 +33,8 @@ public abstract class BaseInstructionActorFactory<I extends InstructionActor> im
 
     @Override
     public final List<I> fromInstruction(final Class<? extends Instruction> instruction) {
+        Checks.require(this.suppliersMap.containsKey(instruction), NoSuchElementException.class,
+                "The required instruction is missing from the factory");
         return this.suppliersMap.get(instruction).get();
     }
 

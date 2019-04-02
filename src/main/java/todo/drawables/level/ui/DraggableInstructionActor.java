@@ -1,5 +1,6 @@
 package todo.drawables.level.ui;
 
+import java.util.Objects;
 import java.util.Optional;
 
 import com.badlogic.gdx.scenes.scene2d.Actor;
@@ -11,7 +12,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.DragAndDrop.Source;
 import todo.vm.instructions.Instruction;
 
 /**
- * This class reoresents a decorator that makes an {@link InstructionActor}
+ * This class represents a decorator that makes an {@link InstructionActor}
  * draggable. For {@link ProgramInstructionActor}, use the
  * {@link DraggableProgramInstructionActor} decorator, which adds unique
  * features to the button.
@@ -23,13 +24,13 @@ public class DraggableInstructionActor implements InstructionActor {
 
     /**
      * Create a new simple draggable instruction actor.
-     * 
+     *
      * @param instructionActor is the instruction actor to be decorated
      * @param dragAndDrop is the drag and drop helper provided by GDX
      */
     public DraggableInstructionActor(final InstructionActor instructionActor, final DragAndDrop dragAndDrop) {
-        this.instructionActor = instructionActor;
-        this.dragAndDrop = dragAndDrop;
+        this.instructionActor = Objects.requireNonNull(instructionActor);
+        this.dragAndDrop = Objects.requireNonNull(dragAndDrop);
         this.dragSource = new Source(this.instructionActor.getActor()) {
             @Override
             public Payload dragStart(final InputEvent event, final float x, final float y, final int pointer) {

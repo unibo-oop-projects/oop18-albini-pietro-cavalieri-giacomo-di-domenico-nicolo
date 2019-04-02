@@ -1,5 +1,7 @@
 package todo.drawables.level.ui;
 
+import java.util.Objects;
+
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.g2d.NinePatch;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
@@ -32,10 +34,10 @@ public abstract class BaseInstructionActor implements InstructionActor {
 
     BaseInstructionActor(final Class<? extends Instruction> instructionClass, final NinePatch image,
             final FileHandle fontFile, final String text, final float width) {
-        this.instructionClass = instructionClass;
-        this.image = image;
-        this.fontFile = fontFile;
-        this.text = text;
+        this.instructionClass = Objects.requireNonNull(instructionClass);
+        this.image = Objects.requireNonNull(image);
+        this.fontFile = Objects.requireNonNull(fontFile);
+        this.text = Objects.requireNonNull(text);
         this.width = width;
 
         // Load the font file and size it accordingly
@@ -50,7 +52,7 @@ public abstract class BaseInstructionActor implements InstructionActor {
         final TextButton button = additionalBuild(new TextButton(text, style), width);
         // Change the button according to the strategy
         this.button = new Container<>(button);
-        this.button.width(width - 16)
+        this.button.width(width - PAD_LEFTRIGHT * 2)
                    .height(width * WIDTH_HEIGHT_RATIO)
                    .pad(PAD_UPDOWN, PAD_LEFTRIGHT, PAD_UPDOWN, PAD_LEFTRIGHT);
         this.button.setDebug(true, true);
@@ -74,7 +76,7 @@ public abstract class BaseInstructionActor implements InstructionActor {
 
     /**
      * Override this method to extend the button build process.
-     * 
+     *
      * @param btn is the original button
      * @param width is the width of the button
      * @return is the modified button

@@ -34,7 +34,7 @@ public class ProgramInstructionActorContainerImpl implements ProgramInstructionA
     /**
      * Create a new program instruction actor container with the specified event
      * handlers.
-     * 
+     *
      * @param onAdd is a consumer that takes the added
      *            {@link ProgramInstructionActor} and its position
      * @param onMove is a consumer that takes the moved
@@ -47,9 +47,9 @@ public class ProgramInstructionActorContainerImpl implements ProgramInstructionA
             final Consumer<ProgramInstructionActor> onDelete) {
         this.actors = new LinkedList<>();
         this.actorsGroups = new HashMap<>();
-        this.onAdd = onAdd;
-        this.onMove = onMove;
-        this.onDelete = onDelete;
+        this.onAdd = Objects.requireNonNull(onAdd);
+        this.onMove = Objects.requireNonNull(onMove);
+        this.onDelete = Objects.requireNonNull(onDelete);
     }
 
     @Override
