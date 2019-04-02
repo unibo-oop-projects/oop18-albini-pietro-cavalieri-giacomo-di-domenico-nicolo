@@ -77,6 +77,6 @@ public class AddressableProgramInstructionActorImpl extends BaseInstructionActor
                 actor.setColor(Color.GRAY);
             }
         });
-        return this.addressButton;
+        return btn;
     }
 }
