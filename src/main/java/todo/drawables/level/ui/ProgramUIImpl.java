@@ -2,36 +2,44 @@ package todo.drawables.level.ui;
 
 import java.util.List;
 import java.util.Objects;
-import java.util.stream.Collectors;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.scenes.scene2d.Stage;
-import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.VerticalGroup;
 import com.badlogic.gdx.scenes.scene2d.utils.DragAndDrop;
-import com.badlogic.gdx.scenes.scene2d.utils.DragAndDrop.Payload;
-import com.badlogic.gdx.scenes.scene2d.utils.DragAndDrop.Source;
-import com.badlogic.gdx.scenes.scene2d.utils.DragAndDrop.Target;
 
 import todo.rooms.RoomController;
 import todo.vm.instructions.Instruction;
 
 public class ProgramUIImpl implements ProgramUI {
+    private static final float UI_TO_SCREEN_WIDTH = 0.33f;
+    private static final float BOUNDS_DROP_ZONE_HEIGHT = 256f;
+
     private final Stage stage;
     private final VerticalGroup programGroup;
     private final RoomController roomController;
     private final DragAndDrop dragAndDrop;
     private final ProgramInstructionActorContainer programContainer;
+    private final InstructionActorFactory<InstructionActor> templateFactory;
+    private final InstructionActorFactory<ProgramInstructionActor> programFactory;
+    private final ActorHolder firstDropZone;
+    private final ActorHolder lastDropZone;
 
     public ProgramUIImpl(final RoomController roomController) {
+        // Get the UI width and create the buttons styling and factories
+        final float uiWidth = Gdx.graphics.getWidth() * UI_TO_SCREEN_WIDTH;
         final InstructionActorStyling instructionStyling = new InstructionActorStylingImpl();
+        this.templateFactory = new TemplateInstructionActorFactory(uiWidth / 2, instructionStyling);
+        this.programFactory = new ProgramInstructionActorFactory(uiWidth / 2, instructionStyling);
+        // Get the room controller and create the program container
         this.roomController = Objects.requireNonNull(roomController);
         this.programContainer = new ProgramInstructionActorContainerImpl(this::addProgramInstructionActor,
                 this::moveProgramInstructionActor, this::deleteProgramInstructionActor);
+        // Create the UI
         this.stage = new Stage();
         Gdx.input.setInputProcessor(this.stage);
 
@@ -41,57 +49,41 @@ public class ProgramUIImpl implements ProgramUI {
 
         this.dragAndDrop = new DragAndDrop();
 
-        final Table table = new Table();
-        table.setBounds(Gdx.graphics.getWidth() * 0.67f, 0, Gdx.graphics.getWidth() * 0.33f, Gdx.graphics.getHeight());
-        table.setBackground(skin.getDrawable("ui-bg"));
+        final ActorHolder deleteDropZone = new DeleteDropZone(this);
 
+        final Table table = new Table();
+        table.setBounds(0f, 0f, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+        table.add(deleteDropZone.getActor())
+             .width(Gdx.graphics.getWidth() - uiWidth)
+             .height(Gdx.graphics.getHeight())
+             .left()
+             .grow();
+        final Table innerTable = new Table();
+        innerTable.setWidth(uiWidth);
+        innerTable.setHeight(Gdx.graphics.getHeight());
+        table.add(innerTable).width(uiWidth).height(Gdx.graphics.getHeight()).right().expand();
+        innerTable.setBackground(skin.getDrawable("ui-bg"));
         final VerticalGroup commandsGroup = new VerticalGroup();
-        commandsGroup.setWidth(table.getWidth() / 2);
-        final InstructionActorFactory<InstructionActor> templateFactory = new TemplateInstructionActorFactory(
-                table.getWidth() / 2, instructionStyling);
-        final InstructionActorFactory<ProgramInstructionActor> programFactory = new ProgramInstructionActorFactory(
-                table.getWidth() / 2, instructionStyling);
+        commandsGroup.setWidth(uiWidth / 2);
         final List<Class<? extends Instruction>> instructionsOrder = instructionStyling.getInstructionActorOrder();
         for (final Class<? extends Instruction> instruction : instructionsOrder) {
-            final List<InstructionActor> commandsButtons = templateFactory.fromInstruction(instruction);
+            final List<InstructionActor> commandsButtons = this.templateFactory.fromInstruction(instruction);
             for (final InstructionActor btn : commandsButtons) {
-                commandsGroup.addActor(new DraggableInstructionActor(btn, this.dragAndDrop).getActor());
+                commandsGroup.addActor(new DraggableInstructionActor(btn, this).getActor());
             }
         }
-        table.add(commandsGroup).width(table.getWidth() / 2).expand();
+        innerTable.add(commandsGroup).width(uiWidth / 2).expand();
 
         this.programGroup = new VerticalGroup();
-        final Image img = new Image(skin.getDrawable("placeholder"));
-        this.programGroup.addActor(img);
+        this.firstDropZone = new FirstBoundsDropZone(this, uiWidth / 2, BOUNDS_DROP_ZONE_HEIGHT);
+        this.lastDropZone = new LastBoundsDropZone(this, uiWidth / 2, BOUNDS_DROP_ZONE_HEIGHT);
+        this.programGroup.addActor(this.firstDropZone.getActor());
+        this.programGroup.addActor(this.lastDropZone.getActor());
         final ScrollPane pane = new ScrollPane(this.programGroup);
-        table.add(pane).width(table.getWidth() / 2).expand();
+        innerTable.add(pane).width(innerTable.getWidth() / 2).expand();
 
         table.setDebug(true, true);
         this.stage.addActor(table);
-
-        this.dragAndDrop.addTarget(new Target(img) {
-            @Override
-            public boolean drag(final Source source, final Payload payload, final float x, final float y,
-                    final int pointer) {
-                return !((DragPayload) payload.getObject()).getProgramActor().isPresent();
-            }
-
-            @Override
-            public void drop(final Source source, final Payload payload, final float x, final float y,
-                    final int pointer) {
-                final DragPayload dragPayload = (DragPayload) payload.getObject();
-                System.out.println("Dropped");
-                final List<ProgramInstructionActor> programActors = programFactory.fromInstruction(
-                        dragPayload.getInstructionClass())
-                                                                                  .stream()
-                                                                                  .map(a -> new DraggableProgramInstructionActor(
-                                                                                          a, ProgramUIImpl.this,
-                                                                                          programFactory))
-                                                                                  .collect(Collectors.toList());
-                ProgramUIImpl.this.programContainer.addGroup(programActors, 0);
-                ProgramUIImpl.this.programGroup.removeActor(img);
-            }
-        });
     }
 
     @Override
@@ -109,14 +101,26 @@ public class ProgramUIImpl implements ProgramUI {
         return this.programContainer;
     }
 
+    @Override
+    public InstructionActorFactory<InstructionActor> getTemplateActorFactory() {
+        return this.templateFactory;
+    }
+
+    @Override
+    public InstructionActorFactory<ProgramInstructionActor> getProgramActorFactory() {
+        return this.programFactory;
+    }
+
     private void addProgramInstructionActor(final ProgramInstructionActor actor, final int position) {
-        this.programGroup.addActorAt(position, actor.getActor());
+        // Take into account the first drop zone, so add 1 to the position to make sure
+        // the drop zone is always on top
+        this.programGroup.addActorAt(position + 1, actor.getActor());
         this.roomController.onAddProgramInstructionActor(actor, position);
     }
 
     private void moveProgramInstructionActor(final ProgramInstructionActor actor, final int newPosition) {
         this.programGroup.removeActor(actor.getActor());
-        this.programGroup.addActorAt(newPosition, actor.getActor());
+        this.programGroup.addActorAt(newPosition + 1, actor.getActor());
         this.roomController.onMoveProgramInstructionActor(actor, newPosition);
     }
 

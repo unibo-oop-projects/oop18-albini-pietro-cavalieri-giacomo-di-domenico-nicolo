@@ -22,22 +22,19 @@ public class DraggableProgramInstructionActor implements ProgramInstructionActor
     private final ProgramUI programUI;
     private final Source dragSource;
     private Target dropTarget;
-    private InstructionActorFactory<ProgramInstructionActor> actorFactory;
 
     /**
      * Decorate the specified {@link ProgramInstructionActor} and make it draggable.
-     * 
+     *
      * @param actor is the actor to be decorated
      * @param programUI is the program UI that holds the program actor container and
      *            the drag and drop
      * @param actorFactory is the factory that will generate the buttons to be added
      *            if necessary
      */
-    public DraggableProgramInstructionActor(final ProgramInstructionActor actor, final ProgramUI programUI,
-            final InstructionActorFactory<ProgramInstructionActor> actorFactory) {
+    public DraggableProgramInstructionActor(final ProgramInstructionActor actor, final ProgramUI programUI) {
         this.actor = actor;
         this.programUI = programUI;
-        this.actorFactory = actorFactory;
         this.dragSource = new Source(actor.getActor()) {
             @Override
             public Payload dragStart(final InputEvent event, final float x, final float y, final int pointer) {
@@ -52,8 +49,9 @@ public class DraggableProgramInstructionActor implements ProgramInstructionActor
             public void dragStop(final InputEvent event, final float x, final float y, final int pointer,
                     final Payload payload, final Target target) {
                 final DragPayload dragPayload = (DragPayload) payload.getObject();
+                // If the drop target is not valid, the parameter is set to null
                 if (target == null) {
-                    // Delete
+                    // Delete the program actor if the target is not valid
                     programUI.getProgramInstructionActorContainer().delete(dragPayload.getProgramActor().get());
                 }
             }
@@ -69,24 +67,27 @@ public class DraggableProgramInstructionActor implements ProgramInstructionActor
             public void drop(final Source source, final Payload payload, final float x, final float y,
                     final int pointer) {
                 final DragPayload dragPayload = (DragPayload) payload.getObject();
-                final int currentPosition = programUI.getProgramInstructionActorContainer()
-                                                     .getPosition(DraggableProgramInstructionActor.this);
-                System.out.println(currentPosition);
+                final int targetPosition = programUI.getProgramInstructionActorContainer()
+                                                    .getPosition(DraggableProgramInstructionActor.this);
                 if (dragPayload.getProgramActor().isPresent()) {
                     // Move
+                    final int sourcePosition = programUI.getProgramInstructionActorContainer()
+                                                        .getPosition(dragPayload.getProgramActor().get());
+                    // If the target position is after the source position, we have to compensate
+                    // the index to move the source actor in the right place
                     programUI.getProgramInstructionActorContainer()
-                             .move(dragPayload.getProgramActor().get(), currentPosition);
+                             .move(dragPayload.getProgramActor().get(),
+                                     targetPosition > sourcePosition ? targetPosition : targetPosition + 1);
                 } else {
                     // Add
-                    final List<ProgramInstructionActor> actors = actorFactory.fromInstruction(
-                            dragPayload.getInstructionClass())
-                                                                             .stream()
-                                                                             .map(a -> new DraggableProgramInstructionActor(
-                                                                                     a,
-                                                                                     DraggableProgramInstructionActor.this.programUI,
-                                                                                     DraggableProgramInstructionActor.this.actorFactory))
-                                                                             .collect(Collectors.toList());
-                    programUI.getProgramInstructionActorContainer().addGroup(actors, currentPosition + 1);
+                    final List<ProgramInstructionActor> actors = programUI.getProgramActorFactory()
+                                                                          .fromInstruction(
+                                                                                  dragPayload.getInstructionClass())
+                                                                          .stream()
+                                                                          .map(a -> new DraggableProgramInstructionActor(
+                                                                                  a, programUI))
+                                                                          .collect(Collectors.toList());
+                    programUI.getProgramInstructionActorContainer().addGroup(actors, targetPosition + 1);
                 }
             }
         };
@@ -118,6 +119,6 @@ public class DraggableProgramInstructionActor implements ProgramInstructionActor
 
     @Override
     public InstructionActor copy() {
-        return new DraggableProgramInstructionActor(this.actor, this.programUI, this.actorFactory);
+        return new DraggableProgramInstructionActor(this.actor, this.programUI);
     }
 }

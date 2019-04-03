@@ -21,4 +21,14 @@ public interface ProgramUI {
      * @return the container that holds the program actors
      */
     ProgramInstructionActorContainer getProgramInstructionActorContainer();
+
+    /**
+     * @return the factory used to generate the template actors for each instruction
+     */
+    InstructionActorFactory<InstructionActor> getTemplateActorFactory();
+
+    /**
+     * @return the factory used to generate the program actors for each instruction
+     */
+    InstructionActorFactory<ProgramInstructionActor> getProgramActorFactory();
 }
