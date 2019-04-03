@@ -22,7 +22,7 @@ public final class TemplateInstructionActorFactory extends BaseInstructionActorF
      * @param styling is the styling of the buttons
      */
     public TemplateInstructionActorFactory(final float width, final InstructionActorStyling styling) {
-        super(width, styling);
+        super(styling);
         styling.getInstructionActorOrder()
                .stream()
                .map(c -> new Tuple2<>(c,

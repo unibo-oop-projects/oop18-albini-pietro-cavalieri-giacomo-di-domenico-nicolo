@@ -33,7 +33,7 @@ public class ProgramInstructionActorFactory extends BaseInstructionActorFactory<
      * @param styling is the styling of the buttons
      */
     public ProgramInstructionActorFactory(final float width, final InstructionActorStyling styling) {
-        super(width, styling);
+        super(styling);
         simple(() -> new Input(), Input.class, width);
         simple(() -> new Output(), Output.class, width);
         addressable(a -> new CopyFrom(a), CopyFrom.class, width);

@@ -23,10 +23,9 @@ public abstract class BaseInstructionActorFactory<I extends InstructionActor> im
     /**
      * Create a new base factory with the given styling.
      *
-     * @param width is the width of the generated buttons
      * @param styling is the styling of the buttons
      */
-    public BaseInstructionActorFactory(final float width, final InstructionActorStyling styling) {
+    public BaseInstructionActorFactory(final InstructionActorStyling styling) {
         this.suppliersMap = new HashMap<>();
         this.styling = styling;
     }
