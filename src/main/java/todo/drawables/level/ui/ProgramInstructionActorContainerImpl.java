@@ -99,4 +99,9 @@ public class ProgramInstructionActorContainerImpl implements ProgramInstructionA
     public List<ProgramInstructionActor> getAll() {
         return new ArrayList<>(this.actors);
     }
+
+    @Override
+    public int getSize() {
+        return this.actors.size();
+    }
 }
