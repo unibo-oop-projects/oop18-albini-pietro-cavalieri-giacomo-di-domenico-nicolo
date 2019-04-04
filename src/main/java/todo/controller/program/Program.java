@@ -1,48 +1,59 @@
 package todo.controller.program;
 
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
-import java.util.Objects;
 
 import todo.vm.instructions.Instruction;
 
 /**
- * This class represents the program being built by the user, that is a sequence
- * of {@link Instruction} that can be modified by adding, moving or removing
- * one.
+ * This interface represents Program (i.e. a list of instructions) that provides
+ * the user the possibility to undo/redo the changes applied to it through its
+ * methods.
  */
-class Program {
-    private final List<Instruction> instructions;
+public interface Program {
+    /**
+     * @return the list of instructions currently stored by the program
+     */
+    List<Instruction> getInstructions();
 
-    public Program() {
-        this.instructions = new ArrayList<>();
-    }
+    /**
+     * @param from the index of the instruction to be moved
+     * @param to the index where the instruction will be placed. Shifts the element
+     *            currently at that position (if any) and any subsequent elements to
+     *            the right
+     */
+    void move(int from, int to);
 
-    List<Instruction> getInstructions() {
-        return Collections.unmodifiableList(this.instructions);
-    }
+    /**
+     * @param index the index of the instruction to be moved
+     * @param instruction the instruction to replace the previous one
+     */
+    void replace(int index, Instruction instruction);
 
-    void move(final int from, final int to) {
-        if (from != to) {
-            this.instructions.add(to, this.instructions.remove(from));
-        }
-    }
+    /**
+     * @param to the index where the instruction will be placed causing a shift of
+     *            the element currently at that position (if any) and any subsequent
+     *            elements to the right
+     * @param instruction the instruction to be added
+     */
+    void add(int to, Instruction instruction);
 
-    void add(final int to, final Instruction instruction) {
-        if (to >= this.instructions.size()) {
-            this.instructions.add(Objects.requireNonNull(instruction));
-        } else {
-            this.instructions.add(to, Objects.requireNonNull(instruction));
-        }
-    }
+    /**
+     * @param from the index of the instruction to be removed
+     */
+    void remove(int from);
 
-    void remove(final int from) {
-        this.instructions.remove(from);
-    }
+    /**
+     * Remove all instructions from the program
+     */
+    void clear();
 
-    @Override
-    public boolean equals(final Object obj) {
-        return obj instanceof Program && this.instructions.equals(((Program) obj).getInstructions());
-    }
+    /**
+     * Undo the last performed action on the program of the level
+     */
+    void undo();
+
+    /**
+     * Redo the last undone action
+     */
+    void redo();
 }

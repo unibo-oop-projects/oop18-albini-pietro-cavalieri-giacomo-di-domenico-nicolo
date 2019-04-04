@@ -1,5 +1,6 @@
 package todo.controller.program;
 
+import java.util.List;
 import java.util.Objects;
 
 import todo.vm.instructions.Instruction;
@@ -8,19 +9,23 @@ class AddCommand extends AbstractCommand {
     private final Instruction toAdd;
     private final int index;
 
-    public AddCommand(final Program program, final int index, final Instruction toAdd) {
-        super(program);
+    public AddCommand(final List<Instruction> instructions, final int index, final Instruction toAdd) {
+        super(instructions);
         this.toAdd = Objects.requireNonNull(toAdd);
         this.index = index;
     }
 
     @Override
     protected void onExecute() {
-        this.receiver.add(this.index, this.toAdd);
+        if (this.index >= this.instructions.size()) {
+            this.instructions.add(this.toAdd);
+        } else {
+            this.instructions.add(this.index, this.toAdd);
+        }
     }
 
     @Override
     protected void onUnexecute() {
-        this.receiver.remove(this.index);
+        this.instructions.remove(this.index);
     }
 }

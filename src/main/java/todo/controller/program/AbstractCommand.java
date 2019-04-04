@@ -1,15 +1,21 @@
 package todo.controller.program;
 
+import java.util.List;
 import java.util.Objects;
 
 import todo.utils.Checks;
+import todo.vm.instructions.Instruction;
 
 abstract class AbstractCommand implements ProgramCommand {
-    protected final Program receiver;
+    protected final List<Instruction> instructions;
     private boolean executed;
 
-    public AbstractCommand(final Program program) {
-        this.receiver = Objects.requireNonNull(program);
+    /**
+     * @param instructions the list of instructions upon which the command will be
+     *            executed is passed as a parameter
+     */
+    public AbstractCommand(final List<Instruction> instructions) {
+        this.instructions = Objects.requireNonNull(instructions);
         this.executed = false;
     }
 

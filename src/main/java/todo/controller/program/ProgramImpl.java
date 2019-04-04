@@ -1,0 +1,94 @@
+package todo.controller.program;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Set;
+
+import todo.utils.Checks;
+import todo.vm.instructions.Instruction;
+
+/**
+ * This class represents the program being built by the user, that is a sequence
+ * of {@link Instruction}s that can be modified by adding, moving, replacing or
+ * removing one.
+ */
+public class ProgramImpl implements Program {
+    private final Set<Class<? extends Instruction>> allowedInstructions;
+    private final List<Instruction> instructions;
+    private final List<ProgramCommand> commands;
+    private int historyPosition;
+
+    public ProgramImpl(final Set<Class<? extends Instruction>> allowedInstructions) {
+        this.allowedInstructions = new LinkedHashSet<>(Objects.requireNonNull(allowedInstructions));
+        this.instructions = new ArrayList<>();
+        this.commands = new ArrayList<>();
+        this.historyPosition = 0;
+    }
+
+    @Override
+    public List<Instruction> getInstructions() {
+        return Collections.unmodifiableList(this.instructions);
+    }
+
+    @Override
+    public void move(final int from, final int to) {
+        addNewCommand(new MoveCommand(this.instructions, from, to));
+    }
+
+    @Override
+    public void replace(final int index, final Instruction instruction) {
+        if (this.allowedInstructions.contains(Objects.requireNonNull(instruction).getClass())) {
+            addNewCommand(new ReplaceCommand(this.instructions, index, instruction));
+        }
+    }
+
+    @Override
+    public void add(final int to, final Instruction instruction) {
+        if (this.allowedInstructions.contains(Objects.requireNonNull(instruction).getClass())) {
+            addNewCommand(new AddCommand(this.instructions, to, instruction));
+        }
+    }
+
+    @Override
+    public void remove(final int from) {
+        addNewCommand(new RemoveCommand(this.instructions, from));
+    }
+
+    @Override
+    public void clear() {
+        if (!this.instructions.isEmpty()) {
+            addNewCommand(new ClearCommand(this.instructions));
+        }
+    }
+
+    @Override
+    public void undo() {
+        Checks.require(this.historyPosition > 0, IllegalStateException.class);
+        this.historyPosition--;
+        this.commands.get(this.historyPosition).unexecute();
+    }
+
+    @Override
+    public void redo() {
+        Checks.require(this.historyPosition < this.commands.size(), IllegalStateException.class);
+        this.commands.get(this.historyPosition).execute();
+        this.historyPosition++;
+    }
+
+    private void addNewCommand(final ProgramCommand command) {
+        if (this.historyPosition < this.commands.size()) {
+            this.commands.subList(this.historyPosition, this.commands.size()).clear();
+        }
+        command.execute();
+        this.commands.add(command);
+        this.historyPosition++;
+    }
+
+    @Override
+    public boolean equals(final Object obj) {
+        return obj instanceof ProgramImpl && this.instructions.equals(((ProgramImpl) obj).getInstructions());
+    }
+}
