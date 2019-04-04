@@ -115,8 +115,22 @@ public class ProgramTest {
         this.program.undo();
         this.program.add(1, new Input());
         // The user shouldn't be able to redo any changes as he modified the program
-        // while back in the history, thus rewriting it
+        // while back in the history, thus rewriting it.
         this.program.redo();
+    }
+
+    @Test(expected = IllegalStateException.class)
+    public void testOverflowHistory() {
+        // The program starts with two actions in its history (i.e. add input and add
+        // output) therefore the test adds 19 more actions and checks the first one can
+        // not be undone trying to undo the changes one time more than allowed.
+        final int historyLayers = 20;
+        for (int i = 0; i < historyLayers - 1; i++) {
+            this.program.add(1, new Input());
+        }
+        for (int i = 0; i < historyLayers + 1; i++) {
+            this.program.undo();
+        }
     }
 
     @Test(expected = IllegalStateException.class)

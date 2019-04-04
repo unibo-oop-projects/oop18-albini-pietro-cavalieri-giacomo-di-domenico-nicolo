@@ -37,7 +37,10 @@ public class ProgramImpl implements Program {
 
     @Override
     public void move(final int from, final int to) {
-        addNewCommand(new MoveCommand(this.instructions, from, to));
+        // A useless action will not be recorded in the history of the program
+        if (from != to) {
+            addNewCommand(new MoveCommand(this.instructions, from, to));
+        }
     }
 
     @Override
