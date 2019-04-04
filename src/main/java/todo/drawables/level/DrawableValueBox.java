@@ -5,37 +5,47 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
+import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator.FreeTypeFontParameter;
 import com.badlogic.gdx.math.Vector2;
 
 import todo.drawables.BaseDrawable;
+import todo.drawables.screens.ResolutionManagerImpl;
 import todo.entities.level.ValueBox;
 
 /**
  * This clas represents a drawable value box.
  */
 public final class DrawableValueBox extends BaseDrawable<ValueBox> {
-
-    private static final float DEFAULT_SIZE = 64;
+    private static final float BOX_SIZE = ResolutionManagerImpl.getInstance()
+                                                               .getScaledRoomAspectRatio()
+                                                               .getValueBoxSize();
 
     private final Texture numberTexture;
     private final Texture letterTexture;
-    private final BitmapFont font;
+    private final BitmapFont boxFont;
 
     public DrawableValueBox(final ValueBox valueBox) {
         super(valueBox);
         this.numberTexture = new Texture(Gdx.files.internal("assets/number-box.png"));
         this.letterTexture = new Texture(Gdx.files.internal("assets/letter-box.png"));
-        this.font = new BitmapFont(Gdx.files.internal("assets/box.fnt"));
+        // Generate the font
+        final FreeTypeFontGenerator fontGenerator = new FreeTypeFontGenerator(
+                Gdx.files.internal("assets/fonts/arial.ttf"));
+        final FreeTypeFontParameter fontParams = new FreeTypeFontParameter();
+        fontParams.size = 32;
+        this.boxFont = fontGenerator.generateFont(fontParams);
+        fontGenerator.dispose();
     }
 
     @Override
     public float getUnscaledWidth() {
-        return DEFAULT_SIZE;
+        return BOX_SIZE;
     }
 
     @Override
     public float getUnscaledHeight() {
-        return DEFAULT_SIZE;
+        return BOX_SIZE;
     }
 
     @Override
@@ -47,8 +57,8 @@ public final class DrawableValueBox extends BaseDrawable<ValueBox> {
     public void onDraw(final SpriteBatch batch, final float deltaTime) {
         final Vector2 pos = getEntity().getPosition();
         super.draw(batch, getCorrectTexture());
-        final GlyphLayout layout = new GlyphLayout(this.font, valueAsString());
-        this.font.draw(batch, layout, pos.x + getWidth() / 2 - layout.width / 2,
+        final GlyphLayout layout = new GlyphLayout(this.boxFont, valueAsString());
+        this.boxFont.draw(batch, layout, pos.x + getWidth() / 2 - layout.width / 2,
                 pos.y + getHeight() / 2 + layout.height / 2);
     }
 
@@ -56,7 +66,7 @@ public final class DrawableValueBox extends BaseDrawable<ValueBox> {
     public void onDestroy() {
         this.numberTexture.dispose();
         this.letterTexture.dispose();
-        this.font.dispose();
+        this.boxFont.dispose();
     }
 
     private Texture getCorrectTexture() {

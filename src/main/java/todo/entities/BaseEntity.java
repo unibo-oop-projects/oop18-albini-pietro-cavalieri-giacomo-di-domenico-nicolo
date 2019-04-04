@@ -21,6 +21,9 @@ public abstract class BaseEntity implements Entity {
     protected BaseEntity() {
         this.id = UniqueIdGenerator.getInstance().next();
         this.parent = Optional.empty();
+        this.position = Vector2.Zero;
+        this.rotation = 0f;
+        this.scale = new Vector2(1f, 1f);
     }
 
     @Override

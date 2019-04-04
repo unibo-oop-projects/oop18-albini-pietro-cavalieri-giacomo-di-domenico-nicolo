@@ -1,5 +1,7 @@
 package todo.entities.level;
 
+import com.badlogic.gdx.math.Vector2;
+
 import todo.entities.EntityVisitor;
 import todo.entities.level.builders.BaseBeltBuilder;
 
@@ -8,8 +10,8 @@ import todo.entities.level.builders.BaseBeltBuilder;
  */
 public final class OutputBeltImpl extends BaseBelt implements OutputBelt {
 
-    private OutputBeltImpl() {
-        super();
+    private OutputBeltImpl(final Vector2 endPosition, final float horizontalBoxMargin, final float verticalBoxMargin) {
+        super(endPosition, horizontalBoxMargin, verticalBoxMargin);
     }
 
     @Override
@@ -28,7 +30,7 @@ public final class OutputBeltImpl extends BaseBelt implements OutputBelt {
     public static final class Builder extends BaseBeltBuilder<Builder, OutputBelt> {
         @Override
         protected OutputBelt callConstructor() {
-            return new OutputBeltImpl();
+            return new OutputBeltImpl(super.getEndPosition(), super.getHorizontalMargin(), super.getVerticalMargin());
         }
     }
 }

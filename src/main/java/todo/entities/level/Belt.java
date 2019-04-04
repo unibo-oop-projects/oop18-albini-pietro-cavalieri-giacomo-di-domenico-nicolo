@@ -25,9 +25,14 @@ public interface Belt extends TaskAcceptingEntity<LoopableTaskManager> {
     Vector2 getEndPosition();
 
     /**
-     * Set the end position of the belt, where the {@link ValueBox} will stop.
-     *
-     * @param end is the end position of the belt
+     * @return the margin between the left border of the {@link ValueBox} and the
+     *         left border of the belt
      */
-    void setEndPosition(Vector2 end);
+    float getHorizontalBoxMargin();
+
+    /**
+     * @return the margin between the lower border of two consecutive
+     *         {@link ValueBox}
+     */
+    float getVerticalBoxMargin();
 }

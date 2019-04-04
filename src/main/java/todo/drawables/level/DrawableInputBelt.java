@@ -13,6 +13,7 @@ public final class DrawableInputBelt extends BaseDrawableBelt<InputBelt> {
      * @param entity is the input belt entity associated with this drawable
      */
     public DrawableInputBelt(final InputBelt entity) {
-        super(entity, ResolutionManagerImpl.getInstance().getScaledRoomAspectRatio().getInputBeltTexture());
+        super(entity,
+                ResolutionManagerImpl.getInstance().getScaledRoomAspectRatio().getInputBeltResolution().getTexture());
     }
 }

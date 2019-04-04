@@ -66,36 +66,19 @@ public interface RoomAspectRatio {
     float getFloorTileSize();
 
     /**
-     * @return the texture region representing the input belt
+     * @return the size of a value box
      */
-    TextureRegion getInputBeltTexture();
+    float getValueBoxSize();
 
     /**
-     * @return the starting position of the input belt
+     * @return the resolution data of the input belt
      */
-    Vector2 getInputBeltFrom();
+    BeltResolution getInputBeltResolution();
 
     /**
-     * @return the end position of the input belt, used to know where to stop the
-     *         value boxes
+     * @return the resolution data of the output belt
      */
-    Vector2 getInputBeltTo();
-
-    /**
-     * @return the texture region representing the output belt
-     */
-    TextureRegion getOutputBeltTexture();
-
-    /**
-     * @return the starting position of the output belt
-     */
-    Vector2 getOutputBeltFrom();
-
-    /**
-     * @return the end position of the output belt, used to know where to stop the
-     *         value boxes
-     */
-    Vector2 getOutputBeltTo();
+    BeltResolution getOutputBeltResolution();
 
     /**
      * Dispose of the loaded textures.

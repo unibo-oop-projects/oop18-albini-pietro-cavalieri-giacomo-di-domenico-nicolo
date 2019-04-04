@@ -19,12 +19,17 @@ import todo.entities.tasks.ParallelLoopableTaskManager;
 public abstract class BaseBelt extends BaseTaskAcceptingEntity<LoopableTaskManager> implements Belt {
     private final LoopableTaskManager manager;
     private final Deque<ValueBox> boxes;
-    private Vector2 endPos;
+    private final Vector2 endPos;
+    private final float horizontalBoxMargin;
+    private final float verticalBoxMargin;
 
-    protected BaseBelt() {
+    protected BaseBelt(final Vector2 endPosition, final float horizontalBoxMargin, final float verticalBoxMargin) {
         super();
         this.manager = new ParallelLoopableTaskManager();
         this.boxes = new LinkedList<>();
+        this.endPos = endPosition;
+        this.horizontalBoxMargin = horizontalBoxMargin;
+        this.verticalBoxMargin = verticalBoxMargin;
     }
 
     @Override
@@ -44,8 +49,13 @@ public abstract class BaseBelt extends BaseTaskAcceptingEntity<LoopableTaskManag
     }
 
     @Override
-    public final void setEndPosition(final Vector2 end) {
-        this.endPos = end;
+    public final float getHorizontalBoxMargin() {
+        return this.horizontalBoxMargin;
+    }
+
+    @Override
+    public final float getVerticalBoxMargin() {
+        return this.verticalBoxMargin;
     }
 
     /**

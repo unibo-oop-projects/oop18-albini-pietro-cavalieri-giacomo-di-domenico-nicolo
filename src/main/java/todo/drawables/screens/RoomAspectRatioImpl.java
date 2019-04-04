@@ -5,12 +5,7 @@ import java.io.InputStream;
 
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
-import javax.xml.xpath.XPath;
-import javax.xml.xpath.XPathConstants;
-import javax.xml.xpath.XPathExpressionException;
-import javax.xml.xpath.XPathFactory;
 
-import org.w3c.dom.Document;
 import org.xml.sax.SAXException;
 
 import com.badlogic.gdx.Gdx;
@@ -19,7 +14,8 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
 
 public class RoomAspectRatioImpl implements RoomAspectRatio {
-    private final Document document;
+    private static final float VALUEBOX_TO_TILE_RATIO = 0.75f;
+    private final XPathDocument document;
     private final TextureAtlas atlas;
     private final int aspectRatioWidth;
     private final int aspectRatioHeight;
@@ -29,12 +25,8 @@ public class RoomAspectRatioImpl implements RoomAspectRatio {
     private final TextureRegion floorTexture;
     private final Vector2 floorPosition;
     private final int floorTileSize;
-    private final TextureRegion inputBeltTexture;
-    private final Vector2 inputBeltFrom;
-    private final Vector2 inputBeltTo;
-    private final TextureRegion outputBeltTexture;
-    private final Vector2 outputBeltFrom;
-    private final Vector2 outputBeltTo;
+    private final BeltResolution inputBeltResolution;
+    private final BeltResolution outputBeltResolution;
 
     public RoomAspectRatioImpl(final String aspectRatioDirectory) {
         // Try and load the manifest: the exceptions are unchecked because they should
@@ -42,7 +34,9 @@ public class RoomAspectRatioImpl implements RoomAspectRatio {
         // user-operated
         try (final InputStream manifestStream = Gdx.files.internal(aspectRatioDirectory + "manifest.xml").read()) {
             try {
-                this.document = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(manifestStream);
+                this.document = new XPathDocument(
+                        DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(manifestStream),
+                        "/roomAspectRatio");
             } catch (final SAXException e) {
                 throw new IllegalStateException("The XML parser has encountered a SAX exception", e);
             } catch (final IOException e) {
@@ -55,22 +49,19 @@ public class RoomAspectRatioImpl implements RoomAspectRatio {
         }
 
         // Populate the fields of the class here, so they can be immutable
-        this.aspectRatioWidth = getIntegerFromXPath("/@widthRatio");
-        this.aspectRatioHeight = getIntegerFromXPath("/@heightRatio");
-        this.originalWidth = getIntegerFromXPath("/@originalWidth");
-        this.originalHeight = getIntegerFromXPath("/@originalHeight");
-        this.floorPosition = getVector2FromXPath("/floor/@x", "/floor/@y");
-        this.floorTileSize = getIntegerFromXPath("/floor/@tileSize");
-        this.inputBeltFrom = getVector2FromXPath("/belts/input/@x", "/belts/input/@fromY");
-        this.inputBeltTo = getVector2FromXPath("/belts/input/@x", "/belts/input/@toY");
-        this.outputBeltFrom = getVector2FromXPath("/belts/output/@x", "/belts/output/@fromY");
-        this.outputBeltTo = getVector2FromXPath("/belts/output/@x", "/belts/output/@toY");
+        this.aspectRatioWidth = this.document.getIntegerFromXPath("/@widthRatio");
+        this.aspectRatioHeight = this.document.getIntegerFromXPath("/@heightRatio");
+        this.originalWidth = this.document.getIntegerFromXPath("/@originalWidth");
+        this.originalHeight = this.document.getIntegerFromXPath("/@originalHeight");
+        this.floorPosition = this.document.getVector2FromXPath("/floor/@x", "/floor/@y");
+        this.floorTileSize = this.document.getIntegerFromXPath("/floor/@tileSize");
         // Load the atlas and the corresponding regions
-        this.atlas = new TextureAtlas(aspectRatioDirectory + getStringFromXPath("/@atlas"));
-        this.wallsTexture = this.atlas.findRegion(getStringFromXPath("/walls/@texture"));
-        this.floorTexture = this.atlas.findRegion(getStringFromXPath("/floor/@texture"));
-        this.inputBeltTexture = this.atlas.findRegion(getStringFromXPath("/belts/input/@texture"));
-        this.outputBeltTexture = this.atlas.findRegion(getStringFromXPath("/belts/output/@texture"));
+        this.atlas = new TextureAtlas(aspectRatioDirectory + this.document.getStringFromXPath("/@atlas"));
+        this.wallsTexture = this.atlas.findRegion(this.document.getStringFromXPath("/walls/@texture"));
+        this.floorTexture = this.atlas.findRegion(this.document.getStringFromXPath("/floor/@texture"));
+        // Load the belts
+        this.inputBeltResolution = new BeltResolutionImpl(this.atlas, this.document, "/belts/input");
+        this.outputBeltResolution = new BeltResolutionImpl(this.atlas, this.document, "/belts/output");
     }
 
     @Override
@@ -124,58 +115,22 @@ public class RoomAspectRatioImpl implements RoomAspectRatio {
     }
 
     @Override
-    public TextureRegion getInputBeltTexture() {
-        return this.inputBeltTexture;
+    public float getValueBoxSize() {
+        return this.floorTileSize * VALUEBOX_TO_TILE_RATIO;
     }
 
     @Override
-    public Vector2 getInputBeltFrom() {
-        return this.inputBeltFrom.cpy();
+    public BeltResolution getInputBeltResolution() {
+        return this.inputBeltResolution;
     }
 
     @Override
-    public Vector2 getInputBeltTo() {
-        return this.inputBeltTo.cpy();
-    }
-
-    @Override
-    public TextureRegion getOutputBeltTexture() {
-        return this.outputBeltTexture;
-    }
-
-    @Override
-    public Vector2 getOutputBeltFrom() {
-        return this.outputBeltFrom.cpy();
-    }
-
-    @Override
-    public Vector2 getOutputBeltTo() {
-        return this.outputBeltTo.cpy();
+    public BeltResolution getOutputBeltResolution() {
+        return this.outputBeltResolution;
     }
 
     @Override
     public void dispose() {
         this.atlas.dispose();
-    }
-
-    private String getStringFromXPath(final String xpath) {
-        final XPath xPath = XPathFactory.newInstance().newXPath();
-        try {
-            return (String) xPath.compile("/roomAspectRatio" + xpath).evaluate(this.document, XPathConstants.STRING);
-        } catch (final XPathExpressionException e) {
-            throw new IllegalStateException(
-                    "An error occurred when parsing the XPath. Is the syntax correct and is the XML correctly formed?",
-                    e);
-        }
-    }
-
-    private int getIntegerFromXPath(final String xpath) {
-        return Integer.parseInt(getStringFromXPath(xpath));
-    }
-
-    private Vector2 getVector2FromXPath(final String xpathX, final String xpathY) {
-        final float x = Float.parseFloat(getStringFromXPath(xpathX));
-        final float y = Float.parseFloat(getStringFromXPath(xpathY));
-        return new Vector2(x, y);
     }
 }

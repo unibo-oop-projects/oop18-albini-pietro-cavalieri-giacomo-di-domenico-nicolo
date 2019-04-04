@@ -14,9 +14,20 @@ import todo.entities.level.Belt;
 public interface BeltBuilder<S extends BeltBuilder<? extends S, E>, E extends Belt> extends EntityBuilder<S, E> {
     /**
      * Set the end position of the belt, where the value boxes will stop.
-     * 
+     *
      * @param endPosition is the end position of the belt
      * @return the builder
      */
     S endPosition(Vector2 endPosition);
+
+    /**
+     * Set the boundaries between the box and the belt, and between two boxes.
+     *
+     * @param boxToBeltHorizontalMargin is the distance between the left border of
+     *            the box and the left border of the belt
+     * @param boxToBoxVerticalMargin is the distance between the lower border of the
+     *            box and the lower border of the next one
+     * @return the builder
+     */
+    S valueBoxBoundaries(float boxToBeltHorizontalMargin, float boxToBoxVerticalMargin);
 }
