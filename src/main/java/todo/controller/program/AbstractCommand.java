@@ -11,8 +11,8 @@ abstract class AbstractCommand implements ProgramCommand {
     private boolean executed;
 
     /**
-     * @param instructions the list of instructions upon which the command will be
-     *            executed is passed as a parameter
+     * @param instructions the {@link List} of {@link Instruction}s upon which the
+     *            {@link ProgramCommand} will be executed changing it
      */
     AbstractCommand(final List<Instruction> instructions) {
         this.instructions = Objects.requireNonNull(instructions);

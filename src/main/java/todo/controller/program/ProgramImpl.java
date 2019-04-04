@@ -16,15 +16,17 @@ import todo.vm.instructions.Instruction;
  * removing one.
  */
 public class ProgramImpl implements Program {
+    private final static int MAX_HISTORY_LAYERS = 20;
+
     private final Set<Class<? extends Instruction>> allowedInstructions;
+    private final List<ProgramCommand> commandsHistory;
     private final List<Instruction> instructions;
-    private final List<ProgramCommand> commands;
     private int historyPosition;
 
     public ProgramImpl(final Set<Class<? extends Instruction>> allowedInstructions) {
         this.allowedInstructions = new LinkedHashSet<>(Objects.requireNonNull(allowedInstructions));
+        this.commandsHistory = new ArrayList<>();
         this.instructions = new ArrayList<>();
-        this.commands = new ArrayList<>();
         this.historyPosition = 0;
     }
 
@@ -68,22 +70,26 @@ public class ProgramImpl implements Program {
     public void undo() {
         Checks.require(this.historyPosition > 0, IllegalStateException.class);
         this.historyPosition--;
-        this.commands.get(this.historyPosition).unexecute();
+        this.commandsHistory.get(this.historyPosition).unexecute();
     }
 
     @Override
     public void redo() {
-        Checks.require(this.historyPosition < this.commands.size(), IllegalStateException.class);
-        this.commands.get(this.historyPosition).execute();
+        Checks.require(this.historyPosition < this.commandsHistory.size(), IllegalStateException.class);
+        this.commandsHistory.get(this.historyPosition).execute();
         this.historyPosition++;
     }
 
     private void addNewCommand(final ProgramCommand command) {
-        if (this.historyPosition < this.commands.size()) {
-            this.commands.subList(this.historyPosition, this.commands.size()).clear();
+        if (this.historyPosition < this.commandsHistory.size()) {
+            this.commandsHistory.subList(this.historyPosition, this.commandsHistory.size()).clear();
+        }
+        if (this.commandsHistory.size() == MAX_HISTORY_LAYERS) {
+            this.commandsHistory.remove(0);
+            this.historyPosition--;
         }
         command.execute();
-        this.commands.add(command);
+        this.commandsHistory.add(command);
         this.historyPosition++;
     }
 
