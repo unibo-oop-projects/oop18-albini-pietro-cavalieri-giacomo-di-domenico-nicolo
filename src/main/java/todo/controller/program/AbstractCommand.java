@@ -14,7 +14,7 @@ abstract class AbstractCommand implements ProgramCommand {
      * @param instructions the list of instructions upon which the command will be
      *            executed is passed as a parameter
      */
-    public AbstractCommand(final List<Instruction> instructions) {
+    AbstractCommand(final List<Instruction> instructions) {
         this.instructions = Objects.requireNonNull(instructions);
         this.executed = false;
     }

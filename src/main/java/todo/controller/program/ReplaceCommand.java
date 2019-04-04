@@ -10,7 +10,7 @@ class ReplaceCommand extends AbstractCommand {
     private final Instruction removed;
     private final int index;
 
-    public ReplaceCommand(final List<Instruction> instructions, final int index, final Instruction instruction) {
+    ReplaceCommand(final List<Instruction> instructions, final int index, final Instruction instruction) {
         super(instructions);
         this.instruction = Objects.requireNonNull(instruction);
         this.removed = instructions.get(index);

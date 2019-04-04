@@ -8,7 +8,7 @@ class MoveCommand extends AbstractCommand {
     private final int from;
     private final int to;
 
-    public MoveCommand(final List<Instruction> instructions, final int from, final int to) {
+    MoveCommand(final List<Instruction> instructions, final int from, final int to) {
         super(instructions);
         this.from = from;
         this.to = to;

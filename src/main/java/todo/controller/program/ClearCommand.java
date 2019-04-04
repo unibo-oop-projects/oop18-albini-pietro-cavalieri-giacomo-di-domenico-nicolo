@@ -8,7 +8,7 @@ import todo.vm.instructions.Instruction;
 class ClearCommand extends AbstractCommand {
     private final List<Instruction> removedInstructions;
 
-    public ClearCommand(final List<Instruction> instructions) {
+    ClearCommand(final List<Instruction> instructions) {
         super(instructions);
         this.removedInstructions = new ArrayList<>(instructions);
     }

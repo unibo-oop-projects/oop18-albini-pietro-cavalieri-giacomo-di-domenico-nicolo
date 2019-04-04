@@ -5,7 +5,7 @@ import java.util.List;
 import todo.vm.instructions.Instruction;
 
 class RemoveCommand extends AddCommand {
-    public RemoveCommand(final List<Instruction> instructions, final int index) {
+    RemoveCommand(final List<Instruction> instructions, final int index) {
         super(instructions, index, instructions.get(index));
     }
 

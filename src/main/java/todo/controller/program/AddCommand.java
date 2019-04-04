@@ -9,7 +9,7 @@ class AddCommand extends AbstractCommand {
     private final Instruction toAdd;
     private final int index;
 
-    public AddCommand(final List<Instruction> instructions, final int index, final Instruction toAdd) {
+    AddCommand(final List<Instruction> instructions, final int index, final Instruction toAdd) {
         super(instructions);
         this.toAdd = Objects.requireNonNull(toAdd);
         this.index = index;
