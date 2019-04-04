@@ -86,7 +86,7 @@ public class AddressableProgramInstructionActorImpl extends BaseInstructionActor
                 listStyle);
         this.addressBox = new SelectBox<>(selectBoxStyle);
         this.addressBox.setMaxListCount(MAX_VISIBLE_ADDRESSES);
-        btn.add(this.addressBox).expand().pad(8f).center().right();
+        btn.add(this.addressBox).expand().pad(8f).width(width / 6).center().right();
         fontGenerator.dispose();
         return btn;
     }
