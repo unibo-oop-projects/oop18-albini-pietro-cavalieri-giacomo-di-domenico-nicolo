@@ -3,14 +3,14 @@ package todo.controller;
 import java.util.List;
 import java.util.Set;
 
-import todo.controller.program.ProgramManager;
+import todo.controller.program.Program;
 import todo.events.EventManager;
 import todo.vm.Value;
 import todo.vm.instructions.Instruction;
 
 /**
  * A LevelController is used to wrap a Level and access its data or modify the
- * current program being written by the user through a {@link ProgramManager}.
+ * current program being written by the user through a {@link Program}.
  */
 public interface LevelController {
     /**
@@ -45,9 +45,9 @@ public interface LevelController {
     ExecutionController start();
 
     /**
-     * @return the {@link ProgramManager} of the program of the current level
+     * @return the {@link Program} of the current level
      */
-    ProgramManager getProgramManager();
+    Program getProgram();
 
     /**
      * @return the {@link EventManager} of the current level

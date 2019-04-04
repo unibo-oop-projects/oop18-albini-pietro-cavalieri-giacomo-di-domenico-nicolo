@@ -12,7 +12,6 @@ import org.junit.Test;
 import todo.vm.Action;
 import todo.vm.Register;
 import todo.vm.Value;
-import todo.vm.printer.DummyPrinterState;
 
 public class InputTest extends BaseInstructionTest {
     @Test

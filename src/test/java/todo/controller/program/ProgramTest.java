@@ -1,75 +1,177 @@
 package todo.controller.program;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
 import java.util.Arrays;
+import java.util.LinkedHashSet;
 import java.util.List;
 
 import org.junit.Before;
 import org.junit.Test;
 
+import todo.vm.instructions.Add;
+import todo.vm.instructions.Decr;
 import todo.vm.instructions.Input;
 import todo.vm.instructions.Instruction;
 import todo.vm.instructions.Output;
 
 public class ProgramTest {
     private final static List<Instruction> BASE_INSTRUCTIONS = Arrays.asList(new Input(), new Output());
-    private Program testProgram;
+    private Program program;
 
     @Before
     public void prepareProgram() {
-        this.testProgram = new Program();
-        appendToProgram(BASE_INSTRUCTIONS, this.testProgram);
-    }
-
-    private void appendToProgram(final List<Instruction> instructions, final Program program) {
-        instructions.forEach(instr -> program.add(program.getInstructions().size(), instr));
+        this.program = new ProgramImpl(new LinkedHashSet<>(Arrays.asList(Input.class, Output.class, Decr.class)));
+        BASE_INSTRUCTIONS.forEach(instr -> this.program.add(this.program.getInstructions().size(), instr));
     }
 
     @Test
     public void testAdd() {
-        assertEquals(BASE_INSTRUCTIONS, this.testProgram.getInstructions());
-        // Testing an "out of bound" insertion that results in appending the element
-        this.testProgram.add(this.testProgram.getInstructions().size(), new Output());
+        assertEquals(BASE_INSTRUCTIONS, this.program.getInstructions());
         // Testing an insertion that results in a shift
-        this.testProgram.add(2, new Input());
-        assertEquals(Arrays.asList(new Input(), new Output(), new Input(), new Output()),
-                this.testProgram.getInstructions());
-    }
-
-    @Test
-    public void testMove() {
-        this.testProgram.move(1, 1);
-        assertEquals(BASE_INSTRUCTIONS, this.testProgram.getInstructions());
-        this.testProgram.move(0, 1);
-        assertEquals(Arrays.asList(new Output(), new Input()), this.testProgram.getInstructions());
-        this.testProgram.move(1, 0);
-        assertEquals(BASE_INSTRUCTIONS, this.testProgram.getInstructions());
+        this.program.add(1, new Decr(1));
+        assertEquals(Arrays.asList(new Input(), new Decr(1), new Output()), this.program.getInstructions());
+        // Testing an "out of bound" insertion that results in appending the element
+        this.program.add(this.program.getInstructions().size(), new Decr(1));
+        assertEquals(Arrays.asList(new Input(), new Decr(1), new Output(), new Decr(1)),
+                this.program.getInstructions());
     }
 
     @Test
     public void testRemove() {
-        this.testProgram.remove(0);
-        assertEquals(Arrays.asList(new Output()), this.testProgram.getInstructions());
+        this.program.remove(1);
+        assertEquals(Arrays.asList(new Input()), this.program.getInstructions());
+        this.program.remove(0);
+        assertTrue(this.program.getInstructions().isEmpty());
+    }
+
+    @Test
+    public void testMove() {
+        this.program.move(0, 1);
+        assertEquals(Arrays.asList(new Output(), new Input()), this.program.getInstructions());
+        this.program.move(1, 0);
+        assertEquals(BASE_INSTRUCTIONS, this.program.getInstructions());
+    }
+
+    @Test
+    public void testReplace() {
+        this.program.replace(0, new Decr(1));
+        this.program.replace(1, new Input());
+        assertEquals(Arrays.asList(new Decr(1), new Input()), this.program.getInstructions());
+    }
+
+    @Test
+    public void testClear() {
+        this.program.clear();
+        assertTrue(this.program.getInstructions().isEmpty());
+    }
+
+    @Test
+    public void testHistoryNavigation() {
+        this.program.undo();
+        this.program.redo();
+        assertEquals(BASE_INSTRUCTIONS, this.program.getInstructions());
+        this.program.clear();
+        this.program.add(0, new Decr(1)); // D
+        this.program.add(1, new Input()); // D I
+        this.program.move(1, 0); // I D
+        this.program.replace(0, new Output()); // O D
+        this.program.remove(0); // D
+        assertEquals(Arrays.asList(new Decr(1)), this.program.getInstructions());
+        // Start undoing the changes
+        this.program.undo();
+        assertEquals(Arrays.asList(new Output(), new Decr(1)), this.program.getInstructions());
+        this.program.undo();
+        assertEquals(Arrays.asList(new Input(), new Decr(1)), this.program.getInstructions());
+        this.program.undo();
+        assertEquals(Arrays.asList(new Decr(1), new Input()), this.program.getInstructions());
+        this.program.undo();
+        assertEquals(Arrays.asList(new Decr(1)), this.program.getInstructions());
+        this.program.undo();
+        assertTrue(this.program.getInstructions().isEmpty());
+        this.program.undo();
+        assertEquals(BASE_INSTRUCTIONS, this.program.getInstructions());
+        this.program.redo();
+        this.program.redo();
+        this.program.redo();
+        assertEquals(Arrays.asList(new Decr(1), new Input()), this.program.getInstructions());
+    }
+
+    @Test
+    public void testNotAllowedAdd() {
+        this.program.add(0, new Add(0));
+        assertEquals(BASE_INSTRUCTIONS, this.program.getInstructions());
+    }
+
+    @Test
+    public void testNotAllowedReplace() {
+        this.program.replace(0, new Add(0));
+        assertEquals(BASE_INSTRUCTIONS, this.program.getInstructions());
+    }
+
+    @Test(expected = IllegalStateException.class)
+    public void testChangeHistory() {
+        this.program.undo();
+        this.program.add(1, new Input());
+        // The user shouldn't be able to redo any changes as he modified the program
+        // while back in the history, thus rewriting it.
+        this.program.redo();
+    }
+
+    @Test(expected = IllegalStateException.class)
+    public void testOverflowHistory() {
+        // The program starts with two actions in its history (i.e. add input and add
+        // output) therefore the test adds 19 more actions and checks the first one can
+        // not be undone trying to undo the changes one time more than allowed.
+        final int historyLayers = 20;
+        for (int i = 0; i < historyLayers - 1; i++) {
+            this.program.add(1, new Input());
+        }
+        for (int i = 0; i < historyLayers + 1; i++) {
+            this.program.undo();
+        }
+    }
+
+    @Test(expected = IllegalStateException.class)
+    public void testWrongUndo() {
+        for (int i = 0; i < 3; i++) {
+            this.program.undo();
+        }
+    }
+
+    @Test(expected = IllegalStateException.class)
+    public void testWrongRedo() {
+        this.program.redo();
     }
 
     @Test(expected = NullPointerException.class)
     public void testNullAdd() {
-        this.testProgram.add(0, null);
+        this.program.add(0, null);
+    }
+
+    @Test(expected = NullPointerException.class)
+    public void testNullReplace() {
+        this.program.replace(0, null);
     }
 
     @Test(expected = IndexOutOfBoundsException.class)
     public void testOutOfBoundMove() {
-        this.testProgram.move(0, -1);
+        this.program.move(0, -1);
+    }
+
+    @Test(expected = IndexOutOfBoundsException.class)
+    public void testOutOfBoundReplace() {
+        this.program.replace(-1, new Input());
     }
 
     @Test(expected = IndexOutOfBoundsException.class)
     public void testOutOfBoundAdd() {
-        this.testProgram.add(-1, new Input());
+        this.program.add(-1, new Input());
     }
 
     @Test(expected = IndexOutOfBoundsException.class)
     public void testOutOfBoundRemove() {
-        this.testProgram.remove(-1);
+        this.program.remove(-1);
     }
 }

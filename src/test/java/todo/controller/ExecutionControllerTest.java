@@ -7,11 +7,12 @@ import static org.junit.Assert.assertTrue;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.IntStream;
 
 import org.junit.Before;
 import org.junit.Test;
 
-import todo.controller.program.ProgramManager;
+import todo.controller.program.Program;
 import todo.events.ExecutionErrorEvent;
 import todo.vm.ActionKind;
 import todo.vm.instructions.Input;
@@ -30,12 +31,12 @@ public class ExecutionControllerTest {
 
     @Before
     public void prepareController() {
-        final ProgramManager pm = this.levelController.getProgramManager();
-        pm.add(0, new Input());
-        pm.add(1, new Output());
-        pm.add(2, new Input());
-        pm.add(3, new Output());
-        pm.add(4, new Output()); // Wrong Instruction to generate an error
+        final Program program = this.levelController.getProgram();
+        program.add(0, new Input());
+        program.add(1, new Output());
+        program.add(2, new Input());
+        program.add(3, new Output());
+        program.add(4, new Output()); // Wrong Instruction to generate an error
         this.executionController = this.levelController.start();
     }
 
@@ -57,6 +58,12 @@ public class ExecutionControllerTest {
     @Test(expected = IllegalStateException.class)
     public void testWrongStep() {
         this.executionController.stop();
+        this.executionController.step();
+    }
+
+    @Test(expected = IllegalStateException.class)
+    public void testWrongStepAfterError() {
+        IntStream.range(0, 5).forEach(i -> this.executionController.step());
         this.executionController.step();
     }
 }
