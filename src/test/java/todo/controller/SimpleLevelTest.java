@@ -14,20 +14,20 @@ import org.junit.Test;
 import todo.controller.program.ProgramManager;
 import todo.events.ExecutionErrorEvent;
 import todo.events.PathologicalInputEvent;
-import todo.events.SuccessfullExecutionEvent;
+import todo.events.SuccessfulExecutionEvent;
 import todo.events.WrongOutputEvent;
 import todo.vm.instructions.Input;
 import todo.vm.instructions.Instruction;
 import todo.vm.instructions.Jump;
 import todo.vm.instructions.Output;
 
-public class TestSimpleLevel {
+public class SimpleLevelTest {
     private final LevelController controller;
     private final List<String> errorsLog;
     private final List<String> successLog;
     private ExecutionController exec;
 
-    public TestSimpleLevel() throws IOException {
+    public SimpleLevelTest() throws IOException {
         this.errorsLog = new ArrayList<>();
         this.successLog = new ArrayList<>();
         this.controller = new ControllerImpl().loadLevel("Mail Room");
@@ -35,7 +35,7 @@ public class TestSimpleLevel {
         this.controller.getEventManager().listen(PathologicalInputEvent.class, e -> this.errorsLog.add(e.getMessage()));
         this.controller.getEventManager().listen(WrongOutputEvent.class, e -> this.errorsLog.add(e.getMessage()));
         this.controller.getEventManager()
-                       .listen(SuccessfullExecutionEvent.class, e -> this.successLog.add(e.getMessage()));
+                       .listen(SuccessfulExecutionEvent.class, e -> this.successLog.add(e.getMessage()));
 
     }
 

@@ -7,6 +7,7 @@ import static org.junit.Assert.assertTrue;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.IntStream;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -57,6 +58,12 @@ public class ExecutionControllerTest {
     @Test(expected = IllegalStateException.class)
     public void testWrongStep() {
         this.executionController.stop();
+        this.executionController.step();
+    }
+
+    @Test(expected = IllegalStateException.class)
+    public void testWrongStepAfterError() {
+        IntStream.range(0, 5).forEach(i -> this.executionController.step());
         this.executionController.step();
     }
 }

@@ -5,7 +5,7 @@ import java.util.Objects;
 
 import todo.events.ExecutionErrorEvent;
 import todo.events.PathologicalInputEvent;
-import todo.events.SuccessfullExecutionEvent;
+import todo.events.SuccessfulExecutionEvent;
 import todo.events.WrongOutputEvent;
 import todo.level.Level;
 import todo.utils.Checks;
@@ -51,6 +51,7 @@ public class ExecutionControllerImpl implements ExecutionController {
             resultingAction = this.userVm.step();
         } catch (final VmRuntimeException e) {
             this.levelController.getEventManager().dispatch(new ExecutionErrorEvent(e.toString()));
+            stop();
             return Action.none();
         }
         // As soon as a step is performed the controller checks whether the output is
@@ -67,6 +68,7 @@ public class ExecutionControllerImpl implements ExecutionController {
     private final void checkOutput() {
         if (!this.correctVm.getOutput().subList(0, this.userVm.getOutput().size()).equals(this.userVm.getOutput())) {
             this.levelController.getEventManager().dispatch(new WrongOutputEvent());
+            stop();
         }
     }
 
@@ -109,7 +111,8 @@ public class ExecutionControllerImpl implements ExecutionController {
             this.minimumInstructionReached = true;
         }
         // At this point the program must be correct
-        this.levelController.getEventManager().dispatch(new SuccessfullExecutionEvent());
+        this.levelController.getEventManager().dispatch(new SuccessfulExecutionEvent());
+        stop();
     }
 
     @Override
