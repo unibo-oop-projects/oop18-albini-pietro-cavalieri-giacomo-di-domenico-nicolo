@@ -1,15 +1,19 @@
 package todo.drawables.level.ui;
 
+import java.util.List;
+import java.util.Objects;
 import java.util.function.Function;
 
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.NinePatch;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator.FreeTypeFontParameter;
-import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.ui.List.ListStyle;
+import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane.ScrollPaneStyle;
+import com.badlogic.gdx.scenes.scene2d.ui.SelectBox;
+import com.badlogic.gdx.scenes.scene2d.ui.SelectBox.SelectBoxStyle;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
-import com.badlogic.gdx.scenes.scene2d.ui.TextButton.TextButtonStyle;
-import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
 
 import todo.vm.instructions.Instruction;
@@ -20,22 +24,27 @@ import todo.vm.instructions.Instruction;
  */
 public class AddressableProgramInstructionActorImpl extends BaseInstructionActor
         implements AddressableProgramInstructionActor {
+    private static final int MAX_VISIBLE_ADDRESSES = 4;
     private Function<Integer, Instruction> instructionFunction;
     private Instruction instruction;
     private int address;
-    private TextButton addressButton;
+    private SelectBox<Integer> addressBox;
+    private final List<Integer> addressSpace;
 
     AddressableProgramInstructionActorImpl(final Function<Integer, Instruction> instructionFunction,
-            final NinePatch image, final String text, final float width, final int defaultAddress) {
+            final NinePatch image, final String text, final float width, final int defaultAddress,
+            final List<Integer> addressSpace) {
         super(instructionFunction.apply(0).getClass(), image, UIConstants.ARIAL_FILE, text, width);
         this.address = defaultAddress;
-        this.instruction = instructionFunction.apply(this.address);
+        this.instruction = Objects.requireNonNull(instructionFunction).apply(this.address);
+        this.addressSpace = Objects.requireNonNull(addressSpace);
+        this.addressBox.setItems(this.addressSpace.toArray(new Integer[0]));
     }
 
     @Override
     public InstructionActor copy() {
         return new AddressableProgramInstructionActorImpl(this.instructionFunction, super.getImage(), super.getText(),
-                super.getWidth(), this.address);
+                super.getWidth(), this.address, this.addressSpace);
     }
 
     @Override
@@ -52,7 +61,7 @@ public class AddressableProgramInstructionActorImpl extends BaseInstructionActor
     public void setMemoryAddress(final int address) {
         this.address = address;
         this.instruction = this.instructionFunction.apply(this.address);
-        this.addressButton.setText(Integer.toString(this.address));
+        this.addressBox.setSelected(this.address);
     }
 
     @Override
@@ -63,20 +72,22 @@ public class AddressableProgramInstructionActorImpl extends BaseInstructionActor
         fontParams.color = Color.BLACK;
         fontParams.size = (int) (width * BaseInstructionActor.WIDTH_HEIGHT_RATIO
                 * BaseInstructionActor.FONT_HEIGHT_RATIO * 0.5f);
+        final BitmapFont font = fontGenerator.generateFont(fontParams);
         // Make the inner image with the address
         final NinePatchDrawable whiteDrawable = new NinePatchDrawable(UIConstants.WHITE_BUTTON_PATCH);
-        final TextButtonStyle parameterStyle = new TextButtonStyle(whiteDrawable, whiteDrawable, whiteDrawable,
-                fontGenerator.generateFont(fontParams));
-        this.addressButton = new TextButton(Integer.toString(this.address), parameterStyle);
-        btn.add(this.addressButton).expand().pad(8f).center().right();
+        final NinePatchDrawable scrollbarDrawable = new NinePatchDrawable(UIConstants.SCROLLBAR_PATCH);
+        final NinePatchDrawable scrollbarKnobDrawable = new NinePatchDrawable(UIConstants.SCROLLBAR_KNOB_PATCH);
+        // Make the select box
+        final ScrollPaneStyle scrollStyle = new ScrollPaneStyle(whiteDrawable, scrollbarDrawable, scrollbarKnobDrawable,
+                scrollbarDrawable, scrollbarKnobDrawable);
+        final ListStyle listStyle = new ListStyle(font, Color.BLUE, Color.BLACK,
+                new NinePatchDrawable(UIConstants.SELECTED_PATCH));
+        final SelectBoxStyle selectBoxStyle = new SelectBoxStyle(font, Color.BLACK, whiteDrawable, scrollStyle,
+                listStyle);
+        this.addressBox = new SelectBox<>(selectBoxStyle);
+        this.addressBox.setMaxListCount(MAX_VISIBLE_ADDRESSES);
+        btn.add(this.addressBox).expand().pad(8f).center().right();
         fontGenerator.dispose();
-        // Add the listener to the button
-        btn.addListener(new ChangeListener() {
-            @Override
-            public void changed(final ChangeEvent event, final Actor actor) {
-                actor.setColor(Color.GRAY);
-            }
-        });
         return btn;
     }
 }

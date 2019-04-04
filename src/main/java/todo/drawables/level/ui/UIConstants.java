@@ -13,7 +13,12 @@ final class UIConstants {
     private static final Texture WHITE_BUTTON_TEXTURE = new Texture(Gdx.files.internal("assets/buttons/white.png"));
     private static final Texture TRANSPARENT_BUTTON_TEXTURE = new Texture(
             Gdx.files.internal("assets/buttons/transparent.png"));
+    private static final Texture SELECTED_BUTTON_TEXTURE = new Texture(
+            Gdx.files.internal("assets/buttons/selected.png"));
+    private static final Texture SCROLLBAR_TEXTURE = new Texture(Gdx.files.internal("assets/buttons/scroll.png"));
+    private static final Texture SCROLLBAR_KNOB_TEXTURE = new Texture(Gdx.files.internal("assets/buttons/knob.png"));
     private static final int BUTTON_PATCH_SIZE = 16;
+    private static final int SCROLL_PATCH_SIZE = 3;
 
     static final NinePatch GREEN_BUTTON_PATCH = new NinePatch(GREEN_BUTTON_TEXTURE, BUTTON_PATCH_SIZE,
             BUTTON_PATCH_SIZE, BUTTON_PATCH_SIZE, BUTTON_PATCH_SIZE);
@@ -27,6 +32,12 @@ final class UIConstants {
             BUTTON_PATCH_SIZE, BUTTON_PATCH_SIZE, BUTTON_PATCH_SIZE);
     static final NinePatch TRANSPARENT_PATCH = new NinePatch(TRANSPARENT_BUTTON_TEXTURE, BUTTON_PATCH_SIZE,
             BUTTON_PATCH_SIZE, BUTTON_PATCH_SIZE, BUTTON_PATCH_SIZE);
+    static final NinePatch SELECTED_PATCH = new NinePatch(SELECTED_BUTTON_TEXTURE, BUTTON_PATCH_SIZE, BUTTON_PATCH_SIZE,
+            BUTTON_PATCH_SIZE, BUTTON_PATCH_SIZE);
+    static final NinePatch SCROLLBAR_PATCH = new NinePatch(SCROLLBAR_TEXTURE, SCROLL_PATCH_SIZE, SCROLL_PATCH_SIZE,
+            SCROLL_PATCH_SIZE, SCROLL_PATCH_SIZE);
+    static final NinePatch SCROLLBAR_KNOB_PATCH = new NinePatch(SCROLLBAR_KNOB_TEXTURE, SCROLL_PATCH_SIZE,
+            SCROLL_PATCH_SIZE, SCROLL_PATCH_SIZE, SCROLL_PATCH_SIZE);
 
     static final FileHandle ARIAL_FILE = Gdx.files.internal("assets/fonts/arial.ttf");
 

@@ -1,5 +1,6 @@
 package todo.drawables.level.ui;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
@@ -34,7 +35,8 @@ public class ProgramUIImpl implements ProgramUI {
         final float uiWidth = Gdx.graphics.getWidth() * UI_TO_SCREEN_WIDTH;
         final InstructionActorStyling instructionStyling = new InstructionActorStylingImpl();
         this.templateFactory = new TemplateInstructionActorFactory(uiWidth / 2, instructionStyling);
-        this.programFactory = new ProgramInstructionActorFactory(uiWidth / 2, instructionStyling);
+        this.programFactory = new ProgramInstructionActorFactory(uiWidth / 2, instructionStyling,
+                Arrays.asList(1, 2, 3, 4, 5, 6, 7, 8, 9));
         // Get the room controller and create the program container
         this.roomController = Objects.requireNonNull(roomController);
         this.programContainer = new ProgramInstructionActorContainerImpl(this::addProgramInstructionActor,
@@ -42,15 +44,16 @@ public class ProgramUIImpl implements ProgramUI {
         // Create the UI
         this.stage = new Stage();
         Gdx.input.setInputProcessor(this.stage);
-
+        // Make the skin for some trivial textures
         final Skin skin = new Skin();
         skin.add("ui-bg", new Texture(Gdx.files.internal("assets/ui-bg.png")));
-        skin.add("placeholder", new Texture(Gdx.files.internal("assets/wall.png")));
-
+        skin.add("play", new Texture(Gdx.files.internal("assets/buttons/play.png")));
+        skin.add("stop", new Texture(Gdx.files.internal("assets/buttons/stop.png")));
+        // Make the drag and drop and the delete zone
         this.dragAndDrop = new DragAndDrop();
-
         final ActorHolder deleteDropZone = new DeleteDropZone(this);
-
+        // Create the main layout table that takes the whole window;
+        // the program UI takes the final third of the window
         final Table table = new Table();
         table.setBounds(0f, 0f, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
         table.add(deleteDropZone.getActor())
@@ -58,11 +61,13 @@ public class ProgramUIImpl implements ProgramUI {
              .height(Gdx.graphics.getHeight())
              .left()
              .grow();
+        // Divide the program UI in two
         final Table innerTable = new Table();
         innerTable.setWidth(uiWidth);
         innerTable.setHeight(Gdx.graphics.getHeight());
         table.add(innerTable).width(uiWidth).height(Gdx.graphics.getHeight()).right().expand();
         innerTable.setBackground(skin.getDrawable("ui-bg"));
+        // Create the commands group, where all the possible instructions are present
         final VerticalGroup commandsGroup = new VerticalGroup();
         commandsGroup.setWidth(uiWidth / 2);
         final List<Class<? extends Instruction>> instructionsOrder = instructionStyling.getInstructionActorOrder();
@@ -73,7 +78,8 @@ public class ProgramUIImpl implements ProgramUI {
             }
         }
         innerTable.add(commandsGroup).width(uiWidth / 2).expand();
-
+        // Create the program group, where the user will drop the instructions to build
+        // the program
         this.programGroup = new VerticalGroup();
         this.firstDropZone = new FirstBoundsDropZone(this, uiWidth / 2, BOUNDS_DROP_ZONE_HEIGHT);
         this.lastDropZone = new LastBoundsDropZone(this, uiWidth / 2, BOUNDS_DROP_ZONE_HEIGHT);

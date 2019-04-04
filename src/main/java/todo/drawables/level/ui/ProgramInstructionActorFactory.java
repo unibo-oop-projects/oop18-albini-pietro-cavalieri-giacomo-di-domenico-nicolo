@@ -2,6 +2,7 @@ package todo.drawables.level.ui;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -25,51 +26,57 @@ import todo.vm.instructions.Sub;
  */
 public class ProgramInstructionActorFactory extends BaseInstructionActorFactory<ProgramInstructionActor> {
     private int currentJumpLabel = 1;
+    private final float width;
+    private final List<Integer> addressSpace;
 
     /**
      * Create a new program instruction actor factory with the given styling.
      *
      * @param width is the width of the generated buttons
      * @param styling is the styling of the buttons
+     * @param addressSpace is a list of possible valid memory addresses
      */
-    public ProgramInstructionActorFactory(final float width, final InstructionActorStyling styling) {
+    public ProgramInstructionActorFactory(final float width, final InstructionActorStyling styling,
+            final List<Integer> addressSpace) {
         super(styling);
-        simple(() -> new Input(), Input.class, width);
-        simple(() -> new Output(), Output.class, width);
-        addressable(a -> new CopyFrom(a), CopyFrom.class, width);
-        addressable(a -> new CopyTo(a), CopyTo.class, width);
-        addressable(a -> new Add(a), Add.class, width);
-        addressable(a -> new Sub(a), Sub.class, width);
-        addressable(a -> new Incr(a), Incr.class, width);
-        addressable(a -> new Decr(a), Decr.class, width);
-        jump(() -> new Jump(), Jump.class, width);
-        jump(() -> new JumpZero(), JumpZero.class, width);
-        jump(() -> new JumpNegative(), JumpNegative.class, width);
+        this.width = width;
+        this.addressSpace = Objects.requireNonNull(addressSpace);
+        simple(() -> new Input(), Input.class);
+        simple(() -> new Output(), Output.class);
+        addressable(a -> new CopyFrom(a), CopyFrom.class);
+        addressable(a -> new CopyTo(a), CopyTo.class);
+        addressable(a -> new Add(a), Add.class);
+        addressable(a -> new Sub(a), Sub.class);
+        addressable(a -> new Incr(a), Incr.class);
+        addressable(a -> new Decr(a), Decr.class);
+        jump(() -> new Jump(), Jump.class);
+        jump(() -> new JumpZero(), JumpZero.class);
+        jump(() -> new JumpNegative(), JumpNegative.class);
     }
 
     private void simple(final Supplier<Instruction> instructionSupplier,
-            final Class<? extends Instruction> instructionClass, final float width) {
+            final Class<? extends Instruction> instructionClass) {
         final Supplier<List<ProgramInstructionActor>> supplier = () -> Arrays.asList(new SimpleProgramInstructionActor(
                 instructionSupplier.get(), super.getStyling().patchFromClass(instructionClass),
-                super.getStyling().nameFromClass(instructionClass), width));
+                super.getStyling().nameFromClass(instructionClass), this.width));
         super.addSupplier(instructionClass, supplier);
     }
 
     private void addressable(final Function<Integer, Instruction> instructionFunction,
-            final Class<? extends Instruction> instructionClass, final float width) {
+            final Class<? extends Instruction> instructionClass) {
         final Supplier<List<ProgramInstructionActor>> supplier = () -> Arrays.asList(
                 new AddressableProgramInstructionActorImpl(instructionFunction,
                         super.getStyling().patchFromClass(instructionClass),
-                        super.getStyling().nameFromClass(instructionClass), width, 0));
+                        super.getStyling().nameFromClass(instructionClass), this.width, 0, this.addressSpace));
         super.addSupplier(instructionClass, supplier);
     }
 
     private void jump(final Supplier<JumpInstruction> instructionSupplier,
-            final Class<? extends JumpInstruction> instructionClass, final float width) {
+            final Class<? extends JumpInstruction> instructionClass) {
         final Supplier<List<ProgramInstructionActor>> supplier = () -> {
             final JumpProgramInstructionActor actor = new JumpProgramInstructionActorImpl(instructionSupplier.get(),
                     super.getStyling().patchFromClass(instructionClass),
-                    super.getStyling().nameFromClass(instructionClass), this.currentJumpLabel++, width);
+                    super.getStyling().nameFromClass(instructionClass), this.currentJumpLabel++, this.width);
             return Arrays.asList(actor, actor.getTarget());
         };
         super.addSupplier(instructionClass, supplier);
