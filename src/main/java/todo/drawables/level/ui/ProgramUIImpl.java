@@ -19,6 +19,7 @@ import todo.vm.instructions.Instruction;
 public class ProgramUIImpl implements ProgramUI {
     private static final float UI_TO_SCREEN_WIDTH = 0.33f;
     private static final float BOUNDS_DROP_ZONE_HEIGHT = 256f;
+    private static final int DRAG_TIME = 50;
 
     private final Stage stage;
     private final VerticalGroup programGroup;
@@ -51,6 +52,7 @@ public class ProgramUIImpl implements ProgramUI {
         skin.add("stop", new Texture(Gdx.files.internal("assets/buttons/stop.png")));
         // Make the drag and drop and the delete zone
         this.dragAndDrop = new DragAndDrop();
+        this.dragAndDrop.setDragTime(DRAG_TIME);
         final ActorHolder deleteDropZone = new DeleteDropZone(this);
         // Create the main layout table that takes the whole window;
         // the program UI takes the final third of the window
