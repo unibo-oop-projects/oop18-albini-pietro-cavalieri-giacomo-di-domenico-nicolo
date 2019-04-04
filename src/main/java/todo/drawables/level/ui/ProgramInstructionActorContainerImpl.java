@@ -22,7 +22,8 @@ public class ProgramInstructionActorContainerImpl implements ProgramInstructionA
     private final Consumer<ProgramInstructionActor> onDelete;
 
     /**
-     * Create a new program instruction actor container.
+     * Create a new program instruction actor container without listeners to the
+     * add/move/delete events.
      */
     public ProgramInstructionActorContainerImpl() {
         this((a, i) -> {

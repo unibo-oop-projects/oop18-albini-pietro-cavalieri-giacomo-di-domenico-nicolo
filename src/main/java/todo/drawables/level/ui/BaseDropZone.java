@@ -14,8 +14,8 @@ import todo.utils.Disposable;
 
 /**
  * Internal use only abstract class for creating some safe drop zones (i.e.
- * expanding the drop zone for the program or adding the "trash" zone, where if
- * an instruction is dropped here it's removed).
+ * expanding the drop zone for the program or adding the "trash" zone, where any
+ * dropped instruction is discarded).
  */
 abstract class BaseDropZone implements Disposable, ActorHolder {
     private final DragAndDrop dragAndDrop;
@@ -25,7 +25,7 @@ abstract class BaseDropZone implements Disposable, ActorHolder {
     /**
      * Create a base drop zone with a transparent image and undefined width and
      * height.
-     * 
+     *
      * @param dragAndDrop is the drag and drop utility of the UI
      */
     public BaseDropZone(final DragAndDrop dragAndDrop) {
@@ -34,7 +34,7 @@ abstract class BaseDropZone implements Disposable, ActorHolder {
 
     /**
      * Create a base drag and drop zone with undefined width and height.
-     * 
+     *
      * @param dragAndDrop is the drag and drop utility of the UI
      * @param image is the image of the zone
      */
@@ -44,7 +44,7 @@ abstract class BaseDropZone implements Disposable, ActorHolder {
 
     /**
      * Create a base drag and drop zone.
-     * 
+     *
      * @param dragAndDrop is the drag and drop utility of the UI
      * @param image is the image of the zone
      * @param width is the width of the zone

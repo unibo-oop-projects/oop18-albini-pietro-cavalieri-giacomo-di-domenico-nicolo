@@ -17,7 +17,6 @@ public class App {
         configuration.setTitle("//TODO");
         configuration.setResizable(false);
         configuration.setFullscreenMode(Lwjgl3ApplicationConfiguration.getDisplayMode());
-        // configuration.setWindowedMode(1600, 900);
         return configuration;
     }
 }

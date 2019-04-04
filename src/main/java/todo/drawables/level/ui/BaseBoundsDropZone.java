@@ -1,6 +1,7 @@
 package todo.drawables.level.ui;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
@@ -27,9 +28,9 @@ abstract class BaseBoundsDropZone extends BaseDropZone {
     public BaseBoundsDropZone(final ProgramUI programUI, final Image image, final float width, final float height,
             final Supplier<Integer> addPositionGetter, final Supplier<Integer> movePositionGetter) {
         super(programUI.getDragAndDrop(), image, width, height);
-        this.programUI = programUI;
-        this.addPositionGetter = addPositionGetter;
-        this.movePositionGetter = movePositionGetter;
+        this.programUI = Objects.requireNonNull(programUI);
+        this.addPositionGetter = Objects.requireNonNull(addPositionGetter);
+        this.movePositionGetter = Objects.requireNonNull(movePositionGetter);
     }
 
     @Override
@@ -61,6 +62,6 @@ abstract class BaseBoundsDropZone extends BaseDropZone {
 
     @Override
     protected Container<Image> buildContainer(final Image image, final float width, final float height) {
-        return new Container<>(image).width(width).height(height);
+        return new Container<>(Objects.requireNonNull(image)).width(width).height(height);
     }
 }
