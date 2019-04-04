@@ -11,7 +11,7 @@ import java.util.List;
 import org.junit.Before;
 import org.junit.Test;
 
-import todo.controller.program.ProgramManager;
+import todo.controller.program.Program;
 import todo.events.ExecutionErrorEvent;
 import todo.events.PathologicalInputEvent;
 import todo.events.SuccessfulExecutionEvent;
@@ -84,12 +84,12 @@ public class SimpleLevelTest {
     }
 
     private void setInstructions(final Instruction... instructions) {
-        final ProgramManager programManager = this.controller.getProgramManager();
-        for (int i = 0; i < programManager.getInstructions().size(); i++) {
-            programManager.remove(i);
+        final Program program = this.controller.getProgram();
+        for (int i = 0; i < program.getInstructions().size(); i++) {
+            program.remove(i);
         }
         for (final Instruction instr : instructions) {
-            programManager.add(programManager.getInstructions().size(), instr);
+            program.add(program.getInstructions().size(), instr);
         }
     }
 }
