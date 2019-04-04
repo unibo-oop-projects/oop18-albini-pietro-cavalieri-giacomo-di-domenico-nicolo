@@ -7,6 +7,7 @@ import com.badlogic.gdx.graphics.g2d.NinePatch;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator.FreeTypeFontParameter;
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.Container;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton.TextButtonStyle;
@@ -55,6 +56,7 @@ public abstract class BaseInstructionActor implements InstructionActor {
         this.button.width(width - PAD_LEFTRIGHT * 2)
                    .height(width * WIDTH_HEIGHT_RATIO)
                    .pad(PAD_UPDOWN, PAD_LEFTRIGHT, PAD_UPDOWN, PAD_LEFTRIGHT);
+        this.button.setTouchable(Touchable.enabled);
         this.button.setDebug(true, true);
         fontGenerator.dispose();
     }
