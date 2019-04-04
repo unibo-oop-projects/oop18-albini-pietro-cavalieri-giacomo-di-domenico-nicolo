@@ -7,7 +7,7 @@ import todo.vm.printer.PrinterState;
  * The copyfrom instruction copies the value from the specified memory address
  * to the hand.
  */
-public class CopyFrom extends BaseInstruction {
+public class CopyFrom extends BaseInstruction implements AddressableInstruction {
     private final int memoryAddress;
 
     public CopyFrom(final int memoryAddress) {
@@ -18,6 +18,11 @@ public class CopyFrom extends BaseInstruction {
     public void buildMicrocode(final MicrocodeBuilder builder) {
         builder.add(new MicroResolveMemoryAddress(this.memoryAddress));
         builder.add(new MicroCopyFrom());
+    }
+
+    @Override
+    public int getMemoryAddress() {
+        return this.memoryAddress;
     }
 
     @Override

@@ -7,7 +7,7 @@ import todo.vm.printer.PrinterState;
  * The sub instruction subtracts the value in the memory address from the value
  * in the hand, storing the result in the hand.
  */
-public class Sub extends BaseInstruction {
+public class Sub extends BaseInstruction implements AddressableInstruction {
     private final int memoryAddress;
 
     public Sub(final int memoryAddress) {
@@ -18,6 +18,11 @@ public class Sub extends BaseInstruction {
     public void buildMicrocode(final MicrocodeBuilder builder) {
         builder.add(new MicroResolveMemoryAddress(this.memoryAddress));
         builder.add(new MicroSub());
+    }
+
+    @Override
+    public int getMemoryAddress() {
+        return this.memoryAddress;
     }
 
     @Override

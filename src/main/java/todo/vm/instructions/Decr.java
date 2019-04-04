@@ -7,7 +7,7 @@ import todo.vm.printer.PrinterState;
  * The decr instruction decrements the content of the provided memory address,
  * copying the result in the hand.
  */
-public class Decr extends BaseInstruction {
+public class Decr extends BaseInstruction implements AddressableInstruction {
     private final int memoryAddress;
 
     public Decr(final int memoryAddress) {
@@ -19,6 +19,11 @@ public class Decr extends BaseInstruction {
         builder.add(new MicroResolveMemoryAddress(this.memoryAddress));
         builder.add(new MicroDecr());
         builder.add(new MicroCopyFrom());
+    }
+
+    @Override
+    public int getMemoryAddress() {
+        return this.memoryAddress;
     }
 
     @Override
