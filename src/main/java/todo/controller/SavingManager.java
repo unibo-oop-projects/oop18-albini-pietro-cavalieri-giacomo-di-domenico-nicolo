@@ -11,6 +11,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 import todo.controller.program.Program;
+import todo.controller.program.ProgramImpl;
 import todo.level.Level;
 import todo.vm.instructions.Instruction;
 import todo.vm.parser.ParserImpl;
@@ -29,19 +30,24 @@ public class SavingManager {
     private SavingManager() {
     }
 
-    public static void saveProgram(final Program programToSave, final String levelName) {
+    public static void saveProgram(final Program programToSave, final Level level) {
+        // If the program passed would not be allowed by the level it is not saved
+        if (!areAllInstructionsAllowed(programToSave.getInstructions(), level)) {
+            return;
+        }
+
         final Printer printer = new PrinterImpl();
         programToSave.getInstructions().stream().map(instr -> (PrintableInstruction) instr).forEach(printer::add);
 
         try (final BufferedWriter writer = new BufferedWriter(
-                new FileWriter(SAVE_DIRECTORY + System.getProperty("file.separator") + levelName))) {
+                new FileWriter(SAVE_DIRECTORY + System.getProperty("file.separator") + level.getTitle()))) {
             writer.write(printer.generate());
         } catch (final IOException e) {
             // TODO: handle
         }
     }
 
-    public static Optional<List<Instruction>> loadProgram(final Level level) {
+    public static Optional<Program> loadProgram(final Level level) {
         final List<String> lines = new ArrayList<>();
         try {
             lines.addAll(Files.readAllLines(
@@ -52,10 +58,12 @@ public class SavingManager {
         final List<Instruction> instructions = new ParserImpl().parse(lines.stream().collect(Collectors.joining("\n")));
         // If the program contains any instruction that is not allowed by the level it
         // will not be loaded
-        if (instructions.stream().anyMatch(instr -> !level.getAllowedInstructions().contains(instr.getClass()))) {
-            return Optional.empty();
-        } else {
-            return Optional.of(instructions);
-        }
+        return areAllInstructionsAllowed(instructions, level)
+                ? Optional.of(new ProgramImpl(instructions, level.getAllowedInstructions()))
+                : Optional.empty();
+    }
+
+    private static boolean areAllInstructionsAllowed(final List<Instruction> instructions, final Level level) {
+        return !instructions.stream().anyMatch(instr -> !level.getAllowedInstructions().contains(instr.getClass()));
     }
 }
