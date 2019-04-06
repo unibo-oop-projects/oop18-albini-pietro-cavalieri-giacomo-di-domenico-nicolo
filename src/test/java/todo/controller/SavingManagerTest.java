@@ -7,7 +7,6 @@ import static org.junit.Assert.assertTrue;
 import java.io.File;
 import java.io.IOException;
 import java.util.Arrays;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -33,8 +32,7 @@ public class SavingManagerTest {
     private final Program program;
 
     public SavingManagerTest() throws IOException {
-        this.program = new ProgramImpl(
-                BASE_INSTRUCTIONS.stream().map(Instruction::getClass).collect(Collectors.toSet()));
+        this.program = createSimpleProgram(BASE_INSTRUCTIONS);
         this.level = new LevelsStorageImpl().getLevel("Mail Room");
         this.savingFile = SAVE_DIRECTORY + System.getProperty("file.separator") + this.level.getTitle();
     }
@@ -51,23 +49,35 @@ public class SavingManagerTest {
     }
 
     @Test
+    public void testOverwriteSave() {
+        SavingManager.saveProgram(this.program, this.level);
+        final Program finalProgram = createSimpleProgram(Arrays.asList(new Input()));
+        SavingManager.saveProgram(finalProgram, this.level);
+        assertTrue(new File(this.savingFile).exists());
+        assertEquals(finalProgram, SavingManager.loadProgram(this.level).get());
+    }
+
+    @Test
     public void testLoad() {
         SavingManager.saveProgram(this.program, this.level);
-        final Program loadedProgram = SavingManager.loadProgram(this.level).get();
-        assertEquals(this.program, loadedProgram);
+        assertEquals(this.program, SavingManager.loadProgram(this.level).get());
+    }
+
+    @Test
+    public void testLoadUnexistingFile() {
+        assertFalse(SavingManager.loadProgram(this.level).isPresent());
     }
 
     @Test
     public void testWrongSave() {
-        final Program wrongProgram = new ProgramImpl(Arrays.asList(new Decr(0)),
-                new LinkedHashSet<>(Arrays.asList(Decr.class)));
+        final Program wrongProgram = createSimpleProgram(Arrays.asList(new Decr(0)));
         SavingManager.saveProgram(wrongProgram, this.level);
         assertFalse(new File(this.savingFile).exists());
     }
 
-    @Test
-    public void testWrongLoad() {
-        final Level testLevel = new ;
+    private Program createSimpleProgram(final List<Instruction> instructionList) {
+        return new ProgramImpl(instructionList,
+                instructionList.stream().map(Instruction::getClass).collect(Collectors.toSet()));
     }
 
 }
