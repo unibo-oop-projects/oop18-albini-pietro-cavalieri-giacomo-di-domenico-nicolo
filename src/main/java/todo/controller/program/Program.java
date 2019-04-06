@@ -1,6 +1,7 @@
 package todo.controller.program;
 
 import java.util.List;
+import java.util.NoSuchElementException;
 
 import todo.vm.instructions.Instruction;
 
@@ -14,6 +15,14 @@ public interface Program {
      * @return the list of instructions currently stored by the program
      */
     List<Instruction> getInstructions();
+
+    /**
+     * @param instruction the {@link Instruction} whose index the user want to know
+     * @return the instruction index in the program
+     * @throws NoSuchElementException if the instruction passed is not in the
+     *             Program
+     */
+    int getInstructionIndex(Instruction instruction);
 
     /**
      * @param from the index of the instruction to be moved
