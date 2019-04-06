@@ -6,7 +6,6 @@ import java.util.Objects;
 import java.util.Set;
 
 import todo.controller.program.Program;
-import todo.controller.program.ProgramImpl;
 import todo.events.EventManager;
 import todo.events.EventManagerImpl;
 import todo.events.ExecutionErrorEvent;
@@ -25,7 +24,7 @@ public class LevelControllerImpl implements LevelController {
     LevelControllerImpl(final Level level) {
         this.eventManager = new EventManagerImpl();
         this.level = Objects.requireNonNull(level);
-        this.program = new ProgramImpl(this.level.getAllowedInstructions());
+        this.program = SavingManager.loadProgram(level);
         this.currentInput = this.level.getInput();
 
         this.eventManager.listen(ExecutionErrorEvent.class, e -> this.currentInput = this.level.getInput());
@@ -55,6 +54,7 @@ public class LevelControllerImpl implements LevelController {
 
     @Override
     public ExecutionController start() {
+        SavingManager.saveProgram(this.program, this.level);
         return new ExecutionControllerImpl(this, this.level);
     }
 
