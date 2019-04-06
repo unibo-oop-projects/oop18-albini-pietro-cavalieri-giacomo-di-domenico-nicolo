@@ -23,7 +23,7 @@ public abstract class BaseParserTest {
     protected final Level parsedLevel = getParsedLevel(getFilePath());
 
     private final Level getParsedLevel(final String pathfile) {
-        try (final ScanResult levelScan = new ClassGraph().whitelistPackages("levels").scan()) {
+        try (final ScanResult levelScan = new ClassGraph().whitelistPaths("assets/levels").scan()) {
             return levelScan.getResourcesWithPath(pathfile)
                             .stream()
                             .map(CheckedFunction.unchecked(r -> r.open()))
