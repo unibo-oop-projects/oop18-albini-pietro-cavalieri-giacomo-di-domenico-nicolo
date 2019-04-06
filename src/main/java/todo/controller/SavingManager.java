@@ -49,6 +49,13 @@ public class SavingManager {
         } catch (final IOException e) {
             return Optional.empty();
         }
-        return Optional.of(new ParserImpl().parse(lines.stream().collect(Collectors.joining("\n"))));
+        final List<Instruction> instructions = new ParserImpl().parse(lines.stream().collect(Collectors.joining("\n")));
+        // If the program contains any instruction that is not allowed by the level it
+        // will not be loaded
+        if (instructions.stream().anyMatch(instr -> !level.getAllowedInstructions().contains(instr.getClass()))) {
+            return Optional.empty();
+        } else {
+            return Optional.of(instructions);
+        }
     }
 }
