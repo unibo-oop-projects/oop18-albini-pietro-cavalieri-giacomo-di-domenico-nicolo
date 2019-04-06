@@ -22,8 +22,8 @@ public class ProgramTest {
 
     @Before
     public void prepareProgram() {
-        this.program = new ProgramImpl(new LinkedHashSet<>(Arrays.asList(Input.class, Output.class, Decr.class)));
-        BASE_INSTRUCTIONS.forEach(instr -> this.program.add(this.program.getInstructions().size(), instr));
+        this.program = new ProgramImpl(BASE_INSTRUCTIONS,
+                new LinkedHashSet<>(Arrays.asList(Input.class, Output.class, Decr.class)));
     }
 
     @Test
@@ -69,9 +69,6 @@ public class ProgramTest {
 
     @Test
     public void testHistoryNavigation() {
-        this.program.undo();
-        this.program.redo();
-        assertEquals(BASE_INSTRUCTIONS, this.program.getInstructions());
         this.program.clear();
         this.program.add(0, new Decr(1)); // D
         this.program.add(1, new Input()); // D I
@@ -112,6 +109,7 @@ public class ProgramTest {
 
     @Test(expected = IllegalStateException.class)
     public void testChangeHistory() {
+        this.program.add(1, new Input());
         this.program.undo();
         this.program.add(1, new Input());
         // The user shouldn't be able to redo any changes as he modified the program
@@ -121,11 +119,8 @@ public class ProgramTest {
 
     @Test(expected = IllegalStateException.class)
     public void testOverflowHistory() {
-        // The program starts with two actions in its history (i.e. add input and add
-        // output) therefore the test adds 19 more actions and checks the first one can
-        // not be undone trying to undo the changes one time more than allowed.
         final int historyLayers = 20;
-        for (int i = 0; i < historyLayers - 1; i++) {
+        for (int i = 0; i < historyLayers; i++) {
             this.program.add(1, new Input());
         }
         for (int i = 0; i < historyLayers + 1; i++) {
@@ -135,9 +130,7 @@ public class ProgramTest {
 
     @Test(expected = IllegalStateException.class)
     public void testWrongUndo() {
-        for (int i = 0; i < 3; i++) {
-            this.program.undo();
-        }
+        this.program.undo();
     }
 
     @Test(expected = IllegalStateException.class)
