@@ -7,7 +7,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 import todo.controller.program.Program;
@@ -47,20 +46,20 @@ public class SavingManager {
         }
     }
 
-    public static Optional<Program> loadProgram(final Level level) {
+    public static Program loadProgram(final Level level) {
         final List<String> lines = new ArrayList<>();
         try {
             lines.addAll(Files.readAllLines(
                     new File(SAVE_DIRECTORY + System.getProperty("file.separator") + level.getTitle()).toPath()));
         } catch (final IOException e) {
-            return Optional.empty();
+            new ProgramImpl(level.getAllowedInstructions());
         }
         final List<Instruction> instructions = new ParserImpl().parse(lines.stream().collect(Collectors.joining("\n")));
         // If the program contains any instruction that is not allowed by the level it
         // will not be loaded
         return areAllInstructionsAllowed(instructions, level)
-                ? Optional.of(new ProgramImpl(instructions, level.getAllowedInstructions()))
-                : Optional.empty();
+                ? new ProgramImpl(instructions, level.getAllowedInstructions())
+                : new ProgramImpl(level.getAllowedInstructions());
     }
 
     private static boolean areAllInstructionsAllowed(final List<Instruction> instructions, final Level level) {

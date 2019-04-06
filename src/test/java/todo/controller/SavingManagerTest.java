@@ -54,18 +54,18 @@ public class SavingManagerTest {
         final Program finalProgram = createSimpleProgram(Arrays.asList(new Input()));
         SavingManager.saveProgram(finalProgram, this.level);
         assertTrue(new File(this.savingFile).exists());
-        assertEquals(finalProgram, SavingManager.loadProgram(this.level).get());
+        assertEquals(finalProgram, SavingManager.loadProgram(this.level));
     }
 
     @Test
     public void testLoad() {
         SavingManager.saveProgram(this.program, this.level);
-        assertEquals(this.program, SavingManager.loadProgram(this.level).get());
+        assertEquals(this.program, SavingManager.loadProgram(this.level));
     }
 
     @Test
     public void testLoadUnexistingFile() {
-        assertFalse(SavingManager.loadProgram(this.level).isPresent());
+        assertTrue(SavingManager.loadProgram(this.level).getInstructions().isEmpty());
     }
 
     @Test
