@@ -36,6 +36,8 @@ abstract class BaseProgramInstructionActor extends BaseInstructionActor implemen
                 payload.setObject(new DragPayload(BaseProgramInstructionActor.this));
                 // Disable the target for this actor while it's dragged around
                 programUI.getDragAndDrop().removeTarget(BaseProgramInstructionActor.this.dragTarget);
+                // Set the drag position to the mouse X and Y relative to the source
+                programUI.getDragAndDrop().setDragActorPosition(width - x, -y);
                 return payload;
             }
 

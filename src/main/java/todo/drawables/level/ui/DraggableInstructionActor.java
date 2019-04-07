@@ -31,6 +31,7 @@ class DraggableInstructionActor implements InstructionActor {
                 final Payload payload = new Payload();
                 payload.setDragActor(DraggableInstructionActor.this.instructionActor.copy().getActor());
                 payload.setObject(new DragPayload(instructionSupplier.get()));
+                programUI.getDragAndDrop().setDragActorPosition(0f, 0f);
                 return payload;
             }
         };
