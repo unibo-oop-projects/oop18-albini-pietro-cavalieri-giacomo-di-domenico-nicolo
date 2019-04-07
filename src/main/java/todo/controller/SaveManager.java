@@ -54,7 +54,7 @@ public class SaveManager {
                 new FileWriter(SAVE_DIRECTORY + System.getProperty("file.separator") + level.getTitle()))) {
             writer.write(printer.generate());
         } catch (final IOException e) {
-            // TODO: handle
+            // If an exception occurs the level will not be saved
         }
     }
 
@@ -77,6 +77,7 @@ public class SaveManager {
             lines.addAll(Files.readAllLines(
                     new File(SAVE_DIRECTORY + System.getProperty("file.separator") + level.getTitle()).toPath()));
         } catch (final IOException e) {
+            // If an exception occurs it return an empty Program
             new ProgramImpl(level.getAllowedInstructions());
         }
         final List<Instruction> instructions = new ParserImpl().parse(lines.stream().collect(Collectors.joining("\n")));
