@@ -3,9 +3,8 @@ package todo.drawables.level.ui;
 import java.util.Objects;
 
 import com.badlogic.gdx.files.FileHandle;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.NinePatch;
-import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
-import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator.FreeTypeFontParameter;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.Container;
@@ -42,13 +41,13 @@ public abstract class BaseInstructionActor implements InstructionActor {
         this.width = width;
 
         // Load the font file and size it accordingly
-        final FreeTypeFontGenerator fontGenerator = new FreeTypeFontGenerator(fontFile);
-        final FreeTypeFontParameter fontParams = new FreeTypeFontParameter();
-        fontParams.size = (int) (width * WIDTH_HEIGHT_RATIO * FONT_HEIGHT_RATIO);
+        // Use the cache with the tuple (font file, size) and try to get a match;
+        // if the bitmap font is not present, generate and cache it
+        final int fontHeight = (int) (width * WIDTH_HEIGHT_RATIO * FONT_HEIGHT_RATIO);
+        final BitmapFont font = FontCache.get(fontFile, fontHeight);
 
         final NinePatchDrawable drawable = new NinePatchDrawable(image);
-        final TextButtonStyle style = new TextButtonStyle(drawable, drawable, drawable,
-                fontGenerator.generateFont(fontParams));
+        final TextButtonStyle style = new TextButtonStyle(drawable, drawable, drawable, font);
         // Make the button and size it
         final TextButton button = additionalBuild(new TextButton(text, style), width);
         // Change the button according to the strategy
@@ -58,7 +57,6 @@ public abstract class BaseInstructionActor implements InstructionActor {
                    .pad(PAD_UPDOWN, PAD_LEFTRIGHT, PAD_UPDOWN, PAD_LEFTRIGHT);
         this.button.setTouchable(Touchable.enabled);
         this.button.setDebug(true, true);
-        fontGenerator.dispose();
     }
 
     @Override
