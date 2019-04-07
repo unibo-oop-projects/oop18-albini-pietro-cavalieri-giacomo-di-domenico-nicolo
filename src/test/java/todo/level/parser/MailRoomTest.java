@@ -15,7 +15,7 @@ import todo.vm.instructions.JumpInstruction;
 import todo.vm.instructions.Output;
 
 public class MailRoomTest extends BaseParserTest {
-    private static final String FILE_PATH = "levels/MailRoom.xml";
+    private static final String FILE_PATH = "assets/levels/MailRoom.xml";
     private JumpInstruction mainLoop;
 
     @Before

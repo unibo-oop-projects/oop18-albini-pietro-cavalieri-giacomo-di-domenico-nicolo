@@ -25,7 +25,7 @@ public class LevelsStorageImpl implements LevelsStorage {
     private final Map<String, Level> levels;
 
     public LevelsStorageImpl() throws IOException {
-        try (final ScanResult levelsScan = new ClassGraph().whitelistPackages("levels").scan()) {
+        try (final ScanResult levelsScan = new ClassGraph().whitelistPackages("assets/levels").scan()) {
             this.levels = levelsScan.getAllResources()
                                     .stream()
                                     .map(CheckedFunction.unchecked(r -> r.open()))
