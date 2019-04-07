@@ -4,8 +4,10 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import todo.utils.Checks;
 import todo.vm.instructions.Instruction;
@@ -41,6 +43,16 @@ public class ProgramImpl implements Program {
     @Override
     public List<Instruction> getInstructions() {
         return Collections.unmodifiableList(this.instructions);
+    }
+
+    @Override
+    public int getInstructionIndex(final Instruction instruction) {
+        final int index = this.instructions.stream()
+                                           .map(Instruction::getId)
+                                           .collect(Collectors.toList())
+                                           .indexOf(instruction.getId());
+        Checks.require(index != -1, NoSuchElementException.class);
+        return index;
     }
 
     @Override

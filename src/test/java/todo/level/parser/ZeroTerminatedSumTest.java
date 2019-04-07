@@ -24,7 +24,7 @@ import todo.vm.instructions.Output;
 import todo.vm.instructions.Sub;
 
 public class ZeroTerminatedSumTest extends BaseParserTest {
-    private static final String FILE_PATH = "levels/ZeroTerminatedSum.xml";
+    private static final String FILE_PATH = "assets/levels/ZeroTerminatedSum.xml";
 
     private JumpInstruction goToInput;
     private JumpInstruction inputZero;

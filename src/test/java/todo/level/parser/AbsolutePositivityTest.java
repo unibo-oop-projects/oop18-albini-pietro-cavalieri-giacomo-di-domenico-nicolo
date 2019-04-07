@@ -21,7 +21,7 @@ import todo.vm.instructions.Output;
 import todo.vm.instructions.Sub;
 
 public class AbsolutePositivityTest extends BaseParserTest {
-    private static final String FILE_PATH = "levels/AbsolutePositivity.xml";
+    private static final String FILE_PATH = "assets/levels/AbsolutePositivity.xml";
 
     private JumpInstruction goToInput;
     private JumpInstruction ifPositive;

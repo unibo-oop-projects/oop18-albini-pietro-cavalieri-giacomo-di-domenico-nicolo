@@ -6,6 +6,7 @@ import static org.junit.Assert.assertTrue;
 import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.NoSuchElementException;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -24,6 +25,12 @@ public class ProgramTest {
     public void prepareProgram() {
         this.program = new ProgramImpl(BASE_INSTRUCTIONS,
                 new LinkedHashSet<>(Arrays.asList(Input.class, Output.class, Decr.class)));
+    }
+
+    @Test
+    public void testGetIndex() {
+        assertEquals(0, this.program.getInstructionIndex(BASE_INSTRUCTIONS.get(0)));
+        assertEquals(1, this.program.getInstructionIndex(BASE_INSTRUCTIONS.get(1)));
     }
 
     @Test
@@ -105,6 +112,13 @@ public class ProgramTest {
     public void testNotAllowedReplace() {
         this.program.replace(0, new Add(0));
         assertEquals(BASE_INSTRUCTIONS, this.program.getInstructions());
+    }
+
+    @Test(expected = NoSuchElementException.class)
+    public void testGetWrongIndex() {
+        // As the indexing with the getIndex method if called with a different
+        // instruction but with the same type should throw an exception
+        this.program.getInstructionIndex(new Input());
     }
 
     @Test(expected = IllegalStateException.class)
