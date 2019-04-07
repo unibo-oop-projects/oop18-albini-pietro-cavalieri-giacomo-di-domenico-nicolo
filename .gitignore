@@ -7,3 +7,6 @@
 
 #
 .DS_Store
+
+# Game stuff
+/.todo-debug

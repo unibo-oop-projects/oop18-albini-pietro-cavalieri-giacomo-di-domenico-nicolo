@@ -1,8 +1,10 @@
 package todo.launcher;
 
+import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import todo.launcher.platforms.Platform;
 import todo.launcher.platforms.PlatformRegistry;
@@ -13,6 +15,7 @@ import todo.launcher.platforms.PlatformRegistry;
  */
 public class Launcher {
     private final static String TO_LAUNCH = "todo.App";
+    private final static String DEBUG_FILE_NAME = ".todo-debug";
 
     public static void main(final String[] args) {
         int exitValue;
@@ -41,6 +44,15 @@ public class Launcher {
         args.add(System.getProperty("java.class.path"));
         platform.getCommandLineFlags().forEach(args::add);
         args.add(TO_LAUNCH);
-        return new ProcessBuilder(args).inheritIO();
+        final ProcessBuilder builder = new ProcessBuilder(args);
+        final Map<String, String> env = builder.environment();
+        if (!env.containsKey("TODO_DEBUG") && isDebugModeEnabled()) {
+            env.put("TODO_DEBUG", "1");
+        }
+        return builder.inheritIO();
+    }
+
+    private static boolean isDebugModeEnabled() {
+        return new File(DEBUG_FILE_NAME).exists();
     }
 }
