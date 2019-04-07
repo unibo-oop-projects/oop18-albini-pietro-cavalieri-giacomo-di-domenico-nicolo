@@ -9,4 +9,9 @@ public interface JumpProgramInstructionActor extends ProgramInstructionActor {
      * @return the target button of the jump
      */
     ProgramInstructionActor getTarget();
+
+    /**
+     * @return the label of the jump
+     */
+    int getLabel();
 }

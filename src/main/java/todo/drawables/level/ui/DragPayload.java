@@ -6,20 +6,24 @@ import java.util.Optional;
 import todo.vm.instructions.Instruction;
 
 class DragPayload {
-    private final Optional<ProgramInstructionActor> programActor;
-    private final Class<? extends Instruction> instructionClass;
+    private final Optional<ProgramInstructionActor> programInstructionActor;
+    private final Instruction instruction;
 
-    public DragPayload(final Class<? extends Instruction> instructionClass,
-            final Optional<ProgramInstructionActor> programActor) {
-        this.programActor = Objects.requireNonNull(programActor);
-        this.instructionClass = Objects.requireNonNull(instructionClass);
+    public DragPayload(final ProgramInstructionActor programInstructionActor) {
+        this.programInstructionActor = Optional.of(programInstructionActor);
+        this.instruction = programInstructionActor.getInstruction();
     }
 
-    public Optional<ProgramInstructionActor> getProgramActor() {
-        return this.programActor;
+    public DragPayload(final Instruction instruction) {
+        this.instruction = Objects.requireNonNull(instruction);
+        this.programInstructionActor = Optional.empty();
     }
 
-    public Class<? extends Instruction> getInstructionClass() {
-        return this.instructionClass;
+    public Instruction getInstruction() {
+        return this.instruction;
+    }
+
+    public Optional<ProgramInstructionActor> getProgramInstructionActor() {
+        return this.programInstructionActor;
     }
 }

@@ -12,7 +12,7 @@ public interface AddressableProgramInstructionActor extends ProgramInstructionAc
 
     /**
      * Se the address to the specified one.
-     * 
+     *
      * @param address is the new memory address
      */
     void setMemoryAddress(int address);
