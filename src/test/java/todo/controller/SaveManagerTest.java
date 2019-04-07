@@ -20,11 +20,13 @@ import todo.vm.instructions.Instruction;
 import todo.vm.instructions.Output;
 
 public class SaveManagerTest extends AbstractFileSavingTest {
+    private final static String LEVEL_TITLE = "Mail Room";
     private final static List<Instruction> BASE_INSTRUCTIONS = Arrays.asList(new Input(), new Output());
+
     private final Program program;
 
     public SaveManagerTest() throws IOException {
-        super("Mail Room");
+        super(LEVEL_TITLE);
         this.program = createSimpleProgram(BASE_INSTRUCTIONS);
     }
 
