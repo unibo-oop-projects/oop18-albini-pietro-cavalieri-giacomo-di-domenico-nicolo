@@ -35,6 +35,7 @@ public class LevelParserImpl implements LevelParser {
     private static final String TITLE_NODE = "title";
     private static final String DESCRIPTION_NODE = "description";
     private static final String MEMORY_ADDRESS_COUNT_NODE = "memoryAddresses";
+    private static final String PROGRESSIVE_NUMBER_NODE = "progressiveNumber";
     private static final String INPUT_GENERATOR_NODE = "inputGenerator";
     private static final String ADDRESSES_VALUES_NODE = "addressesValues";
     private static final String ALLOWED_INSTRUCTIONS_NODE = "allowedInstructions";
@@ -81,6 +82,7 @@ public class LevelParserImpl implements LevelParser {
         parseTag(TITLE_NODE, this.builder::setTitle);
         parseTag(MEMORY_ADDRESS_COUNT_NODE, n -> this.builder.setMemoryAddressesCount(Integer.parseInt(n)));
         parseTag(DESCRIPTION_NODE, this.builder::setDescription);
+        parseTag(PROGRESSIVE_NUMBER_NODE, n -> this.builder.setNumber(Integer.parseInt(n)));
     }
 
     private void parseTag(final String parameter, final Consumer<String> setter) {

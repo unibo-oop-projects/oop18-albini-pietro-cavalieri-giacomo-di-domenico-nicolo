@@ -22,6 +22,11 @@ public interface Level {
     List<Value> getMemoryAddresses();
 
     /**
+     * @return the number of this level
+     */
+    int getProgressiveNumber();
+
+    /**
      * @return a description for this level, with the task to be completed
      */
     String getDescription();
