@@ -46,10 +46,6 @@ public class SimpleLevelTest extends AbstractFileSavingTest {
         this.successLog.clear();
     }
 
-    @Override
-    protected void onAfter() {
-    }
-
     @Test
     public void testCorrectProgram() {
         final Jump jump = new Jump();

@@ -42,10 +42,6 @@ public class ExecutionControllerTest extends AbstractFileSavingTest {
         this.executionController = this.levelController.start();
     }
 
-    @Override
-    protected void onAfter() {
-    }
-
     @Test
     public void testStep() {
         assertFalse(this.executionController.hasFinished());

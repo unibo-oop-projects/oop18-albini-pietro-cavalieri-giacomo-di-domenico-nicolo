@@ -33,7 +33,9 @@ public abstract class AbstractFileSavingTest {
         onBefore();
     }
 
-    protected abstract void onBefore();
+    protected void onBefore() {
+
+    }
 
     @After
     public final void restoreProgram() {
@@ -41,5 +43,7 @@ public abstract class AbstractFileSavingTest {
         onAfter();
     }
 
-    protected abstract void onAfter();
+    protected void onAfter() {
+
+    }
 }

@@ -30,14 +30,6 @@ public class SaveManagerTest extends AbstractFileSavingTest {
         this.program = createSimpleProgram(BASE_INSTRUCTIONS);
     }
 
-    @Override
-    protected void onBefore() {
-    }
-
-    @Override
-    protected void onAfter() {
-    }
-
     @Test
     public void testSave() {
         SaveManager.saveProgram(this.program, this.level);
