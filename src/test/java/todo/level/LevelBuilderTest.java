@@ -59,16 +59,7 @@ public class LevelBuilderTest {
 
     @Test(expected = IllegalStateException.class)
     public void testNullExceptionOnSolution() {
-        new LevelBuilder().setNumber(1).addAllowedInstruction(new Output().getClass()).build();
-    }
-
-    @Test(expected = IllegalStateException.class)
-    public void testMultipleAllowedInstruction() {
-        new LevelBuilder().setNumber(1)
-                          .addToSolution(new Input())
-                          .addAllowedInstruction(Input.class)
-                          .addAllowedInstruction(Input.class)
-                          .build();
+        new LevelBuilder().setNumber(1).addAllowedInstruction(Output.class).build();
     }
 
     @Test(expected = IllegalStateException.class)
