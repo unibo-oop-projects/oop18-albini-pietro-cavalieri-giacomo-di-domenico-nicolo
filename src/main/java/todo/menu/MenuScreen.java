@@ -31,9 +31,9 @@ import todo.level.Level;
 
 public class MenuScreen implements Screen {
     private static final String MENU_BACKGROUND_FILE = "assets/rooms/memory-area-fill.png";
-    private static final String SETTINGS_LOGO_FILE = "assets/settings-logo.png";
-    private static final String UP_ARROW_FILE = "assets/up-arrow.png";
-    private static final String LEVEL_BUTTON_FILE = "assets/level-button.png";
+    private static final String SETTINGS_LOGO_FILE = "assets/menu/settings-logo.png";
+    private static final String UP_ARROW_FILE = "assets/menu/up-arrow.png";
+    private static final String LEVEL_BUTTON_FILE = "assets/menu/level-button.png";
     private static final String GAME_TITLE = "//TODO";
     private static final String SETTINGS_TITLE = "Settings";
     private static final String JOYSTIX_FONT_FILE = "assets/fonts/joystix.ttf";
@@ -41,15 +41,24 @@ public class MenuScreen implements Screen {
     private static final int NINEPATCH_MEASURE = 16;
 
     private final Stage stage;
+    private final Texture arrowTexture;
+    private final Texture backgroundTexture;
+    private final Texture levelButtonTexture;
+    private final Texture settingsTexture;
 
     public MenuScreen(final Game game, final Set<Level> levels) {
-        final MenuObserver observer = new MenuObserverImpl();
         this.stage = new Stage();
+        this.arrowTexture = new Texture(Gdx.files.internal(UP_ARROW_FILE));
+        this.backgroundTexture = new Texture(Gdx.files.internal(MENU_BACKGROUND_FILE));
+        this.levelButtonTexture = new Texture(Gdx.files.internal(LEVEL_BUTTON_FILE));
+        this.settingsTexture = new Texture(Gdx.files.internal(SETTINGS_LOGO_FILE));
+
+        final MenuObserver observer = new MenuObserverImpl();
         Gdx.input.setInputProcessor(this.stage);
 
         final Table mainTable = new Table();
         final Skin skin = new Skin();
-        skin.add("menu-background", new Texture(Gdx.files.internal(MENU_BACKGROUND_FILE)));
+        skin.add("menu-background", this.backgroundTexture);
         mainTable.setBackground(skin.getDrawable("menu-background"));
         mainTable.defaults().pad(10F);
         mainTable.setFillParent(true);
@@ -60,6 +69,7 @@ public class MenuScreen implements Screen {
         final Table levelsTable = new Table();
         final ScrollPane scrollPane = new ScrollPane(levelsTable);
 
+        final Texture arrowTexture = new Texture(Gdx.files.internal(UP_ARROW_FILE));
         levels.stream()
               .sorted((x, y) -> Integer.compare(y.getProgressiveNumber(), x.getProgressiveNumber()))
               .forEach(lev -> {
@@ -75,7 +85,7 @@ public class MenuScreen implements Screen {
                   levelsTable.add(new Label(lev.getTitle(), labelStyleFromFont(JOYSTIX_FONT_FILE, Color.BLACK, 20)));
                   levelsTable.row();
                   if (lev.getProgressiveNumber() != 1) {
-                      levelsTable.add(new Image(new Texture(Gdx.files.internal(UP_ARROW_FILE)))).left().padLeft(5);
+                      levelsTable.add(new Image(arrowTexture)).left().padLeft(5);
                       levelsTable.row();
                   }
               });
@@ -84,8 +94,7 @@ public class MenuScreen implements Screen {
         settingsTable.add(new Label(SETTINGS_TITLE, labelStyleFromFont(JOYSTIX_FONT_FILE, Color.BLACK, 10)));
         settingsTable.row();
         // Generate the settings button
-        final Texture settingsImage = new Texture(Gdx.files.internal(SETTINGS_LOGO_FILE));
-        final NinePatch settingsPatch = new NinePatch(settingsImage, NINEPATCH_MEASURE, NINEPATCH_MEASURE,
+        final NinePatch settingsPatch = new NinePatch(this.settingsTexture, NINEPATCH_MEASURE, NINEPATCH_MEASURE,
                 NINEPATCH_MEASURE, NINEPATCH_MEASURE);
         final NinePatchDrawable settingsDrawable = new NinePatchDrawable(settingsPatch);
         final ImageButton settings = new ImageButton(settingsDrawable);
@@ -121,18 +130,19 @@ public class MenuScreen implements Screen {
         return style;
     }
 
-    private BitmapFont generateFont(final String font, final Color color, final int size) {
-        final FreeTypeFontGenerator generator = new FreeTypeFontGenerator(Gdx.files.internal(font));
+    private BitmapFont generateFont(final String fontName, final Color color, final int size) {
+        final FreeTypeFontGenerator generator = new FreeTypeFontGenerator(Gdx.files.internal(fontName));
         final FreeTypeFontParameter parameter = new FreeTypeFontParameter();
         parameter.color = color;
         parameter.size = size;
-        return generator.generateFont(parameter);
+        final BitmapFont font = generator.generateFont(parameter);
+        generator.dispose();
+        return font;
     }
 
     private TextButton fromLevelToButton(final Level level) {
-        final Texture levelImage = new Texture(Gdx.files.internal(LEVEL_BUTTON_FILE));
-        final NinePatch levelPatch = new NinePatch(levelImage, NINEPATCH_MEASURE, NINEPATCH_MEASURE, NINEPATCH_MEASURE,
-                NINEPATCH_MEASURE);
+        final NinePatch levelPatch = new NinePatch(this.levelButtonTexture, NINEPATCH_MEASURE, NINEPATCH_MEASURE,
+                NINEPATCH_MEASURE, NINEPATCH_MEASURE);
         final NinePatchDrawable levelDrawable = new NinePatchDrawable(levelPatch);
         final TextButtonStyle numbersStyle = new TextButtonStyle(levelDrawable, levelDrawable, levelDrawable,
                 generateFont(ARIAL_BOLD_FONT_FILE, Color.BLACK, 16));
@@ -165,8 +175,10 @@ public class MenuScreen implements Screen {
 
     @Override
     public void dispose() {
-        // TODO Auto-generated method stub
-
+        this.arrowTexture.dispose();
+        this.backgroundTexture.dispose();
+        this.levelButtonTexture.dispose();
+        this.settingsTexture.dispose();
     }
 
     @Override
