@@ -13,6 +13,10 @@ import com.badlogic.gdx.scenes.scene2d.utils.DragAndDrop.Target;
 
 import todo.vm.instructions.Instruction;
 
+/**
+ * This abstract class models a base {@link ProgramInstructionActor} that can be
+ * dragged and dropped.
+ */
 abstract class BaseProgramInstructionActor extends BaseInstructionActor implements ProgramInstructionActor {
     private Instruction instruction;
     private ProgramUI programUI;
@@ -30,6 +34,8 @@ abstract class BaseProgramInstructionActor extends BaseInstructionActor implemen
                 final Payload payload = new Payload();
                 payload.setDragActor(BaseProgramInstructionActor.this.getActor());
                 payload.setObject(new DragPayload(BaseProgramInstructionActor.this));
+                // Disable the target for this actor while it's dragged around
+                programUI.getDragAndDrop().removeTarget(BaseProgramInstructionActor.this.dragTarget);
                 return payload;
             }
 
@@ -37,6 +43,8 @@ abstract class BaseProgramInstructionActor extends BaseInstructionActor implemen
             public void dragStop(final InputEvent event, final float x, final float y, final int pointer,
                     final Payload payload, final Target target) {
                 final DragPayload dragPayload = (DragPayload) payload.getObject();
+                // Reenable the target for this actor while it's dragged around
+                programUI.getDragAndDrop().addTarget(BaseProgramInstructionActor.this.dragTarget);
                 // If the drop target is not valid, the parameter is set to null
                 if (target == null) {
                     // Delete the program actor if the target is not valid
@@ -57,13 +65,14 @@ abstract class BaseProgramInstructionActor extends BaseInstructionActor implemen
             public void drop(final Source source, final Payload payload, final float x, final float y,
                     final int pointer) {
                 final DragPayload dragPayload = (DragPayload) payload.getObject();
-                final int targetPosition = BaseProgramInstructionActor.this.programUI.getProgramInstructionActorContainer()
-                                                                                     .getPosition(
-                                                                                             BaseProgramInstructionActor.this);
+                final int targetPosition = programUI.getProgramInstructionActorContainer()
+                                                    .getPosition(BaseProgramInstructionActor.this);
                 if (dragPayload.getProgramInstructionActor().isPresent()) {
                     // Move
                     final int sourcePosition = programUI.getProgramInstructionActorContainer()
                                                         .getPosition(dragPayload.getProgramInstructionActor().get());
+                    System.out.println("Moved " + dragPayload.getProgramInstructionActor() + " from " + sourcePosition
+                            + " over " + BaseProgramInstructionActor.this + " to " + targetPosition);
                     // If the target position is after the source position, we have to compensate
                     // the index to move the source actor in the right place
                     programUI.getProgramInstructionActorContainer()

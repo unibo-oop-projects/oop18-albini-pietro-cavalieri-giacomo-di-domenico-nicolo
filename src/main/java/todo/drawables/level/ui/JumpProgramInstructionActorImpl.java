@@ -4,8 +4,7 @@ import com.badlogic.gdx.graphics.g2d.NinePatch;
 
 import todo.vm.instructions.JumpInstruction;
 
-public class JumpProgramInstructionActorImpl extends BaseProgramInstructionActor
-        implements JumpProgramInstructionActor {
+class JumpProgramInstructionActorImpl extends BaseProgramInstructionActor implements JumpProgramInstructionActor {
     private static final String LABEL_FORMAT = "[%d]";
     private static final String INSTRUCTION_WITH_LABEL_FORMAT = "%s " + LABEL_FORMAT;
     private final int label;

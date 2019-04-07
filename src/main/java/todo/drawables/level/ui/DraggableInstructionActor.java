@@ -10,7 +10,11 @@ import com.badlogic.gdx.scenes.scene2d.utils.DragAndDrop.Source;
 
 import todo.vm.instructions.Instruction;
 
-public class DraggableInstructionActor implements InstructionActor {
+/**
+ * This class is a decorator for a generic instruction actor that is only a drag
+ * source (not a target). Useful for managing the template instruction actors.
+ */
+class DraggableInstructionActor implements InstructionActor {
     private InstructionActor instructionActor;
     private ProgramUI programUI;
     private Supplier<Instruction> instructionSupplier;

@@ -38,6 +38,7 @@ public class LabelsGeneratorImpl implements LabelsGenerator {
     @Override
     public void reset() {
         this.current = 0;
+        this.firstElementsIterator = this.firstElements.iterator();
     }
 
     @Override

@@ -5,6 +5,12 @@ import java.util.Optional;
 
 import todo.vm.instructions.Instruction;
 
+/**
+ * This internal use only class is used to send information to the drop target
+ * of a button; it holds the instruction to be added/moved/deleted to the
+ * program and its representation as a {@link ProgramInstructionActor} if
+ * present.
+ */
 class DragPayload {
     private final Optional<ProgramInstructionActor> programInstructionActor;
     private final Instruction instruction;

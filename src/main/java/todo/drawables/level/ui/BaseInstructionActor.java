@@ -19,7 +19,7 @@ import todo.vm.instructions.Instruction;
  * text and background. It provides some basic functionality and has an
  * overridable method that can extend the button creation process.
  */
-public abstract class BaseInstructionActor implements InstructionActor {
+abstract class BaseInstructionActor implements InstructionActor {
     protected static final float WIDTH_HEIGHT_RATIO = 0.25f;
     protected static final float FONT_HEIGHT_RATIO = 0.4f;
     protected static final float PAD_LEFTRIGHT = 8f;

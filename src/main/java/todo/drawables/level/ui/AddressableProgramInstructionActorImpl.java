@@ -23,7 +23,7 @@ import todo.vm.instructions.Instruction;
  * This class represents an implementation of the
  * {@link AddressableProgrmInstructionActor} interface.
  */
-public class AddressableProgramInstructionActorImpl extends BaseProgramInstructionActor
+class AddressableProgramInstructionActorImpl extends BaseProgramInstructionActor
         implements AddressableProgramInstructionActor {
     private static final int MAX_VISIBLE_ADDRESSES = 4;
 

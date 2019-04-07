@@ -11,13 +11,23 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator.FreeTypeFontParameter;
 
-class FontCache {
+/**
+ * This class is used to cache the generated bitmap fonts.
+ */
+public class FontCache {
     private static final Map<Tuple3<FileHandle, Integer, Color>, BitmapFont> FONT_CACHE;
 
     static {
         FONT_CACHE = new HashMap<>();
     }
 
+    /**
+     * Generate a white bitmap font from the specified font file and size.
+     *
+     * @param fontFile is the file handle of the font file
+     * @param size is the size of the font
+     * @return the bitmap font representation
+     */
     public static BitmapFont get(final FileHandle fontFile, final int size) {
         final BitmapFont font;
         final Tuple3<FileHandle, Integer, Color> cacheKey = new Tuple3<>(fontFile, size, Color.WHITE);
@@ -34,6 +44,14 @@ class FontCache {
         return font;
     }
 
+    /**
+     * Generate a bitmap font with the specified font file, size and color.
+     *
+     * @param fontFile is the file handle of the font file
+     * @param size is the size of the font
+     * @param color is the color of the font
+     * @return is the bitmap font representation
+     */
     public static BitmapFont get(final FileHandle fontFile, final int size, final Color color) {
         final BitmapFont font;
         final Tuple3<FileHandle, Integer, Color> cacheKey = new Tuple3<>(fontFile, size, color);

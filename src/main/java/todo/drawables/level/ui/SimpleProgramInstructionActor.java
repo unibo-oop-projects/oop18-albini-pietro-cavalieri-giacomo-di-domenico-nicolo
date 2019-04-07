@@ -8,7 +8,7 @@ import todo.vm.instructions.Instruction;
  * This class represents a simple program instruction actor, with no particular
  * behavior.
  */
-public class SimpleProgramInstructionActor extends BaseProgramInstructionActor {
+class SimpleProgramInstructionActor extends BaseProgramInstructionActor {
     private final Instruction instruction;
 
     SimpleProgramInstructionActor(final Instruction instruction, final ProgramUI programUI, final NinePatch image,

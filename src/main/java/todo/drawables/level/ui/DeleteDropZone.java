@@ -25,7 +25,6 @@ class DeleteDropZone extends BaseDropZone {
         // Check the payload again, then delete the program actor
         final DragPayload dragPayload = (DragPayload) payload.getObject();
         if (dragPayload.getProgramInstructionActor().isPresent()) {
-            System.out.println("Delete " + dragPayload.getProgramInstructionActor().get() + " from delete drop zone");
             this.programUI.getProgramInstructionActorContainer().delete(dragPayload.getProgramInstructionActor().get());
             this.programUI.refresh();
         }
