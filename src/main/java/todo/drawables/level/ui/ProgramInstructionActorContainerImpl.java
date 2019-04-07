@@ -7,50 +7,28 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.function.BiConsumer;
-import java.util.function.Consumer;
+
+import todo.controller.program.Program;
+import todo.vm.instructions.Instruction;
 
 /**
  * This class is an implementation of the
  * {@link ProgramInstructionActorContainer} interface.
  */
-public class ProgramInstructionActorContainerImpl implements ProgramInstructionActorContainer {
+public class ProgramInstructionActorContainerImpl implements LowLevelProgramInstructionActorContainer {
     private final List<ProgramInstructionActor> actors;
     private final Map<ProgramInstructionActor, List<ProgramInstructionActor>> actorsGroups;
-    private final BiConsumer<ProgramInstructionActor, Integer> onAdd;
-    private final BiConsumer<ProgramInstructionActor, Integer> onMove;
-    private final Consumer<ProgramInstructionActor> onDelete;
+    private final Program program;
 
     /**
-     * Create a new program instruction actor container without listeners to the
-     * add/move/delete events.
-     */
-    public ProgramInstructionActorContainerImpl() {
-        this((a, i) -> {
-        }, (a, i) -> {
-        }, a -> {
-        });
-    }
-
-    /**
-     * Create a new program instruction actor container with the specified event
-     * handlers.
+     * Create a new program instruction actor container.
      *
-     * @param onAdd is a consumer that takes the added
-     *            {@link ProgramInstructionActor} and its position
-     * @param onMove is a consumer that takes the moved
-     *            {@link ProgramInstructionActor} and its new position
-     * @param onDelete is a consumer that takes the soon-to-be-deleted
-     *            {@link ProgramInstructionActor}
+     * @param program is the program of the controller that is passed to the VM
      */
-    public ProgramInstructionActorContainerImpl(final BiConsumer<ProgramInstructionActor, Integer> onAdd,
-            final BiConsumer<ProgramInstructionActor, Integer> onMove,
-            final Consumer<ProgramInstructionActor> onDelete) {
+    public ProgramInstructionActorContainerImpl(final Program program) {
         this.actors = new LinkedList<>();
         this.actorsGroups = new HashMap<>();
-        this.onAdd = Objects.requireNonNull(onAdd);
-        this.onMove = Objects.requireNonNull(onMove);
-        this.onDelete = Objects.requireNonNull(onDelete);
+        this.program = Objects.requireNonNull(program);
     }
 
     @Override
@@ -60,35 +38,58 @@ public class ProgramInstructionActorContainerImpl implements ProgramInstructionA
 
     @Override
     public void add(final ProgramInstructionActor actor, final int position) {
+        addActor(actor, position);
+        this.program.add(position, Objects.requireNonNull(actor).getInstruction());
+    }
+
+    @Override
+    public void addActor(final ProgramInstructionActor actor, final int position) {
         this.actors.add(position, Objects.requireNonNull(actor));
         this.actorsGroups.put(actor, Arrays.asList(actor));
-        this.onAdd.accept(actor, position);
     }
 
     @Override
     public void addGroup(final List<ProgramInstructionActor> actors, final int firstElementPosition) {
+        addActorsGroup(actors, firstElementPosition);
+        for (int i = 0; i < Objects.requireNonNull(actors).size(); i++) {
+            this.program.add(firstElementPosition + i, actors.get(i).getInstruction());
+        }
+    }
+
+    @Override
+    public void addActorsGroup(final List<ProgramInstructionActor> actors, final int firstElementPosition) {
         for (int i = 0; i < Objects.requireNonNull(actors).size(); i++) {
             this.actors.add(firstElementPosition + i, actors.get(i));
             this.actorsGroups.put(actors.get(i), new LinkedList<>(actors));
-            this.onAdd.accept(actors.get(i), firstElementPosition + i);
         }
     }
 
     @Override
     public void move(final ProgramInstructionActor actor, final int newPosition) {
+        this.program.move(this.program.getInstructionIndex(Objects.requireNonNull(actor).getInstruction()),
+                newPosition);
+        moveActor(actor, newPosition);
+    }
+
+    @Override
+    public void moveActor(final ProgramInstructionActor actor, final int newPosition) {
         this.actors.remove(Objects.requireNonNull(actor));
         this.actors.add(newPosition, actor);
-        this.onMove.accept(actor, newPosition);
     }
 
     @Override
     public void delete(final ProgramInstructionActor actor) {
         final List<ProgramInstructionActor> actorsInGroup = this.actorsGroups.get(Objects.requireNonNull(actor));
         for (final ProgramInstructionActor actorInGroup : actorsInGroup) {
-            this.onDelete.accept(actorInGroup);
-            this.actorsGroups.remove(actorInGroup);
+            this.program.remove(this.program.getInstructionIndex(actorInGroup.getInstruction()));
             this.actors.remove(actorInGroup);
+            this.actorsGroups.remove(actorInGroup);
         }
+    }
+
+    @Override
+    public void reloadInstruction(final ProgramInstructionActor actor, final Instruction instruction) {
+        this.program.replace(this.program.getInstructionIndex(actor.getInstruction()), instruction);
     }
 
     @Override
@@ -104,5 +105,11 @@ public class ProgramInstructionActorContainerImpl implements ProgramInstructionA
     @Override
     public int getSize() {
         return this.actors.size();
+    }
+
+    @Override
+    public void clear() {
+        this.actors.clear();
+        this.actorsGroups.clear();
     }
 }
