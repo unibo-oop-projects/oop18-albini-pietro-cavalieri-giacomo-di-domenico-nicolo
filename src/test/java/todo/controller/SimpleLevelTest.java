@@ -8,29 +8,34 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
 import todo.controller.program.Program;
+import todo.controller.program.ProgramImpl;
 import todo.events.ExecutionErrorEvent;
 import todo.events.PathologicalInputEvent;
 import todo.events.SuccessfulExecutionEvent;
 import todo.events.WrongOutputEvent;
+import todo.level.LevelsStorageImpl;
 import todo.vm.instructions.Input;
 import todo.vm.instructions.Instruction;
 import todo.vm.instructions.Jump;
 import todo.vm.instructions.Output;
 
 public class SimpleLevelTest {
+    private static final String LEVEL_TITLE = "Mail Room";
     private final LevelController controller;
     private final List<String> errorsLog;
     private final List<String> successLog;
     private ExecutionController exec;
+    private Program backupProgram;
 
     public SimpleLevelTest() throws IOException {
         this.errorsLog = new ArrayList<>();
         this.successLog = new ArrayList<>();
-        this.controller = new ControllerImpl().loadLevel("Mail Room");
+        this.controller = new ControllerImpl().loadLevel(LEVEL_TITLE);
         this.controller.getEventManager().listen(ExecutionErrorEvent.class, e -> this.errorsLog.add(e.getMessage()));
         this.controller.getEventManager().listen(PathologicalInputEvent.class, e -> this.errorsLog.add(e.getMessage()));
         this.controller.getEventManager().listen(WrongOutputEvent.class, e -> this.errorsLog.add(e.getMessage()));
@@ -41,8 +46,17 @@ public class SimpleLevelTest {
 
     @Before
     public void prepareTest() {
+        // Any previously existing program is saved so that it is not overwritten during
+        // the test
+        this.backupProgram = new ProgramImpl(this.controller.getProgram().getInstructions(),
+                this.controller.getLevelAllowedInstructions());
         this.errorsLog.clear();
         this.successLog.clear();
+    }
+
+    @After
+    public void restoreProgram() throws IOException {
+        SaveManager.saveProgram(this.backupProgram, new LevelsStorageImpl().getLevel(LEVEL_TITLE));
     }
 
     @Test
@@ -71,7 +85,6 @@ public class SimpleLevelTest {
     public void testWrongOutputProgram() {
         runProgram(new Input(), new Output());
         assertEquals(1, this.errorsLog.size());
-        System.out.println(this.successLog);
         assertTrue(this.successLog.isEmpty());
     }
 
@@ -85,9 +98,7 @@ public class SimpleLevelTest {
 
     private void setInstructions(final Instruction... instructions) {
         final Program program = this.controller.getProgram();
-        for (int i = 0; i < program.getInstructions().size(); i++) {
-            program.remove(i);
-        }
+        program.clear();
         for (final Instruction instr : instructions) {
             program.add(program.getInstructions().size(), instr);
         }

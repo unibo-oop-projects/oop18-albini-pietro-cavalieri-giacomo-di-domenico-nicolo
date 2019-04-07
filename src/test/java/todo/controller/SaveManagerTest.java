@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import org.junit.After;
+import org.junit.Before;
 import org.junit.Test;
 
 import todo.controller.program.Program;
@@ -30,6 +31,7 @@ public class SaveManagerTest {
     private final String savingFile;
     private final Level level;
     private final Program program;
+    private Program backupProgram;
 
     public SaveManagerTest() throws IOException {
         this.program = createSimpleProgram(BASE_INSTRUCTIONS);
@@ -37,9 +39,15 @@ public class SaveManagerTest {
         this.savingFile = SAVE_DIRECTORY + System.getProperty("file.separator") + this.level.getTitle();
     }
 
-    @After
-    public void removeSavings() {
+    @Before
+    public void backupProgram() {
+        this.backupProgram = SaveManager.loadProgram(this.level);
         new File(this.savingFile).delete();
+    }
+
+    @After
+    public void restoreProgram() {
+        SaveManager.saveProgram(this.backupProgram, this.level);
     }
 
     @Test
