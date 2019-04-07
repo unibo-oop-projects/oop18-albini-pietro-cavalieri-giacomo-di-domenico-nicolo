@@ -3,7 +3,6 @@ package todo.drawables.level.ui;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Supplier;
-import java.util.stream.Collectors;
 
 import com.badlogic.gdx.scenes.scene2d.ui.Container;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
@@ -37,20 +36,17 @@ abstract class BaseBoundsDropZone extends BaseDropZone {
     protected final void onDrop(final Source source, final Payload payload, final float x, final float y,
             final int pointer) {
         final DragPayload dragPayload = (DragPayload) payload.getObject();
-        if (dragPayload.getProgramActor().isPresent()) {
+        if (dragPayload.getProgramInstructionActor().isPresent()) {
             // Move to the desired position
             this.programUI.getProgramInstructionActorContainer()
-                          .move(dragPayload.getProgramActor().get(), this.movePositionGetter.get());
+                          .move(dragPayload.getProgramInstructionActor().get(), this.movePositionGetter.get());
+            this.programUI.refresh();
         } else {
             // Add to the desired position
             final List<ProgramInstructionActor> actors = this.programUI.getProgramActorFactory()
-                                                                       .fromInstruction(
-                                                                               dragPayload.getInstructionClass())
-                                                                       .stream()
-                                                                       .map(a -> new DraggableProgramInstructionActor(a,
-                                                                               this.programUI))
-                                                                       .collect(Collectors.toList());
+                                                                       .fromInstruction(dragPayload.getInstruction());
             this.programUI.getProgramInstructionActorContainer().addGroup(actors, this.addPositionGetter.get());
+            this.programUI.refresh();
         }
     }
 
