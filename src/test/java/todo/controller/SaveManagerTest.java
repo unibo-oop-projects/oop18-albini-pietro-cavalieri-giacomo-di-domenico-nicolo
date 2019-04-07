@@ -10,44 +10,30 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import org.junit.After;
-import org.junit.Before;
 import org.junit.Test;
 
 import todo.controller.program.Program;
 import todo.controller.program.ProgramImpl;
-import todo.level.Level;
-import todo.level.LevelsStorageImpl;
 import todo.vm.instructions.Decr;
 import todo.vm.instructions.Input;
 import todo.vm.instructions.Instruction;
 import todo.vm.instructions.Output;
 
-public class SaveManagerTest {
-    private final static String SAVE_DIRECTORY = System.getProperty("user.home") + System.getProperty("file.separator")
-            + ".todo";
+public class SaveManagerTest extends AbstractFileSavingTest {
     private final static List<Instruction> BASE_INSTRUCTIONS = Arrays.asList(new Input(), new Output());
-
-    private final String savingFile;
-    private final Level level;
     private final Program program;
-    private Program backupProgram;
 
     public SaveManagerTest() throws IOException {
+        super("Mail Room");
         this.program = createSimpleProgram(BASE_INSTRUCTIONS);
-        this.level = new LevelsStorageImpl().getLevel("Mail Room");
-        this.savingFile = SAVE_DIRECTORY + System.getProperty("file.separator") + this.level.getTitle();
     }
 
-    @Before
-    public void backupProgram() {
-        this.backupProgram = SaveManager.loadProgram(this.level);
-        new File(this.savingFile).delete();
+    @Override
+    protected void onBefore() {
     }
 
-    @After
-    public void restoreProgram() {
-        SaveManager.saveProgram(this.backupProgram, this.level);
+    @Override
+    protected void onAfter() {
     }
 
     @Test

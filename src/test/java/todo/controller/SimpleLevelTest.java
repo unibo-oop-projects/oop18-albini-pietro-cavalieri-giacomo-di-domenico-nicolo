@@ -8,31 +8,27 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.junit.After;
-import org.junit.Before;
 import org.junit.Test;
 
 import todo.controller.program.Program;
-import todo.controller.program.ProgramImpl;
 import todo.events.ExecutionErrorEvent;
 import todo.events.PathologicalInputEvent;
 import todo.events.SuccessfulExecutionEvent;
 import todo.events.WrongOutputEvent;
-import todo.level.LevelsStorageImpl;
 import todo.vm.instructions.Input;
 import todo.vm.instructions.Instruction;
 import todo.vm.instructions.Jump;
 import todo.vm.instructions.Output;
 
-public class SimpleLevelTest {
+public class SimpleLevelTest extends AbstractFileSavingTest {
     private static final String LEVEL_TITLE = "Mail Room";
     private final LevelController controller;
     private final List<String> errorsLog;
     private final List<String> successLog;
     private ExecutionController exec;
-    private Program backupProgram;
 
     public SimpleLevelTest() throws IOException {
+        super(LEVEL_TITLE);
         this.errorsLog = new ArrayList<>();
         this.successLog = new ArrayList<>();
         this.controller = new ControllerImpl().loadLevel(LEVEL_TITLE);
@@ -41,22 +37,16 @@ public class SimpleLevelTest {
         this.controller.getEventManager().listen(WrongOutputEvent.class, e -> this.errorsLog.add(e.getMessage()));
         this.controller.getEventManager()
                        .listen(SuccessfulExecutionEvent.class, e -> this.successLog.add(e.getMessage()));
-
     }
 
-    @Before
-    public void prepareTest() {
-        // Any previously existing program is saved so that it is not overwritten during
-        // the test
-        this.backupProgram = new ProgramImpl(this.controller.getProgram().getInstructions(),
-                this.controller.getLevelAllowedInstructions());
+    @Override
+    protected void onBefore() {
         this.errorsLog.clear();
         this.successLog.clear();
     }
 
-    @After
-    public void restoreProgram() throws IOException {
-        SaveManager.saveProgram(this.backupProgram, new LevelsStorageImpl().getLevel(LEVEL_TITLE));
+    @Override
+    protected void onAfter() {
     }
 
     @Test

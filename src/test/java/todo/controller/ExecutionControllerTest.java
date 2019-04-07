@@ -9,7 +9,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.IntStream;
 
-import org.junit.Before;
 import org.junit.Test;
 
 import todo.controller.program.Program;
@@ -18,19 +17,20 @@ import todo.vm.ActionKind;
 import todo.vm.instructions.Input;
 import todo.vm.instructions.Output;
 
-public class ExecutionControllerTest {
+public class ExecutionControllerTest extends AbstractFileSavingTest {
     private final LevelController levelController;
     private final List<String> errors;
     private ExecutionController executionController;
 
     public ExecutionControllerTest() throws IOException {
+        super("Mail Room");
         this.levelController = new ControllerImpl().loadLevel("Mail Room");
         this.errors = new ArrayList<>();
         this.levelController.getEventManager().listen(ExecutionErrorEvent.class, e -> this.errors.add(e.getMessage()));
     }
 
-    @Before
-    public void prepareController() {
+    @Override
+    protected void onBefore() {
         final Program program = this.levelController.getProgram();
         program.add(0, new Input());
         program.add(1, new Output());
@@ -38,6 +38,10 @@ public class ExecutionControllerTest {
         program.add(3, new Output());
         program.add(4, new Output()); // Wrong Instruction to generate an error
         this.executionController = this.levelController.start();
+    }
+
+    @Override
+    protected void onAfter() {
     }
 
     @Test
