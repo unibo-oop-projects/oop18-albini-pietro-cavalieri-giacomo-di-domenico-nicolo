@@ -18,12 +18,20 @@ public class ZeroTerminatedNumbersGenerator extends RandomIntegersGenerator impl
     @Override
     public List<Value> getNewInput() {
         Checks.require(this.maxValue > this.minValue, IllegalStateException.class);
-        return IntStream.generate(() -> new Random().nextInt(this.maxValue - this.minValue + 1) + this.minValue)
-                .limit(this.size).map(i -> {
-                    if (new Random().nextDouble() <= ZERO_CHANCE) {
-                        return 0;
-                    }
-                    return i;
-                }).mapToObj(Value::number).collect(Collectors.toList());
+        final List<Value> list = IntStream.generate(
+                () -> new Random().nextInt(this.maxValue - this.minValue + 1) + this.minValue)
+                                          .limit(this.size)
+                                          .map(i -> {
+                                              if (new Random().nextDouble() <= ZERO_CHANCE) {
+                                                  return 0;
+                                              }
+                                              return i;
+                                          })
+                                          .mapToObj(Value::number)
+                                          .collect(Collectors.toList());
+        if (!list.contains(Value.number(0))) {
+            list.set(new Random().nextInt(list.size()), Value.number(0));
+        }
+        return list;
     }
 }

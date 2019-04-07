@@ -1,0 +1,94 @@
+package todo.controller;
+
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
+
+import todo.controller.program.Program;
+import todo.controller.program.ProgramImpl;
+import todo.level.Level;
+import todo.vm.instructions.Instruction;
+import todo.vm.parser.ParserImpl;
+import todo.vm.printer.PrintableInstruction;
+import todo.vm.printer.Printer;
+import todo.vm.printer.PrinterImpl;
+
+/**
+ * This is a class with static utility methods to load and save a program so
+ * that the user will not lose his code upon closing the application
+ */
+public class SaveManager {
+    private final static String SAVE_DIRECTORY = System.getProperty("user.home") + System.getProperty("file.separator")
+            + ".todo";
+
+    static {
+        new File(SAVE_DIRECTORY).mkdirs();
+    }
+
+    private SaveManager() {
+    }
+
+    /**
+     * This method saves the {@link Program} associated with the level passed as a
+     * parameter, if the program contains instructions not allowed by the level it
+     * simply will not be saved.
+     *
+     * @param programToSave the {@link Program} that has to be saved permanently
+     * @param level the {@link Level} to which the {@link Program} is associated
+     */
+    public static void saveProgram(final Program programToSave, final Level level) {
+        // If the program passed would not be allowed by the level it is not saved
+        if (!areAllInstructionsAllowed(programToSave.getInstructions(), level)) {
+            return;
+        }
+
+        final Printer printer = new PrinterImpl();
+        programToSave.getInstructions().stream().map(instr -> (PrintableInstruction) instr).forEach(printer::add);
+
+        try (final BufferedWriter writer = new BufferedWriter(
+                new FileWriter(SAVE_DIRECTORY + System.getProperty("file.separator") + level.getTitle()))) {
+            writer.write(printer.generate());
+        } catch (final IOException e) {
+            // If an exception occurs the level will not be saved
+        }
+    }
+
+    /**
+     * This method allows to load a program associated with the {@link Level} passed
+     * as a parameter; if there is no {@link Program} saved the program returned by
+     * this method will be empty (i.e. it will have no instructions). If, for any
+     * reason, the program associated was modified without using the
+     * {@link #saveProgram} method and made to contain instructions not allowed by
+     * the level it will not be loaded.
+     *
+     * @param level the {@link Level} whose {@link Program} has to be retrieved (if
+     *            any)
+     * @return the {@link Program} associated with the level, it will be empty if
+     *         there is none saved
+     */
+    public static Program loadProgram(final Level level) {
+        final List<String> lines = new ArrayList<>();
+        try {
+            lines.addAll(Files.readAllLines(
+                    new File(SAVE_DIRECTORY + System.getProperty("file.separator") + level.getTitle()).toPath()));
+        } catch (final IOException e) {
+            // If an exception occurs it return an empty Program
+            new ProgramImpl(level.getAllowedInstructions());
+        }
+        final List<Instruction> instructions = new ParserImpl().parse(lines.stream().collect(Collectors.joining("\n")));
+        // If the program contains any instruction that is not allowed by the level it
+        // will not be loaded
+        return areAllInstructionsAllowed(instructions, level)
+                ? new ProgramImpl(instructions, level.getAllowedInstructions())
+                : new ProgramImpl(level.getAllowedInstructions());
+    }
+
+    private static boolean areAllInstructionsAllowed(final List<Instruction> instructions, final Level level) {
+        return !instructions.stream().anyMatch(instr -> !level.getAllowedInstructions().contains(instr.getClass()));
+    }
+}

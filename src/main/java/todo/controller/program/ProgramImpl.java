@@ -32,6 +32,14 @@ public class ProgramImpl implements Program {
         this.historyPosition = 0;
     }
 
+    public ProgramImpl(final List<Instruction> instructions,
+            final Set<Class<? extends Instruction>> allowedInstructions) {
+        this(allowedInstructions);
+        if (instructions.stream().allMatch(instr -> this.allowedInstructions.contains(instr.getClass()))) {
+            this.instructions.addAll(instructions);
+        }
+    }
+
     @Override
     public List<Instruction> getInstructions() {
         return Collections.unmodifiableList(this.instructions);
