@@ -29,12 +29,12 @@ public final class DrawablePlayer extends BaseDrawable<Player> {
 
     @Override
     public float getUnscaledWidth() {
-        return ResolutionManagerImpl.getInstance().getScaledRoomAspectRatio().getFloorTileSize() * 2;
+        return ResolutionManagerImpl.getInstance().getCurrentAspectRatio().getManifest().getScaledFloorTileSize() * 2;
     }
 
     @Override
     public float getUnscaledHeight() {
-        return ResolutionManagerImpl.getInstance().getScaledRoomAspectRatio().getFloorTileSize() * 2;
+        return ResolutionManagerImpl.getInstance().getCurrentAspectRatio().getManifest().getScaledFloorTileSize() * 2;
     }
 
     @Override

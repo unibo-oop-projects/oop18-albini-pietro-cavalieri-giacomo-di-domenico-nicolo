@@ -4,14 +4,14 @@ size: 4096,4096
 format: RGBA8888
 filter: Nearest,Nearest
 repeat: none
-input
+beltInput
   rotate: false
   xy: 2, 2
   size: 163, 994
   orig: 163, 994
   offset: 0, 0
   index: -1
-output
+beltOutput
   rotate: false
   xy: 3335, 2164
   size: 134, 994

@@ -1,6 +1,7 @@
 package todo.drawables.level;
 
 import todo.drawables.screens.ResolutionManagerImpl;
+import todo.drawables.screens.Textures;
 import todo.entities.level.InputBelt;
 
 /**
@@ -14,6 +15,10 @@ public final class DrawableInputBelt extends BaseDrawableBelt<InputBelt> {
      */
     public DrawableInputBelt(final InputBelt entity) {
         super(entity,
-                ResolutionManagerImpl.getInstance().getScaledRoomAspectRatio().getInputBeltResolution().getTexture());
+                ResolutionManagerImpl.getInstance()
+                                     .getCurrentAspectRatio()
+                                     .getTextures()
+                                     .getTexture(Textures.BELT_INPUT)
+                                     .getRegion());
     }
 }

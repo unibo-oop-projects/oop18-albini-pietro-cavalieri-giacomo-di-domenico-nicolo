@@ -13,7 +13,6 @@ import todo.utils.Checks;
 public class ResolutionManagerImpl implements ResolutionManager {
 
     private static final float EPSILON = 0.001f;
-    private static final String UNSAVED_CHANGES_ERROR = "You must apply the changes first";
     private static ResolutionManager INSTANCE = null;
 
     public static ResolutionManager getInstance() {
@@ -23,24 +22,17 @@ public class ResolutionManagerImpl implements ResolutionManager {
         return INSTANCE;
     }
 
+    private State state;
     private AspectRatio currentAspectRatio;
-    private DisplayMode currentDisplayMode;
-    private RoomAspectRatio scaledAspectRatio;
-    private boolean fullscreen;
-    private boolean modified;
     private final List<Float> aspectRatios;
 
     private ResolutionManagerImpl() {
         // TODO read config from file?
-        this.fullscreen = false;
+        this.state = new State();
         this.currentAspectRatio = AspectRatio.SIXTEEN_NINTHS;
-        this.currentDisplayMode = Gdx.graphics.getDisplayMode();
-        this.scaledAspectRatio = new ScaledRoomAspectRatio(this.currentAspectRatio.getRoomAspectRatio(),
-                getScaleFactor());
         this.aspectRatios = Arrays.asList(AspectRatio.values())
                                   .stream()
-                                  .map(ar -> (float) ar.getRoomAspectRatio().getAspectRatioWidth()
-                                          / ar.getRoomAspectRatio().getAspectRatioHeight())
+                                  .map(ar -> ar.getManifest().getAspectRatio())
                                   .collect(Collectors.toList());
     }
 
@@ -57,67 +49,80 @@ public class ResolutionManagerImpl implements ResolutionManager {
 
     @Override
     public DisplayMode getCurrentDisplayMode() {
-        Checks.require(!this.modified, IllegalStateException.class, UNSAVED_CHANGES_ERROR);
-        return this.currentDisplayMode;
+        return this.state.displayMode;
     }
 
     @Override
     public AspectRatio getCurrentAspectRatio() {
-        Checks.require(!this.modified, IllegalStateException.class, UNSAVED_CHANGES_ERROR);
         return this.currentAspectRatio;
     }
 
     @Override
-    public RoomAspectRatio getScaledRoomAspectRatio() {
-        Checks.require(!this.modified, IllegalStateException.class, UNSAVED_CHANGES_ERROR);
-        return this.scaledAspectRatio;
-    }
-
-    @Override
-    public void setDisplayMode(final DisplayMode mode) {
-        Checks.require(getSupportedDisplayModes().contains(Objects.requireNonNull(mode)),
-                IllegalArgumentException.class, "The specified display mode is't supported");
-        this.currentDisplayMode = mode;
-        this.currentAspectRatio = findAspectRatioFromDisplayMode(mode);
-        this.scaledAspectRatio = new ScaledRoomAspectRatio(this.currentAspectRatio.getRoomAspectRatio(),
-                getScaleFactor());
-        this.modified = true;
-    }
-
-    @Override
     public boolean isFullscreen() {
-        Checks.require(!this.modified, IllegalStateException.class, UNSAVED_CHANGES_ERROR);
-        return this.fullscreen;
+        return this.state.fullscreen;
     }
 
     @Override
-    public void setFullscreen(final boolean active) {
-        this.fullscreen = active;
-        this.modified = true;
-    }
-
-    @Override
-    public void apply() {
-        if (this.fullscreen) {
-            Gdx.graphics.setFullscreenMode(this.currentDisplayMode);
-        } else {
-            Gdx.graphics.setWindowedMode(this.currentDisplayMode.width, this.currentDisplayMode.height);
-        }
-        this.modified = false;
+    public ResolutionUpdater update() {
+        // Return a clone of the current state, so that changes are not immediately
+        // reflected in this instance. Changes will be reflected only when the caller
+        // calls the apply method.
+        return new State(this.state.fullscreen, this.state.displayMode);
     }
 
     @Override
     public float getScaleFactor() {
-        return (float) this.currentDisplayMode.width / this.currentAspectRatio.getRoomAspectRatio().getOriginalWidth();
+        return (float) this.state.displayMode.width / this.currentAspectRatio.getManifest().getOriginalWidth();
     }
 
     private AspectRatio findAspectRatioFromDisplayMode(final DisplayMode mode) {
         final float modeAspectRatio = (float) mode.width / mode.height;
         return Arrays.asList(AspectRatio.values())
                      .stream()
-                     .filter(ar -> Math.abs((float) ar.getRoomAspectRatio().getAspectRatioWidth()
-                             / ar.getRoomAspectRatio().getAspectRatioHeight() - modeAspectRatio) < EPSILON)
+                     .filter(ar -> Math.abs(
+                             this.currentAspectRatio.getManifest().getAspectRatio() - modeAspectRatio) < EPSILON)
                      .findFirst()
                      .get();
+    }
+
+    private class State implements ResolutionUpdater {
+        private boolean fullscreen;
+        private DisplayMode displayMode;
+
+        private State() {
+            this.fullscreen = true;
+            this.displayMode = Gdx.graphics.getDisplayMode();
+        }
+
+        private State(final boolean fullscreen, final DisplayMode displayMode) {
+            this.fullscreen = fullscreen;
+            this.displayMode = displayMode;
+        }
+
+        @Override
+        public ResolutionUpdater setDisplayMode(final DisplayMode mode) {
+            Checks.require(getSupportedDisplayModes().contains(Objects.requireNonNull(mode)),
+                    IllegalArgumentException.class, "The specified display mode is't supported");
+            this.displayMode = Objects.requireNonNull(mode);
+            return this;
+        }
+
+        @Override
+        public ResolutionUpdater setFullscreen(final boolean active) {
+            this.fullscreen = active;
+            return this;
+        }
+
+        @Override
+        public void apply() {
+            final ResolutionManagerImpl parent = ResolutionManagerImpl.this;
+            parent.currentAspectRatio = findAspectRatioFromDisplayMode(this.displayMode);
+            if (this.fullscreen) {
+                Gdx.graphics.setFullscreenMode(this.displayMode);
+            } else {
+                Gdx.graphics.setWindowedMode(this.displayMode.width, this.displayMode.height);
+            }
+            parent.state = this;
+        }
     }
 }

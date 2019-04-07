@@ -1,6 +1,7 @@
 package todo.drawables.level;
 
 import todo.drawables.screens.ResolutionManagerImpl;
+import todo.drawables.screens.Textures;
 import todo.entities.level.OutputBelt;
 
 /**
@@ -14,6 +15,10 @@ public final class DrawableOutputBelt extends BaseDrawableBelt<OutputBelt> {
      */
     public DrawableOutputBelt(final OutputBelt entity) {
         super(entity,
-                ResolutionManagerImpl.getInstance().getScaledRoomAspectRatio().getOutputBeltResolution().getTexture());
+                ResolutionManagerImpl.getInstance()
+                                     .getCurrentAspectRatio()
+                                     .getTextures()
+                                     .getTexture(Textures.BELT_OUTPUT)
+                                     .getRegion());
     }
 }
