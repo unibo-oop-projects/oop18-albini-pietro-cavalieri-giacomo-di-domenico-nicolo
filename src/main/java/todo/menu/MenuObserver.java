@@ -20,4 +20,9 @@ public interface MenuObserver {
      * @param game this game
      */
     void openSettingsScreen(Game game);
+
+    /**
+     * Close the application
+     */
+    void close();
 }
