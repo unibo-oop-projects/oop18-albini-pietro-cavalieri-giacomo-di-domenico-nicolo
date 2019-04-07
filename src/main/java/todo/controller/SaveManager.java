@@ -18,7 +18,11 @@ import todo.vm.printer.PrintableInstruction;
 import todo.vm.printer.Printer;
 import todo.vm.printer.PrinterImpl;
 
-public class SavingManager {
+/**
+ * This is a class with static utility methods to load and save a program so
+ * that the user will not lose his code upon closing the application
+ */
+public class SaveManager {
     private final static String SAVE_DIRECTORY = System.getProperty("user.home") + System.getProperty("file.separator")
             + ".todo";
 
@@ -26,9 +30,17 @@ public class SavingManager {
         new File(SAVE_DIRECTORY).mkdirs();
     }
 
-    private SavingManager() {
+    private SaveManager() {
     }
 
+    /**
+     * This method saves the {@link Program} associated with the level passed as a
+     * parameter, if the program contains instructions not allowed by the level it
+     * simply will not be saved.
+     *
+     * @param programToSave the {@link Program} that has to be saved permanently
+     * @param level the {@link Level} to which the {@link Program} is associated
+     */
     public static void saveProgram(final Program programToSave, final Level level) {
         // If the program passed would not be allowed by the level it is not saved
         if (!areAllInstructionsAllowed(programToSave.getInstructions(), level)) {
@@ -46,6 +58,19 @@ public class SavingManager {
         }
     }
 
+    /**
+     * This method allows to load a program associated with the {@link Level} passed
+     * as a parameter; if there is no {@link Program} saved the program returned by
+     * this method will be empty (i.e. it will have no instructions). If, for any
+     * reason, the program associated was modified without using the
+     * {@link #saveProgram} method and made to contain instructions not allowed by
+     * the level it will not be loaded.
+     *
+     * @param level the {@link Level} whose {@link Program} has to be retrieved (if
+     *            any)
+     * @return the {@link Program} associated with the level, it will be empty if
+     *         there is none saved
+     */
     public static Program loadProgram(final Level level) {
         final List<String> lines = new ArrayList<>();
         try {

@@ -22,7 +22,7 @@ import todo.vm.instructions.Input;
 import todo.vm.instructions.Instruction;
 import todo.vm.instructions.Output;
 
-public class SavingManagerTest {
+public class SaveManagerTest {
     private final static String SAVE_DIRECTORY = System.getProperty("user.home") + System.getProperty("file.separator")
             + ".todo";
     private final static List<Instruction> BASE_INSTRUCTIONS = Arrays.asList(new Input(), new Output());
@@ -31,7 +31,7 @@ public class SavingManagerTest {
     private final Level level;
     private final Program program;
 
-    public SavingManagerTest() throws IOException {
+    public SaveManagerTest() throws IOException {
         this.program = createSimpleProgram(BASE_INSTRUCTIONS);
         this.level = new LevelsStorageImpl().getLevel("Mail Room");
         this.savingFile = SAVE_DIRECTORY + System.getProperty("file.separator") + this.level.getTitle();
@@ -44,34 +44,34 @@ public class SavingManagerTest {
 
     @Test
     public void testSave() {
-        SavingManager.saveProgram(this.program, this.level);
+        SaveManager.saveProgram(this.program, this.level);
         assertTrue(new File(this.savingFile).exists());
     }
 
     @Test
     public void testOverwriteSave() {
-        SavingManager.saveProgram(this.program, this.level);
+        SaveManager.saveProgram(this.program, this.level);
         final Program finalProgram = createSimpleProgram(Arrays.asList(new Input()));
-        SavingManager.saveProgram(finalProgram, this.level);
+        SaveManager.saveProgram(finalProgram, this.level);
         assertTrue(new File(this.savingFile).exists());
-        assertEquals(finalProgram, SavingManager.loadProgram(this.level));
+        assertEquals(finalProgram, SaveManager.loadProgram(this.level));
     }
 
     @Test
     public void testLoad() {
-        SavingManager.saveProgram(this.program, this.level);
-        assertEquals(this.program, SavingManager.loadProgram(this.level));
+        SaveManager.saveProgram(this.program, this.level);
+        assertEquals(this.program, SaveManager.loadProgram(this.level));
     }
 
     @Test
     public void testLoadUnexistingFile() {
-        assertTrue(SavingManager.loadProgram(this.level).getInstructions().isEmpty());
+        assertTrue(SaveManager.loadProgram(this.level).getInstructions().isEmpty());
     }
 
     @Test
     public void testWrongSave() {
         final Program wrongProgram = createSimpleProgram(Arrays.asList(new Decr(0)));
-        SavingManager.saveProgram(wrongProgram, this.level);
+        SaveManager.saveProgram(wrongProgram, this.level);
         assertFalse(new File(this.savingFile).exists());
     }
 

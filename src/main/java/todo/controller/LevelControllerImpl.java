@@ -24,7 +24,7 @@ public class LevelControllerImpl implements LevelController {
     LevelControllerImpl(final Level level) {
         this.eventManager = new EventManagerImpl();
         this.level = Objects.requireNonNull(level);
-        this.program = SavingManager.loadProgram(level);
+        this.program = SaveManager.loadProgram(level);
         this.currentInput = this.level.getInput();
 
         this.eventManager.listen(ExecutionErrorEvent.class, e -> this.currentInput = this.level.getInput());
@@ -54,7 +54,7 @@ public class LevelControllerImpl implements LevelController {
 
     @Override
     public ExecutionController start() {
-        SavingManager.saveProgram(this.program, this.level);
+        SaveManager.saveProgram(this.program, this.level);
         return new ExecutionControllerImpl(this, this.level);
     }
 
