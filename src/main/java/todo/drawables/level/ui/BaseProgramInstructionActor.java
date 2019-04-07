@@ -71,8 +71,6 @@ abstract class BaseProgramInstructionActor extends BaseInstructionActor implemen
                     // Move
                     final int sourcePosition = programUI.getProgramInstructionActorContainer()
                                                         .getPosition(dragPayload.getProgramInstructionActor().get());
-                    System.out.println("Moved " + dragPayload.getProgramInstructionActor() + " from " + sourcePosition
-                            + " over " + BaseProgramInstructionActor.this + " to " + targetPosition);
                     // If the target position is after the source position, we have to compensate
                     // the index to move the source actor in the right place
                     programUI.getProgramInstructionActorContainer()

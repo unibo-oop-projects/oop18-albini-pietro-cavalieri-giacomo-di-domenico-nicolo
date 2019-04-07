@@ -50,8 +50,8 @@ public class ProgramInstructionActorContainerImpl implements LowLevelProgramInst
 
     @Override
     public void addGroup(final List<ProgramInstructionActor> actors, final int firstElementPosition) {
-        addActorsGroup(actors, firstElementPosition);
-        for (int i = 0; i < Objects.requireNonNull(actors).size(); i++) {
+        addActorsGroup(Objects.requireNonNull(actors), firstElementPosition);
+        for (int i = 0; i < actors.size(); i++) {
             this.program.add(firstElementPosition + i, actors.get(i).getInstruction());
         }
     }
