@@ -12,7 +12,7 @@ class DeleteDropZone extends BaseDropZone {
 
     /**
      * Create a drop zone that deletes everything that's dropped.
-     * 
+     *
      * @param programUI is the program UI instance
      */
     public DeleteDropZone(final ProgramUI programUI) {
@@ -24,9 +24,9 @@ class DeleteDropZone extends BaseDropZone {
     protected void onDrop(final Source source, final Payload payload, final float x, final float y, final int pointer) {
         // Check the payload again, then delete the program actor
         final DragPayload dragPayload = (DragPayload) payload.getObject();
-        if (dragPayload.getProgramActor().isPresent()) {
-            System.out.println("Delete " + dragPayload.getProgramActor().get() + " from delete drop zone");
-            this.programUI.getProgramInstructionActorContainer().delete(dragPayload.getProgramActor().get());
+        if (dragPayload.getProgramInstructionActor().isPresent()) {
+            this.programUI.getProgramInstructionActorContainer().delete(dragPayload.getProgramInstructionActor().get());
+            this.programUI.refresh();
         }
     }
 
@@ -35,6 +35,6 @@ class DeleteDropZone extends BaseDropZone {
             final int pointer) {
         // Make sure we're deleting only a program instruction actor by checking its
         // payload
-        return ((DragPayload) payload.getObject()).getProgramActor().isPresent();
+        return ((DragPayload) payload.getObject()).getProgramInstructionActor().isPresent();
     }
 }

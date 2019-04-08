@@ -7,15 +7,18 @@ import todo.vm.instructions.Instruction;
 /**
  * This interface represents a factory that creates {@link InstructionActor}
  * given its corresponding instruction class.
- *
- * @param <I> is the type of {@link InstructionActor} to be created
  */
-public interface InstructionActorFactory<I extends InstructionActor> {
+public interface InstructionActorFactory {
     /**
-     * Get a group of linked instructions.
+     * Get an instruction actor that represents an instruction given its class.
      *
      * @param instruction is the instruction class associated to the desired button
-     * @return a list that contains the instruction actors in the group
+     * @return the created instruction actor
      */
-    List<I> fromInstruction(Class<? extends Instruction> instruction);
+    InstructionActor fromInstructionClass(Class<? extends Instruction> instruction);
+
+    /**
+     * @return an instruction actor for each supported instruction class
+     */
+    List<InstructionActor> getAll();
 }

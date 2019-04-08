@@ -1,14 +1,22 @@
 package todo.rooms;
 
+import java.io.IOException;
+
 import com.badlogic.gdx.Screen;
 
+import todo.controller.ControllerImpl;
 import todo.controller.LevelController;
 import todo.drawables.level.ui.ProgramInstructionActor;
 
 public class RoomControllerImpl implements RoomController {
+    private LevelController lvl;
 
     public RoomControllerImpl() {
-        // TODO Auto-generated constructor stub
+        try {
+            this.lvl = new ControllerImpl().loadLevel("Zero Terminated Sum");
+        } catch (final IOException e) {
+            return;
+        }
     }
 
     @Override
@@ -19,8 +27,7 @@ public class RoomControllerImpl implements RoomController {
 
     @Override
     public LevelController getLevelController() {
-        // TODO Auto-generated method stub
-        return null;
+        return this.lvl;
     }
 
     @Override

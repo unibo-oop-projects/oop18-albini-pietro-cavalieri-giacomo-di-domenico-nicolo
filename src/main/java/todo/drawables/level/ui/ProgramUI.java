@@ -23,12 +23,17 @@ public interface ProgramUI {
     ProgramInstructionActorContainer getProgramInstructionActorContainer();
 
     /**
+     * Refresh the program UI and sync it with the loaded program.
+     */
+    void refresh();
+
+    /**
      * @return the factory used to generate the template actors for each instruction
      */
-    InstructionActorFactory<InstructionActor> getTemplateActorFactory();
+    InstructionActorFactory getTemplateActorFactory();
 
     /**
      * @return the factory used to generate the program actors for each instruction
      */
-    InstructionActorFactory<ProgramInstructionActor> getProgramActorFactory();
+    ProgramInstructionActorFactory getProgramActorFactory();
 }

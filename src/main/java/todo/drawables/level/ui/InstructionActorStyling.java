@@ -12,7 +12,7 @@ import todo.vm.instructions.Instruction;
 public interface InstructionActorStyling {
     /**
      * Get the texture of the button, given the instruction class.
-     * 
+     *
      * @param instructionClass is the instruction class
      * @return the desired texture
      */
@@ -20,7 +20,7 @@ public interface InstructionActorStyling {
 
     /**
      * Get the pretty name of the button, given the instruction class.
-     * 
+     *
      * @param instructionClass is the instruction class
      * @return the desired name
      */
@@ -28,7 +28,7 @@ public interface InstructionActorStyling {
 
     /**
      * Get the order of the instrucions to be displayed
-     * 
+     *
      * @return the order of instructions
      */
     List<Class<? extends Instruction>> getInstructionActorOrder();

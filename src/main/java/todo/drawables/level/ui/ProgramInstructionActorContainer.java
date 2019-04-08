@@ -2,6 +2,8 @@ package todo.drawables.level.ui;
 
 import java.util.List;
 
+import todo.vm.instructions.Instruction;
+
 /**
  * This interface represents a container that can hold
  * {@link ProgramInstructionActor} and their order in the program.
@@ -48,6 +50,14 @@ public interface ProgramInstructionActorContainer {
     void delete(ProgramInstructionActor actor);
 
     /**
+     * Reload the instruction held in the specified actor, triggering a UI refresh.
+     *
+     * @param actor is the actor whose instruction needs to be refreshed
+     * @param newInstruction is the new instruction associated to the actor
+     */
+    void reloadInstruction(ProgramInstructionActor actor, Instruction newInstruction);
+
+    /**
      * Get the group which the specified actor belongs to.
      *
      * @param member is one member of the desided group
@@ -64,4 +74,9 @@ public interface ProgramInstructionActorContainer {
      * @return the number of instruction actors in list
      */
     int getSize();
+
+    /**
+     * Clear the container.
+     */
+    void clear();
 }
