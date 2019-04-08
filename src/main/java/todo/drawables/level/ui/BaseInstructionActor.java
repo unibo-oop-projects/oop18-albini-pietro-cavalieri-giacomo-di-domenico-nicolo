@@ -60,7 +60,6 @@ abstract class BaseInstructionActor implements InstructionActor {
         if (LauncherOptions.getInstance().isDebugModeEnabled()) {
             this.button.setDebug(true, true);
         }
-        fontGenerator.dispose();
     }
 
     @Override
