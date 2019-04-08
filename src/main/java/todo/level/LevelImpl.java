@@ -17,6 +17,7 @@ import todo.vm.instructions.Instruction;
 public class LevelImpl implements Level {
     private final String title;
     private final String description;
+    private final int number;
     // reflection used because allowed instructions can't be instances, it would
     // cause problems for instructions with variables
     private final Set<Class<? extends Instruction>> allowedInstructions;
@@ -24,10 +25,12 @@ public class LevelImpl implements Level {
     private final List<Value> memoryAddresses;
     private final InputGenerator inputGenerator;
 
-    private LevelImpl(final String title, final Set<Class<? extends Instruction>> allowed, final String description,
-            final List<Instruction> solution, final List<Optional<Value>> values, final InputGenerator inputGenerator) {
+    private LevelImpl(final String title, final int number, final Set<Class<? extends Instruction>> allowed,
+            final String description, final List<Instruction> solution, final List<Optional<Value>> values,
+            final InputGenerator inputGenerator) {
         this.title = title;
         this.description = description;
+        this.number = number;
         this.allowedInstructions = allowed;
         this.solution = solution;
         this.memoryAddresses = new ArrayList<>();
@@ -43,6 +46,11 @@ public class LevelImpl implements Level {
     @Override
     public String getDescription() {
         return this.description;
+    }
+
+    @Override
+    public int getProgressiveNumber() {
+        return this.number;
     }
 
     @Override
@@ -81,6 +89,7 @@ public class LevelImpl implements Level {
 
     public static class LevelBuilder {
         private String title;
+        private int number;
         private final Set<Class<? extends Instruction>> allowedInstructions;
         private final List<Instruction> solution;
         private final List<Optional<Value>> addressesValues;
@@ -119,6 +128,12 @@ public class LevelImpl implements Level {
             return this;
         }
 
+        public LevelBuilder setNumber(final int number) {
+            Checks.require(number > 0, IllegalStateException.class);
+            this.number = number;
+            return this;
+        }
+
         public LevelBuilder setInputGenerator(final InputGenerator generator) {
             this.inputGenerator = Objects.requireNonNull(generator);
             return this;
@@ -142,7 +157,7 @@ public class LevelImpl implements Level {
             Objects.requireNonNull(this.title);
             Objects.requireNonNull(this.inputGenerator);
             Objects.requireNonNull(this.description);
-            return new LevelImpl(this.title, this.allowedInstructions, this.description, this.solution,
+            return new LevelImpl(this.title, this.number, this.allowedInstructions, this.description, this.solution,
                     this.addressesValues, this.inputGenerator);
         }
     }

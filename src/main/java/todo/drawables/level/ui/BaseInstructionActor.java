@@ -12,6 +12,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton.TextButtonStyle;
 import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
 
+import todo.launcher.LauncherOptions;
 import todo.vm.instructions.Instruction;
 
 /**
@@ -56,7 +57,10 @@ abstract class BaseInstructionActor implements InstructionActor {
                    .height(width * WIDTH_HEIGHT_RATIO)
                    .pad(PAD_UPDOWN, PAD_LEFTRIGHT, PAD_UPDOWN, PAD_LEFTRIGHT);
         this.button.setTouchable(Touchable.enabled);
-        this.button.setDebug(true, true);
+        if (LauncherOptions.getInstance().isDebugModeEnabled()) {
+            this.button.setDebug(true, true);
+        }
+        fontGenerator.dispose();
     }
 
     @Override

@@ -8,7 +8,6 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.junit.Before;
 import org.junit.Test;
 
 import todo.controller.program.Program;
@@ -21,26 +20,28 @@ import todo.vm.instructions.Instruction;
 import todo.vm.instructions.Jump;
 import todo.vm.instructions.Output;
 
-public class SimpleLevelTest {
+public class SimpleLevelTest extends AbstractFileSavingTest {
+    private static final String LEVEL_TITLE = "Mail Room";
+
     private final LevelController controller;
     private final List<String> errorsLog;
     private final List<String> successLog;
     private ExecutionController exec;
 
     public SimpleLevelTest() throws IOException {
+        super(LEVEL_TITLE);
         this.errorsLog = new ArrayList<>();
         this.successLog = new ArrayList<>();
-        this.controller = new ControllerImpl().loadLevel("Mail Room");
+        this.controller = new ControllerImpl().loadLevel(LEVEL_TITLE);
         this.controller.getEventManager().listen(ExecutionErrorEvent.class, e -> this.errorsLog.add(e.getMessage()));
         this.controller.getEventManager().listen(PathologicalInputEvent.class, e -> this.errorsLog.add(e.getMessage()));
         this.controller.getEventManager().listen(WrongOutputEvent.class, e -> this.errorsLog.add(e.getMessage()));
         this.controller.getEventManager()
                        .listen(SuccessfulExecutionEvent.class, e -> this.successLog.add(e.getMessage()));
-
     }
 
-    @Before
-    public void prepareTest() {
+    @Override
+    protected void onBefore() {
         this.errorsLog.clear();
         this.successLog.clear();
     }
@@ -71,7 +72,6 @@ public class SimpleLevelTest {
     public void testWrongOutputProgram() {
         runProgram(new Input(), new Output());
         assertEquals(1, this.errorsLog.size());
-        System.out.println(this.successLog);
         assertTrue(this.successLog.isEmpty());
     }
 
@@ -85,9 +85,7 @@ public class SimpleLevelTest {
 
     private void setInstructions(final Instruction... instructions) {
         final Program program = this.controller.getProgram();
-        for (int i = 0; i < program.getInstructions().size(); i++) {
-            program.remove(i);
-        }
+        program.clear();
         for (final Instruction instr : instructions) {
             program.add(program.getInstructions().size(), instr);
         }

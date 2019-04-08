@@ -14,7 +14,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.VerticalGroup;
 import com.badlogic.gdx.scenes.scene2d.utils.DragAndDrop;
 
-import todo.controller.program.Program;
+import todo.launcher.LauncherOptions;
 import todo.rooms.RoomController;
 import todo.vm.instructions.Instruction;
 
@@ -92,7 +92,9 @@ public class ProgramUIImpl implements ProgramUI {
         final ScrollPane programPane = new ScrollPane(this.programGroup);
         innerTable.add(programPane).width(innerTable.getWidth() / 2).expand();
 
-        table.setDebug(true, true);
+        if (LauncherOptions.getInstance().isDebugModeEnabled()) {
+            table.setDebug(true, true);
+        }
         this.stage.addActor(table);
     }
 

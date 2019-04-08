@@ -30,7 +30,7 @@ dependencies {
 }
 
 application {
-    mainClassName = "todo.App"
+    mainClassName = "todo.launcher.Launcher"
 }
 
 tasks.jar {
