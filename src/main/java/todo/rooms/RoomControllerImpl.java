@@ -59,4 +59,16 @@ public class RoomControllerImpl implements RoomController {
         this.lvl.getProgram().redo();
         this.roomScreen.getProgramUI().refresh();
     }
+
+    @Override
+    public void onCopy() {
+        // TODO Auto-generated method stub
+
+    }
+
+    @Override
+    public void onPaste() {
+        // TODO Auto-generated method stub
+
+    }
 }

@@ -17,4 +17,8 @@ public interface RoomController {
     void onUndo();
 
     void onRedo();
+
+    void onCopy();
+
+    void onPaste();
 }
