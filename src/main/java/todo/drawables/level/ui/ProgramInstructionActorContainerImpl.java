@@ -3,9 +3,11 @@ package todo.drawables.level.ui;
 import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 import todo.controller.program.Program;
+import todo.utils.Checks;
 import todo.vm.instructions.Instruction;
 
 /**
@@ -46,13 +48,16 @@ public class ProgramInstructionActorContainerImpl implements LowLevelProgramInst
     public void move(final ProgramInstructionActor actor, final int newPosition) {
         this.program.move(this.program.getInstructionIndex(Objects.requireNonNull(actor).getInstruction()),
                 newPosition);
-        moveActor(actor, newPosition);
+        this.actors.remove(Objects.requireNonNull(actor));
+        this.actors.add(newPosition, actor);
     }
 
     @Override
-    public void moveActor(final ProgramInstructionActor actor, final int newPosition) {
-        this.actors.remove(Objects.requireNonNull(actor));
-        this.actors.add(newPosition, actor);
+    public void moveToMatchPositions(final Map<ProgramInstructionActor, Integer> positions) {
+        // Make sure every actor is accounted for
+        positions.forEach((a, i) -> Checks.require(this.actors.contains(a), IllegalArgumentException.class,
+                "At least one actor is missing from the positions map"));
+        this.actors.sort((a, b) -> Integer.compare(positions.get(a), positions.get(b)));
     }
 
     @Override

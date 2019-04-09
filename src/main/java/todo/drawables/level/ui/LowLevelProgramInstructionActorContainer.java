@@ -1,5 +1,7 @@
 package todo.drawables.level.ui;
 
+import java.util.Map;
+
 /**
  * This internal use only interface is an extension of the
  * {@link ProgramInstructionActorContainer} to allow more fine-grained
@@ -18,11 +20,10 @@ interface LowLevelProgramInstructionActorContainer extends ProgramInstructionAct
     void addActor(ProgramInstructionActor actor, int position);
 
     /**
-     * Move an actor to the specified position without modifying the underlying
-     * program.
+     * Move all the actors so that their positions are the ones specified by the
+     * corresponding values in the map.
      *
-     * @param actor is the actor to be moved
-     * @param newPosition is the new position of the actor
+     * @param positions is the map of new positions for each actor
      */
-    void moveActor(ProgramInstructionActor actor, int newPosition);
+    void moveToMatchPositions(Map<ProgramInstructionActor, Integer> positions);
 }
