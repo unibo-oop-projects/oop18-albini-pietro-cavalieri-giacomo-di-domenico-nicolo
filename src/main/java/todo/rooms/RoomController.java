@@ -19,6 +19,10 @@ public interface RoomController {
 
     void onRedo();
 
+    void onCopy();
+
+    void onPaste();
+
     /**
      * Add an instruction to the program and refresh the UI.
      *

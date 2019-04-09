@@ -98,4 +98,16 @@ public class RoomControllerImpl implements RoomController {
     public int getInstructionsCount() {
         return this.program.getInstructions().size();
     }
+
+    @Override
+    public void onCopy() {
+        // TODO Auto-generated method stub
+
+    }
+
+    @Override
+    public void onPaste() {
+        // TODO Auto-generated method stub
+
+    }
 }

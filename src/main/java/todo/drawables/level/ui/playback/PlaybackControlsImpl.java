@@ -32,6 +32,8 @@ public class PlaybackControlsImpl implements PlaybackControls {
         this.skin.add("stop", new Texture(Gdx.files.internal("assets/buttons/stop.png")));
         this.skin.add("undo", new Texture(Gdx.files.internal("assets/buttons/undo.png")));
         this.skin.add("redo", new Texture(Gdx.files.internal("assets/buttons/redo.png")));
+        this.skin.add("copy", new Texture(Gdx.files.internal("assets/buttons/copy.png")));
+        this.skin.add("paste", new Texture(Gdx.files.internal("assets/buttons/paste.png")));
         // Make the play/stop button styles
         final NinePatchDrawable greenButtonDrawable = new NinePatchDrawable(UIConstants.GREEN_BUTTON_PATCH);
         final NinePatchDrawable redButtonDrawable = new NinePatchDrawable(UIConstants.RED_BUTTON_PATCH);
@@ -44,13 +46,16 @@ public class PlaybackControlsImpl implements PlaybackControls {
         final ImageButtonStyle stopStyle = new ImageButtonStyle(redButtonDrawable, clickedRedButtonDrawable,
                 clickedRedButtonDrawable, stopDrawable, stopDrawable, stopDrawable);
         // Make the undo/redo button styles
-        final NinePatchDrawable undoRedoDrawable = new NinePatchDrawable(UIConstants.BROWN_BUTTON_PATCH);
+        final NinePatchDrawable brownButtonDrawable = new NinePatchDrawable(UIConstants.BROWN_BUTTON_PATCH);
         final Drawable undoDrawable = this.skin.getDrawable("undo");
         final Drawable redoDrawable = this.skin.getDrawable("redo");
-        final ImageButtonStyle undoStyle = new ImageButtonStyle(undoRedoDrawable,
-                undoRedoDrawable.tint(Color.LIGHT_GRAY), undoRedoDrawable, undoDrawable, undoDrawable, undoDrawable);
-        final ImageButtonStyle redoStyle = new ImageButtonStyle(undoRedoDrawable,
-                undoRedoDrawable.tint(Color.LIGHT_GRAY), undoRedoDrawable, redoDrawable, redoDrawable, redoDrawable);
+        final ImageButtonStyle undoStyle = utilityButtonStyle(undoDrawable);
+        final ImageButtonStyle redoStyle = utilityButtonStyle(redoDrawable);
+        // Make the copy/paste button styles
+        final Drawable copyDrawable = this.skin.getDrawable("copy");
+        final Drawable pasteDrawable = this.skin.getDrawable("paste");
+        final ImageButtonStyle copyStyle = utilityButtonStyle(copyDrawable);
+        final ImageButtonStyle pasteStyle = utilityButtonStyle(pasteDrawable);
         // Make the play/stop button
         this.isPlaying = false;
         final ImageButton playStopButton = new ImageButton(playStyle);
@@ -84,9 +89,28 @@ public class PlaybackControlsImpl implements PlaybackControls {
                 roomController.onRedo();
             }
         });
-        table.add(undoButton).expand().bottom().right().width(64f).height(64f);
-        table.add(redoButton).bottom().right().width(64f).height(64f);
-        table.add(playStopButton).bottom().right();
+        // Make the copy/paste buttons
+        final ImageButton copyButton = new ImageButton(copyStyle);
+        copyButton.pad(8f);
+        copyButton.addListener(new ChangeListener() {
+            @Override
+            public void changed(final ChangeEvent event, final Actor actor) {
+                roomController.onCopy();
+            }
+        });
+        final ImageButton pasteButton = new ImageButton(pasteStyle);
+        pasteButton.pad(8f);
+        pasteButton.addListener(new ChangeListener() {
+            @Override
+            public void changed(final ChangeEvent event, final Actor actor) {
+                roomController.onPaste();
+            }
+        });
+        table.add(copyButton).expand().top().right().width(64f).height(64f);
+        table.add(pasteButton).top().right().width(64f).height(64f);
+        table.add(undoButton).top().right().width(64f).height(64f);
+        table.add(redoButton).top().right().width(64f).height(64f);
+        table.add(playStopButton).top().right();
         if (LauncherOptions.getInstance().isDebugModeEnabled()) {
             table.setDebug(true, true);
         }
@@ -96,5 +120,11 @@ public class PlaybackControlsImpl implements PlaybackControls {
     @Override
     public void dispose() {
         this.skin.dispose();
+    }
+
+    private ImageButtonStyle utilityButtonStyle(final Drawable image) {
+        final NinePatchDrawable brownButtonDrawable = new NinePatchDrawable(UIConstants.BROWN_BUTTON_PATCH);
+        return new ImageButtonStyle(brownButtonDrawable, brownButtonDrawable.tint(Color.LIGHT_GRAY),
+                brownButtonDrawable, image, image, image);
     }
 }
