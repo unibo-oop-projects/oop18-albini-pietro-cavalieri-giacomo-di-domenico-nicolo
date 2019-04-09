@@ -109,11 +109,6 @@ public class ProgramUIImpl implements ProgramUI {
     }
 
     @Override
-    public void dispose() {
-        this.skin.dispose();
-    }
-
-    @Override
     public void refresh(final List<Instruction> instructions) {
         // Clear the actors
         this.programActors.clear();
@@ -131,5 +126,10 @@ public class ProgramUIImpl implements ProgramUI {
         this.programGroup.addActor(this.firstDropZone.getActor());
         this.programActors.forEach(a -> this.programGroup.addActor(a.getActor()));
         this.programGroup.addActor(this.lastDropZone.getActor());
+    }
+
+    @Override
+    public void dispose() {
+        this.skin.dispose();
     }
 }
