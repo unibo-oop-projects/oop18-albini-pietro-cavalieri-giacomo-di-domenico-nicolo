@@ -3,11 +3,11 @@ package todo.menu;
 import com.badlogic.gdx.Game;
 
 import todo.level.Level;
-import todo.screens.LevelScreen;
+import todo.screens.RoomScreen;
 
 public interface MenuObserver {
     /**
-     * Set the {@link LevelScreen}
+     * Set the {@link RoomScreen}
      *
      * @param level the level to be uploaded
      * @param game this game

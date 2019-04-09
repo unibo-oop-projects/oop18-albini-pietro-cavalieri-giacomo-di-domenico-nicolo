@@ -2,14 +2,14 @@ package todo.rooms;
 
 import java.io.IOException;
 
-import com.badlogic.gdx.Screen;
-
 import todo.controller.ControllerImpl;
 import todo.controller.LevelController;
-import todo.drawables.level.ui.ProgramInstructionActor;
+import todo.screens.RoomScreen;
+import todo.screens.RoomScreenImpl;
 
 public class RoomControllerImpl implements RoomController {
     private LevelController lvl;
+    private RoomScreen roomScreen;
 
     public RoomControllerImpl() {
         try {
@@ -17,6 +17,7 @@ public class RoomControllerImpl implements RoomController {
         } catch (final IOException e) {
             return;
         }
+        this.roomScreen = new RoomScreenImpl(this);
     }
 
     @Override
@@ -31,24 +32,31 @@ public class RoomControllerImpl implements RoomController {
     }
 
     @Override
-    public Screen getRoomScreen() {
+    public RoomScreen getRoomScreen() {
+        return this.roomScreen;
+    }
+
+    @Override
+    public void onPlay() {
         // TODO Auto-generated method stub
-        return null;
+
     }
 
     @Override
-    public void onAddProgramInstructionActor(final ProgramInstructionActor actor, final int position) {
-        System.out.println("Added " + actor.getInstruction() + " to " + position);
+    public void onStop() {
+        // TODO Auto-generated method stub
+
     }
 
     @Override
-    public void onMoveProgramInstructionActor(final ProgramInstructionActor actor, final int newPosition) {
-        System.out.println("Moved " + actor.getInstruction() + " to " + newPosition);
+    public void onUndo() {
+        this.lvl.getProgram().undo();
+        this.roomScreen.getProgramUI().refresh();
     }
 
     @Override
-    public void onDeleteProgramInstructionActor(final ProgramInstructionActor actor) {
-        System.out.println("Deleted " + actor.getInstruction());
+    public void onRedo() {
+        this.lvl.getProgram().redo();
+        this.roomScreen.getProgramUI().refresh();
     }
-
 }

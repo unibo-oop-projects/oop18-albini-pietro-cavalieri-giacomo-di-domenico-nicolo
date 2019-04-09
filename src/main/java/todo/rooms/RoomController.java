@@ -1,20 +1,20 @@
 package todo.rooms;
 
-import com.badlogic.gdx.Screen;
-
 import todo.controller.LevelController;
-import todo.drawables.level.ui.ProgramInstructionActor;
+import todo.screens.RoomScreen;
 
 public interface RoomController {
     Room getRoom();
 
     LevelController getLevelController();
 
-    Screen getRoomScreen();
+    RoomScreen getRoomScreen();
 
-    void onAddProgramInstructionActor(ProgramInstructionActor actor, int position);
+    void onPlay();
 
-    void onMoveProgramInstructionActor(ProgramInstructionActor actor, int newPosition);
+    void onStop();
 
-    void onDeleteProgramInstructionActor(ProgramInstructionActor actor);
+    void onUndo();
+
+    void onRedo();
 }
