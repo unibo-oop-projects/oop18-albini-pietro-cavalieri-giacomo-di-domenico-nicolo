@@ -1,5 +1,8 @@
 package todo.vm.instructions;
 
+import java.util.Objects;
+
+import todo.utils.UniqueId;
 import todo.vm.MicrocodeBuilder;
 import todo.vm.printer.PrintableInstruction;
 import todo.vm.printer.PrinterState;
@@ -8,7 +11,7 @@ public abstract class BaseJump extends BaseInstruction implements JumpInstructio
     private final PrintableInstruction target;
 
     public BaseJump() {
-        this.target = new JumpTarget();
+        this.target = new JumpTarget(getId());
     }
 
     @Override
@@ -16,7 +19,18 @@ public abstract class BaseJump extends BaseInstruction implements JumpInstructio
         return this.target;
     }
 
-    private static class JumpTarget extends BaseInstruction {
+    private static class JumpTarget extends BaseInstruction implements JumpTargetInstruction {
+        private final UniqueId sourceId;
+
+        private JumpTarget(final UniqueId sourceId) {
+            this.sourceId = Objects.requireNonNull(sourceId);
+        }
+
+        @Override
+        public UniqueId getSourceId() {
+            return this.sourceId;
+        }
+
         @Override
         public void buildMicrocode(final MicrocodeBuilder builder) {
             // No microcode is generated for a jump target.
