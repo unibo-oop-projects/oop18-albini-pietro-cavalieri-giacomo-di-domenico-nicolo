@@ -2,7 +2,9 @@ package todo.drawables.level.ui;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import com.badlogic.gdx.Gdx;
@@ -21,10 +23,9 @@ import todo.vm.instructions.Instruction;
 
 public class ProgramUIImpl implements ProgramUI {
     private static final float UI_TO_SCREEN_WIDTH = 0.33f;
-    private static final float BOUNDS_DROP_ZONE_HEIGHT = 256f;
+    private static final float BOUNDS_DROP_ZONE_HEIGHT = Gdx.graphics.getHeight() / 2;
     private static final int DRAG_TIME = 50;
 
-    private final Stage stage;
     private final VerticalGroup programGroup;
     private final RoomController roomController;
     private final DragAndDrop dragAndDrop;
@@ -34,8 +35,9 @@ public class ProgramUIImpl implements ProgramUI {
     private final ActorHolder firstDropZone;
     private final ActorHolder lastDropZone;
     private final LabelsGenerator labelsGenerator;
+    private final Skin skin;
 
-    public ProgramUIImpl(final RoomController roomController) {
+    public ProgramUIImpl(final RoomController roomController, final Stage stage) {
         // Get the UI width and create the buttons styling and factories
         final float uiWidth = Gdx.graphics.getWidth() * UI_TO_SCREEN_WIDTH;
         final InstructionActorStyling instructionStyling = new InstructionActorStylingImpl();
@@ -47,14 +49,11 @@ public class ProgramUIImpl implements ProgramUI {
         this.roomController = Objects.requireNonNull(roomController);
         this.programContainer = new ProgramInstructionActorContainerImpl(
                 roomController.getLevelController().getProgram());
-        // Create the UI
-        this.stage = new Stage();
-        Gdx.input.setInputProcessor(this.stage);
         // Make the skin for some trivial textures
-        final Skin skin = new Skin();
-        skin.add("ui-bg", new Texture(Gdx.files.internal("assets/ui-bg.png")));
-        skin.add("play", new Texture(Gdx.files.internal("assets/buttons/play.png")));
-        skin.add("stop", new Texture(Gdx.files.internal("assets/buttons/stop.png")));
+        this.skin = new Skin();
+        this.skin.add("ui-bg", new Texture(Gdx.files.internal("assets/ui-bg.png")));
+        this.skin.add("play", new Texture(Gdx.files.internal("assets/buttons/play.png")));
+        this.skin.add("stop", new Texture(Gdx.files.internal("assets/buttons/stop.png")));
         // Make the drag and drop and the delete zone
         this.dragAndDrop = new DragAndDrop();
         this.dragAndDrop.setDragTime(DRAG_TIME);
@@ -73,7 +72,7 @@ public class ProgramUIImpl implements ProgramUI {
         innerTable.setWidth(uiWidth);
         innerTable.setHeight(Gdx.graphics.getHeight());
         table.add(innerTable).width(uiWidth).height(Gdx.graphics.getHeight()).right().expand();
-        innerTable.setBackground(skin.getDrawable("ui-bg"));
+        innerTable.setBackground(this.skin.getDrawable("ui-bg"));
         // Create the commands group, where all the possible instructions are present
         final VerticalGroup commandsGroup = new VerticalGroup();
         commandsGroup.setWidth(uiWidth / 2);
@@ -96,12 +95,7 @@ public class ProgramUIImpl implements ProgramUI {
         if (LauncherOptions.getInstance().isDebugModeEnabled()) {
             table.setDebug(true, true);
         }
-        this.stage.addActor(table);
-    }
-
-    @Override
-    public Stage getStage() {
-        return this.stage;
+        Objects.requireNonNull(stage).addActor(table);
     }
 
     @Override
@@ -149,14 +143,22 @@ public class ProgramUIImpl implements ProgramUI {
             }
         }
         // Move the actors to their locations according to the program
-        final List<ProgramInstructionActor> programActors = this.programContainer.getAll();
-        for (final ProgramInstructionActor actor : programActors) {
-            this.programContainer.moveActor(actor, program.getInstructionIndex(actor.getInstruction()));
-        }
+        final Map<ProgramInstructionActor, Integer> actorsToPositions = this.programContainer.getAll()
+                                                                                             .stream()
+                                                                                             .collect(Collectors.toMap(
+                                                                                                     Function.identity(),
+                                                                                                     a -> program.getInstructionIndex(
+                                                                                                             a.getInstruction())));
+        this.programContainer.moveToMatchPositions(actorsToPositions);
         // Add the actors from the container to the program group
         this.programGroup.clear();
         this.programGroup.addActor(this.firstDropZone.getActor());
         this.programContainer.getAll().forEach(a -> this.programGroup.addActor(a.getActor()));
         this.programGroup.addActor(this.lastDropZone.getActor());
+    }
+
+    @Override
+    public void dispose() {
+        this.skin.dispose();
     }
 }

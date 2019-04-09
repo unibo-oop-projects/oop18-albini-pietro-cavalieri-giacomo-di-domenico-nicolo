@@ -99,6 +99,13 @@ abstract class BaseProgramInstructionActor extends BaseInstructionActor implemen
         return this.instruction;
     }
 
+    @Override
+    public void dispose() {
+        this.programUI.getDragAndDrop().removeSource(this.dragSource);
+        this.programUI.getDragAndDrop().removeTarget(this.dragTarget);
+        super.dispose();
+    }
+
     protected ProgramUI getProgramUI() {
         return this.programUI;
     }

@@ -1,17 +1,13 @@
 package todo.drawables.level.ui;
 
-import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.utils.DragAndDrop;
+
+import todo.utils.Disposable;
 
 /**
  * This interface represents the program UI.
  */
-public interface ProgramUI {
-    /**
-     * @return the stage to be drawn
-     */
-    Stage getStage();
-
+public interface ProgramUI extends Disposable {
     /**
      * @return the drag and drop utility for handling the draggable actors
      */
