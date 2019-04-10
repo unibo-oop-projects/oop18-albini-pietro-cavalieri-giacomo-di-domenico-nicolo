@@ -44,12 +44,22 @@ public class SimpleLevelTest extends AbstractFileSavingTest {
     protected void onBefore() {
         this.errorsLog.clear();
         this.successLog.clear();
+        this.controller.getProgram().clear();
+    }
+
+    @Override
+    protected void onAfter() {
+        assertTrue(this.exec.hasFinished());
     }
 
     @Test
     public void testCorrectProgram() {
-        final Jump jump = new Jump();
-        runProgram(jump.getTarget(), new Input(), new Output(), jump);
+        final Program program = this.controller.getProgram();
+        program.add(0, new Jump());
+        program.move(0, 1);
+        program.add(1, new Input());
+        program.add(2, new Output());
+        runProgram();
         assertTrue(this.exec.hasReachedMinimumInstructionCount());
         assertTrue(this.exec.hasReachedMinimumStepsCount());
         assertTrue(this.errorsLog.isEmpty());
@@ -85,7 +95,6 @@ public class SimpleLevelTest extends AbstractFileSavingTest {
 
     private void setInstructions(final Instruction... instructions) {
         final Program program = this.controller.getProgram();
-        program.clear();
         for (final Instruction instr : instructions) {
             program.add(program.getInstructions().size(), instr);
         }
