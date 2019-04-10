@@ -10,14 +10,14 @@ import todo.controller.clipboard.SystemClipboard;
 import todo.menu.MenuObserverImpl;
 
 public class TodoGame extends Game {
-    private final Controller controller;
+    private final Controller gameController;
 
     public TodoGame() throws IOException {
-        this.controller = new ControllerImpl(SystemClipboard.getInstance());
+        this.gameController = new ControllerImpl(SystemClipboard.getInstance());
     }
 
     @Override
     public void create() {
-        new MenuObserverImpl(this, this.controller).openMenuScreen();
+        new MenuObserverImpl(this, this.gameController).openMenuScreen();
     }
 }
