@@ -4,8 +4,10 @@ import java.io.IOException;
 
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Graphics.DisplayMode;
 
 import todo.controller.ControllerImpl;
+import todo.drawables.screens.ResolutionManagerImpl;
 import todo.level.Level;
 import todo.rooms.RoomControllerImpl;
 import todo.screens.LevelScreen;
@@ -34,6 +36,16 @@ public class MenuObserverImpl implements MenuObserver {
     public void openSettingsScreen() {
         this.game.setScreen(this.settings);
         Gdx.input.setInputProcessor(this.settings.getStage());
+    }
+
+    @Override
+    public void changeDisplayMode(final DisplayMode mode) {
+        ResolutionManagerImpl.getInstance().update().setDisplayMode(mode).apply();
+    }
+
+    @Override
+    public void changeWindowOrFullscreen(final boolean setFullscreen) {
+        ResolutionManagerImpl.getInstance().update().setFullscreen(setFullscreen).apply();
     }
 
     @Override

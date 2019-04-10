@@ -26,6 +26,8 @@ final class MenuUtilities {
     private static final String UP_ARROW_FILE = "assets/menu/up-arrow.png";
     private static final String LEVEL_BUTTON_FILE = "assets/menu/level-button.png";
     private static final String EXIT_BUTTON_FILE = "assets/menu/left-arrow.png";
+    private static final String SELECT_BOX_BACKGROUND_FILE = "assets/menu/selectbox-background.png";
+    private static final String CHECKMARK_FILE = "assets/menu/checkmark.png";
 
     static final String GAME_TITLE = "//TODO";
     static final String SETTINGS_TITLE = "Settings";
@@ -43,6 +45,8 @@ final class MenuUtilities {
     static final Texture LEVEL_BUTTON_TEXTURE = new Texture(Gdx.files.internal(LEVEL_BUTTON_FILE));
     static final Texture SETTINGS_TEXTURE = new Texture(Gdx.files.internal(SETTINGS_LOGO_FILE));
     static final Texture EXIT_TEXTURE = new Texture(Gdx.files.internal(EXIT_BUTTON_FILE));
+    static final Texture SELECT_BOX_BACKGROUND_TEXTURE = new Texture(Gdx.files.internal(SELECT_BOX_BACKGROUND_FILE));
+    static final Texture CHECKMARK_TEXTURE = new Texture(Gdx.files.internal(CHECKMARK_FILE));
 
     private static final Texture SCROLLBAR_TEXTURE = new Texture(Gdx.files.internal("assets/buttons/scroll.png"));
     private static final Texture SCROLLBAR_KNOB_TEXTURE = new Texture(Gdx.files.internal("assets/buttons/knob.png"));
