@@ -69,8 +69,7 @@ class AddressableProgramInstructionActorImpl extends BaseProgramInstructionActor
         this.addressBox.setSelected(this.address);
         // Replace the instruction
         final Instruction newInstruction = this.instructionFunction.apply(address);
-        super.getProgramUI().getProgramInstructionActorContainer().reloadInstruction(this, newInstruction);
-        super.getProgramUI().refresh();
+        super.getProgramUI().replace(getInstruction(), newInstruction);
     }
 
     @Override

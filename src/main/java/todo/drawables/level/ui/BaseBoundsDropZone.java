@@ -37,15 +37,10 @@ abstract class BaseBoundsDropZone extends BaseDropZone {
         final DragPayload dragPayload = (DragPayload) payload.getObject();
         if (dragPayload.getProgramInstructionActor().isPresent()) {
             // Move to the desired position
-            this.programUI.getProgramInstructionActorContainer()
-                          .move(dragPayload.getProgramInstructionActor().get(), this.movePositionGetter.get());
-            this.programUI.refresh();
+            this.programUI.move(dragPayload.getInstruction(), this.movePositionGetter.get());
         } else {
             // Add to the desired position
-            final ProgramInstructionActor actor = this.programUI.getProgramActorFactory()
-                                                                .fromInstruction(dragPayload.getInstruction());
-            this.programUI.getProgramInstructionActorContainer().add(actor, this.addPositionGetter.get());
-            this.programUI.refresh();
+            this.programUI.add(dragPayload.getInstruction(), this.addPositionGetter.get());
         }
     }
 

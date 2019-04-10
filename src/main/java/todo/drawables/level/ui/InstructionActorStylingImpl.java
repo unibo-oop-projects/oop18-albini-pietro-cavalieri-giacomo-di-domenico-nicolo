@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.NoSuchElementException;
 import java.util.Objects;
 
 import com.badlogic.gdx.graphics.g2d.NinePatch;
@@ -42,12 +43,26 @@ public class InstructionActorStylingImpl implements InstructionActorStyling {
 
     @Override
     public NinePatch patchFromClass(final Class<? extends Instruction> instructionClass) {
-        return CLASS_TO_PATCH.get(Objects.requireNonNull(instructionClass));
+        if (CLASS_TO_PATCH.containsKey(Objects.requireNonNull(instructionClass))) {
+            return CLASS_TO_PATCH.get(instructionClass);
+        } else if (JumpTargetInstruction.class.isAssignableFrom(instructionClass)) {
+            // Special case for jump targets
+            return UIConstants.BLUE_BUTTON_PATCH;
+        } else {
+            throw new NoSuchElementException("The class has no nine patch associated to it");
+        }
     }
 
     @Override
     public String nameFromClass(final Class<? extends Instruction> instructionClass) {
-        return CLASS_TO_NAME.get(Objects.requireNonNull(instructionClass));
+        if (CLASS_TO_NAME.containsKey(Objects.requireNonNull(instructionClass))) {
+            return CLASS_TO_NAME.get(instructionClass);
+        } else if (JumpTargetInstruction.class.isAssignableFrom(instructionClass)) {
+            // Special case for jump targets
+            return "";
+        } else {
+            throw new NoSuchElementException("The class has no nine patch associated to it");
+        }
     }
 
     @Override
@@ -67,7 +82,6 @@ public class InstructionActorStylingImpl implements InstructionActorStyling {
         CLASS_TO_PATCH.put(Jump.class, UIConstants.BLUE_BUTTON_PATCH);
         CLASS_TO_PATCH.put(JumpZero.class, UIConstants.BLUE_BUTTON_PATCH);
         CLASS_TO_PATCH.put(JumpNegative.class, UIConstants.BLUE_BUTTON_PATCH);
-        CLASS_TO_PATCH.put(JumpTargetInstruction.class, UIConstants.BLUE_BUTTON_PATCH);
     }
 
     private static void initClassToNameMap() {
@@ -82,7 +96,6 @@ public class InstructionActorStylingImpl implements InstructionActorStyling {
         CLASS_TO_NAME.put(Jump.class, "Jump");
         CLASS_TO_NAME.put(JumpZero.class, "Jump if zero");
         CLASS_TO_NAME.put(JumpNegative.class, "Jump if neg");
-        CLASS_TO_NAME.put(JumpTargetInstruction.class, "");
     }
 
     private static void initClassOrder() {

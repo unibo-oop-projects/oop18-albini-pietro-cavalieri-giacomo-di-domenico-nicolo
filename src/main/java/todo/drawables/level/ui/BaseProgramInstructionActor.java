@@ -46,11 +46,9 @@ abstract class BaseProgramInstructionActor extends BaseInstructionActor implemen
                 // Reenable the target for this actor while it's dragged around
                 programUI.getDragAndDrop().addTarget(BaseProgramInstructionActor.this.dragTarget);
                 // If the drop target is not valid, the parameter is set to null
-                if (target == null) {
+                if (target == null && dragPayload.getProgramInstructionActor().isPresent()) {
                     // Delete the program actor if the target is not valid
-                    programUI.getProgramInstructionActorContainer()
-                             .delete(dragPayload.getProgramInstructionActor().get());
-                    programUI.refresh();
+                    programUI.remove(dragPayload.getInstruction());
                 }
             }
         };
@@ -65,24 +63,17 @@ abstract class BaseProgramInstructionActor extends BaseInstructionActor implemen
             public void drop(final Source source, final Payload payload, final float x, final float y,
                     final int pointer) {
                 final DragPayload dragPayload = (DragPayload) payload.getObject();
-                final int targetPosition = programUI.getProgramInstructionActorContainer()
-                                                    .getPosition(BaseProgramInstructionActor.this);
+                final int targetPosition = programUI.getPosition(BaseProgramInstructionActor.this.getInstruction());
                 if (dragPayload.getProgramInstructionActor().isPresent()) {
                     // Move
-                    final int sourcePosition = programUI.getProgramInstructionActorContainer()
-                                                        .getPosition(dragPayload.getProgramInstructionActor().get());
+                    final int sourcePosition = programUI.getPosition(dragPayload.getInstruction());
                     // If the target position is after the source position, we have to compensate
                     // the index to move the source actor in the right place
-                    programUI.getProgramInstructionActorContainer()
-                             .move(dragPayload.getProgramInstructionActor().get(),
-                                     targetPosition > sourcePosition ? targetPosition : targetPosition + 1);
-                    programUI.refresh();
+                    programUI.move(dragPayload.getInstruction(),
+                            targetPosition > sourcePosition ? targetPosition : targetPosition + 1);
                 } else {
                     // Add
-                    final ProgramInstructionActor actor = programUI.getProgramActorFactory()
-                                                                   .fromInstruction(dragPayload.getInstruction());
-                    programUI.getProgramInstructionActorContainer().add(actor, targetPosition + 1);
-                    programUI.refresh();
+                    programUI.add(dragPayload.getInstruction(), targetPosition + 1);
                 }
             }
         };

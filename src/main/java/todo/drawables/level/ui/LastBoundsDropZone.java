@@ -27,7 +27,7 @@ class LastBoundsDropZone extends BaseBoundsDropZone {
      * @param height is the height of the zone
      */
     public LastBoundsDropZone(final ProgramUI programUI, final Image image, final float width, final float height) {
-        super(programUI, image, width, height, () -> programUI.getProgramInstructionActorContainer().getSize(),
-                () -> programUI.getProgramInstructionActorContainer().getSize() - 1);
+        super(programUI, image, width, height, () -> programUI.getInstructionsCount(),
+                () -> programUI.getInstructionsCount() - 1);
     }
 }

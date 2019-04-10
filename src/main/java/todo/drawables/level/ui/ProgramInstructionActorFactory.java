@@ -1,6 +1,6 @@
 package todo.drawables.level.ui;
 
-import java.util.Set;
+import java.util.List;
 
 import todo.vm.instructions.Instruction;
 
@@ -18,12 +18,15 @@ public interface ProgramInstructionActorFactory {
     ProgramInstructionActor fromInstruction(Instruction instruction);
 
     /**
-     * @return the set of supported instruction classes by the factory
+     * @return a list of used labels
      */
-    Set<Class<? extends Instruction>> getSupportedInstructionClasses();
+    List<Integer> getUsedLabels();
 
     /**
-     * Reset the labels table.
+     * Refresh the used labels list so that deleted instructions get deleted from
+     * the table, and the labels can be reused.
+     *
+     * @param instructions is the list of current instructions
      */
-    void reset();
+    void refreshUsedLabels(List<Instruction> instructions);
 }

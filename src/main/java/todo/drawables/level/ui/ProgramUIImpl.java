@@ -1,9 +1,8 @@
 package todo.drawables.level.ui;
 
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -29,13 +28,14 @@ public class ProgramUIImpl implements ProgramUI {
     private final VerticalGroup programGroup;
     private final RoomController roomController;
     private final DragAndDrop dragAndDrop;
-    private final LowLevelProgramInstructionActorContainer programContainer;
     private final InstructionActorFactory templateFactory;
     private final ProgramInstructionActorFactory programFactory;
+    private final Program program;
     private final ActorHolder firstDropZone;
     private final ActorHolder lastDropZone;
     private final LabelsGenerator labelsGenerator;
     private final Skin skin;
+    private final List<ProgramInstructionActor> programActors;
 
     public ProgramUIImpl(final RoomController roomController, final Stage stage) {
         // Get the UI width and create the buttons styling and factories
@@ -48,12 +48,12 @@ public class ProgramUIImpl implements ProgramUI {
                                                                       .getLevelMemoryAddresses()
                                                                       .size())
                                                  .collect(Collectors.toList());
+        this.program = roomController.getLevelController().getProgram();
         this.programFactory = new ProgramInstructionActorFactoryImpl(instructionStyling, this, uiWidth / 2,
                 addressSpace, () -> this.labelsGenerator.next());
+        this.programActors = new ArrayList<>();
         // Get the room controller and create the program container
         this.roomController = Objects.requireNonNull(roomController);
-        this.programContainer = new ProgramInstructionActorContainerImpl(
-                roomController.getLevelController().getProgram());
         // Make the skin for some trivial textures
         this.skin = new Skin();
         this.skin.add("ui-bg", new Texture(Gdx.files.internal("assets/ui-bg.png")));
@@ -115,64 +115,62 @@ public class ProgramUIImpl implements ProgramUI {
     }
 
     @Override
-    public ProgramInstructionActorContainer getProgramInstructionActorContainer() {
-        return this.programContainer;
+    public void dispose() {
+        this.skin.dispose();
     }
 
     @Override
-    public InstructionActorFactory getTemplateActorFactory() {
-        return this.templateFactory;
+    public void add(final Instruction instruction, final int to) {
+        this.program.add(to, Objects.requireNonNull(instruction));
+        refresh();
     }
 
     @Override
-    public ProgramInstructionActorFactory getProgramActorFactory() {
-        return this.programFactory;
+    public void move(final Instruction instruction, final int to) {
+        this.program.move(this.program.getInstructionIndex(Objects.requireNonNull(instruction)), to);
+        refresh();
+    }
+
+    @Override
+    public void remove(final Instruction instruction) {
+        this.program.remove(this.program.getInstructionIndex(Objects.requireNonNull(instruction)));
+        refresh();
+    }
+
+    @Override
+    public void replace(final Instruction oldInstruction, final Instruction newInstruction) {
+        this.program.replace(this.program.getInstructionIndex(Objects.requireNonNull(oldInstruction)), newInstruction);
+        refresh();
+    }
+
+    @Override
+    public int getPosition(final Instruction instruction) {
+        return this.program.getInstructionIndex(instruction);
+    }
+
+    @Override
+    public int getInstructionsCount() {
+        return this.program.getInstructions().size();
     }
 
     @Override
     public void refresh() {
-        // Scan the program instruction actors for the ones that correspond to a jump or
-        // a jump target,
-        // and save the labels order
-        final List<Integer> jumpLabelsOrder = this.programContainer.getAll()
-                                                                   .stream()
-                                                                   .filter(a -> a instanceof LabelledProgramInstructionActor)
-                                                                   .map(a -> ((LabelledProgramInstructionActor) a).getLabel())
-                                                                   .distinct()
-                                                                   .collect(Collectors.toList());
-        // Clear the container and create the new actors from the instructions in the
-        // program
-        final Program program = this.roomController.getLevelController().getProgram();
-        final List<Instruction> instructions = program.getInstructions();
-        int index = 0;
-        this.labelsGenerator.setFirstElements(jumpLabelsOrder);
+        // Clear the actors
+        this.programActors.clear();
+        final List<Instruction> instructions = this.program.getInstructions();
+        // Refresh the internal tables to keep track of the labels
+        this.programFactory.refreshUsedLabels(instructions);
+        this.labelsGenerator.setLabelsToSkip(this.programFactory.getUsedLabels());
         this.labelsGenerator.reset();
-        this.programFactory.reset();
-        this.programContainer.clear();
-        for (final Instruction instruction : instructions) {
-            if (this.programFactory.getSupportedInstructionClasses().contains(instruction.getClass())) {
-                final ProgramInstructionActor actorToAdd = this.programFactory.fromInstruction(instruction);
-                this.programContainer.addActor(actorToAdd, index);
-                index++;
-            }
-        }
-        // Move the actors to their locations according to the program
-        final Map<ProgramInstructionActor, Integer> actorsToPositions = this.programContainer.getAll()
-                                                                                             .stream()
-                                                                                             .collect(Collectors.toMap(
-                                                                                                     Function.identity(),
-                                                                                                     a -> program.getInstructionIndex(
-                                                                                                             a.getInstruction())));
-        this.programContainer.moveToMatchPositions(actorsToPositions);
+        // Make the actors
+        final List<ProgramInstructionActor> toAdd = instructions.stream()
+                                                                .map(i -> this.programFactory.fromInstruction(i))
+                                                                .collect(Collectors.toList());
+        this.programActors.addAll(toAdd);
         // Add the actors from the container to the program group
         this.programGroup.clear();
         this.programGroup.addActor(this.firstDropZone.getActor());
-        this.programContainer.getAll().forEach(a -> this.programGroup.addActor(a.getActor()));
+        this.programActors.forEach(a -> this.programGroup.addActor(a.getActor()));
         this.programGroup.addActor(this.lastDropZone.getActor());
-    }
-
-    @Override
-    public void dispose() {
-        this.skin.dispose();
     }
 }

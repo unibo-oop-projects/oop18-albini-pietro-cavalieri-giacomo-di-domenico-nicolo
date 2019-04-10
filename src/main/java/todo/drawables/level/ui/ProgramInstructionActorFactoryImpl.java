@@ -9,6 +9,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 import todo.utils.UniqueId;
 import todo.vm.instructions.Add;
@@ -19,25 +20,21 @@ import todo.vm.instructions.Decr;
 import todo.vm.instructions.Incr;
 import todo.vm.instructions.Input;
 import todo.vm.instructions.Instruction;
-import todo.vm.instructions.Jump;
 import todo.vm.instructions.JumpInstruction;
-import todo.vm.instructions.JumpNegative;
 import todo.vm.instructions.JumpTargetInstruction;
-import todo.vm.instructions.JumpZero;
 import todo.vm.instructions.Output;
 import todo.vm.instructions.Sub;
 
 public class ProgramInstructionActorFactoryImpl implements ProgramInstructionActorFactory {
     private static final Map<Class<? extends Instruction>, Function<Integer, AddressableInstruction>> ADDRESSABLE_SUPPLIERS;
     private static final Set<Class<? extends Instruction>> SIMPLE_INSTRUCTIONS;
-    private static final Set<Class<? extends Instruction>> JUMP_INSTRUCTIONS;
     private static final Set<Class<? extends Instruction>> JUMP_TARGET_INSTRUCTIONS;
     private final InstructionActorStyling styling;
     private final ProgramUI programUI;
     private final float width;
     private final List<Integer> addressSpace;
     private final Supplier<Integer> labelsSupplier;
-    private final Map<UniqueId, Integer> instructionsToLabels;
+    private Map<UniqueId, Integer> instructionsToLabels;
 
     static {
         ADDRESSABLE_SUPPLIERS = new HashMap<>();
@@ -50,10 +47,6 @@ public class ProgramInstructionActorFactoryImpl implements ProgramInstructionAct
         SIMPLE_INSTRUCTIONS = new HashSet<>();
         SIMPLE_INSTRUCTIONS.add(Input.class);
         SIMPLE_INSTRUCTIONS.add(Output.class);
-        JUMP_INSTRUCTIONS = new HashSet<>();
-        JUMP_INSTRUCTIONS.add(Jump.class);
-        JUMP_INSTRUCTIONS.add(JumpZero.class);
-        JUMP_INSTRUCTIONS.add(JumpNegative.class);
         JUMP_TARGET_INSTRUCTIONS = new HashSet<>();
         JUMP_TARGET_INSTRUCTIONS.add(JumpTargetInstruction.class);
     }
@@ -71,32 +64,36 @@ public class ProgramInstructionActorFactoryImpl implements ProgramInstructionAct
     @Override
     public ProgramInstructionActor fromInstruction(final Instruction instruction) {
         Objects.requireNonNull(instruction);
+        // Create the actor
+        ProgramInstructionActor result;
         if (SIMPLE_INSTRUCTIONS.contains(instruction.getClass())) {
-            return simple(instruction);
-        } else if (JUMP_INSTRUCTIONS.contains(instruction.getClass()) && instruction instanceof JumpInstruction) {
-            return jump((JumpInstruction) instruction);
+            result = simple(instruction);
+        } else if (instruction instanceof JumpInstruction) {
+            result = jump((JumpInstruction) instruction);
         } else if (ADDRESSABLE_SUPPLIERS.containsKey(instruction.getClass())
                 && instruction instanceof AddressableInstruction) {
-            return addressable((AddressableInstruction) instruction, ADDRESSABLE_SUPPLIERS.get(instruction.getClass()));
-        } else if (JUMP_TARGET_INSTRUCTIONS.contains(instruction.getClass())
-                && instruction instanceof JumpTargetInstruction) {
-            return jumpTarget((JumpTargetInstruction) instruction);
+            result = addressable((AddressableInstruction) instruction,
+                    ADDRESSABLE_SUPPLIERS.get(instruction.getClass()));
+        } else if (instruction instanceof JumpTargetInstruction) {
+            result = jumpTarget((JumpTargetInstruction) instruction);
         } else {
             throw new NoSuchElementException("The instruction isn't supported by the factory");
         }
+        return result;
     }
 
     @Override
-    public Set<Class<? extends Instruction>> getSupportedInstructionClasses() {
-        final Set<Class<? extends Instruction>> allowedInstructions = new HashSet<>(ADDRESSABLE_SUPPLIERS.keySet());
-        allowedInstructions.addAll(JUMP_INSTRUCTIONS);
-        allowedInstructions.addAll(SIMPLE_INSTRUCTIONS);
-        return allowedInstructions;
+    public List<Integer> getUsedLabels() {
+        return this.instructionsToLabels.values().stream().distinct().collect(Collectors.toList());
     }
 
     @Override
-    public void reset() {
-        this.instructionsToLabels.clear();
+    public void refreshUsedLabels(final List<Instruction> instructions) {
+        this.instructionsToLabels = instructions.stream()
+                                                .map(i -> i.getId())
+                                                .filter(i -> this.instructionsToLabels.containsKey(i))
+                                                .collect(Collectors.toMap(i -> i,
+                                                        i -> this.instructionsToLabels.get(i)));
     }
 
     private ProgramInstructionActor simple(final Instruction instruction) {
@@ -114,7 +111,9 @@ public class ProgramInstructionActorFactoryImpl implements ProgramInstructionAct
 
     private ProgramInstructionActor jump(final JumpInstruction instruction) {
         // Generate a label if not present for the jump
-        this.instructionsToLabels.putIfAbsent(instruction.getId(), this.labelsSupplier.get());
+        if (!this.instructionsToLabels.containsKey(instruction.getId())) {
+            this.instructionsToLabels.put(instruction.getId(), this.labelsSupplier.get());
+        }
         final int label = this.instructionsToLabels.get(instruction.getId());
         return new LabelledProgramInstructionActorImpl(instruction, this.programUI,
                 this.styling.patchFromClass(instruction.getClass()), this.styling.nameFromClass(instruction.getClass()),
@@ -123,8 +122,10 @@ public class ProgramInstructionActorFactoryImpl implements ProgramInstructionAct
 
     private ProgramInstructionActor jumpTarget(final JumpTargetInstruction instruction) {
         // Generate a label if not present for the jump associated to the target
-        this.instructionsToLabels.putIfAbsent(instruction.getSourceId(), this.labelsSupplier.get());
-        final int label = this.instructionsToLabels.get(instruction.getId());
+        if (!this.instructionsToLabels.containsKey(instruction.getSourceId())) {
+            this.instructionsToLabels.put(instruction.getSourceId(), this.labelsSupplier.get());
+        }
+        final int label = this.instructionsToLabels.get(instruction.getSourceId());
         return new LabelledProgramInstructionActorImpl(instruction, this.programUI,
                 this.styling.patchFromClass(instruction.getClass()), this.styling.nameFromClass(instruction.getClass()),
                 this.width, label);
