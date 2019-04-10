@@ -5,7 +5,6 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Graphics.DisplayMode;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL30;
-import com.badlogic.gdx.graphics.g2d.NinePatch;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.CheckBox;
@@ -24,6 +23,7 @@ import com.badlogic.gdx.utils.Align;
 
 import todo.drawables.screens.ResolutionManagerImpl;
 import todo.launcher.LauncherOptions;
+import todo.utils.UIConstants;
 
 public class SettingsScreen implements StageScreen {
     private final Stage stage;
@@ -35,38 +35,37 @@ public class SettingsScreen implements StageScreen {
         Gdx.input.setInputProcessor(this.stage);
 
         final Skin skin = new Skin();
-        skin.add("settings-background", MenuUtilities.BACKGROUND_TEXTURE);
+        skin.add("settings-background", UIConstants.MENU_BACKGROUND_PATCH);
         mainTable.setBackground(skin.getDrawable("settings-background"));
         mainTable.defaults().pad(10);
         mainTable.setFillParent(true);
 
-        final Label title = new Label(MenuUtilities.SETTINGS_TITLE,
-                MenuUtilities.labelStyleFromFont(MenuUtilities.JOYSTIX_FONT_FILE, Color.BLACK, 48));
+        final Label title = new Label("Settings",
+                UIConstants.labelStyleFromFont(UIConstants.JOYSTIX_FONT_FILE, Color.BLACK, 48));
         title.setAlignment(Align.center);
 
         final Table aspectRatioTable = new Table();
 
         // Make the two labels
-        final LabelStyle windowLabelStyle = MenuUtilities.labelStyleFromFont(MenuUtilities.JOYSTIX_FONT_FILE,
-                Color.BLACK, 20);
+        final LabelStyle windowLabelStyle = UIConstants.labelStyleFromFont(UIConstants.JOYSTIX_FONT_FILE, Color.BLACK,
+                20);
         final Label windowLabel = new Label("Set window mode", windowLabelStyle);
 
-        final LabelStyle displayLabelStyle = MenuUtilities.labelStyleFromFont(MenuUtilities.JOYSTIX_FONT_FILE,
-                Color.BLACK, 20);
+        final LabelStyle displayLabelStyle = UIConstants.labelStyleFromFont(UIConstants.JOYSTIX_FONT_FILE, Color.BLACK,
+                20);
         final Label displayLabel = new Label("Choose display mode", displayLabelStyle);
 
         // Make the select box
-        final NinePatchDrawable backgroundDrawable = new NinePatchDrawable(
-                new NinePatch(MenuUtilities.SELECT_BOX_BACKGROUND_TEXTURE));
-        final NinePatchDrawable scrollbarDrawable = new NinePatchDrawable(MenuUtilities.SCROLLBAR_PATCH);
-        final NinePatchDrawable scrollbarKnobDrawable = new NinePatchDrawable(MenuUtilities.SCROLLBAR_KNOB_PATCH);
+        final NinePatchDrawable backgroundDrawable = new NinePatchDrawable(UIConstants.SELECTBOX_PATCH);
+        final NinePatchDrawable scrollbarDrawable = new NinePatchDrawable(UIConstants.SCROLLBAR_PATCH);
+        final NinePatchDrawable scrollbarKnobDrawable = new NinePatchDrawable(UIConstants.SCROLLBAR_KNOB_PATCH);
         final ScrollPaneStyle scrollStyle = new ScrollPaneStyle(backgroundDrawable, scrollbarDrawable,
                 scrollbarKnobDrawable, scrollbarDrawable, scrollbarKnobDrawable);
         final ListStyle listStyle = new ListStyle(
-                MenuUtilities.generateFont(MenuUtilities.JOYSTIX_FONT_FILE, Color.BLACK, 16), Color.BLUE, Color.BLACK,
-                new NinePatchDrawable(MenuUtilities.SELECTED_PATCH));
+                UIConstants.generateFont(UIConstants.JOYSTIX_FONT_FILE, Color.BLACK, 16), Color.BLUE, Color.BLACK,
+                new NinePatchDrawable(UIConstants.SELECTED_PATCH));
         final SelectBoxStyle selectBoxStyle = new SelectBoxStyle(
-                MenuUtilities.generateFont(MenuUtilities.JOYSTIX_FONT_FILE, Color.BLACK, 16), Color.BLACK,
+                UIConstants.generateFont(UIConstants.JOYSTIX_FONT_FILE, Color.BLACK, 16), Color.BLACK,
                 backgroundDrawable, scrollStyle, listStyle);
 
         final SelectBox<DisplayMode> displayModes = new SelectBox<>(selectBoxStyle);
@@ -82,10 +81,9 @@ public class SettingsScreen implements StageScreen {
         });
 
         // Make the Checkbox
-        final NinePatchDrawable checkmarkDrawable = new NinePatchDrawable(
-                new NinePatch(MenuUtilities.CHECKMARK_TEXTURE));
+        final NinePatchDrawable checkmarkDrawable = new NinePatchDrawable(UIConstants.CHECKMARK_PATCH);
         final CheckBoxStyle checkBoxStyle = new CheckBoxStyle(backgroundDrawable, checkmarkDrawable,
-                MenuUtilities.generateFont(MenuUtilities.JOYSTIX_FONT_FILE, Color.BLACK, 16), Color.BLACK);
+                UIConstants.generateFont(UIConstants.JOYSTIX_FONT_FILE, Color.BLACK, 16), Color.BLACK);
         final CheckBox windowOnOff = new CheckBox("", checkBoxStyle);
         windowOnOff.addListener(new ChangeListener() {
 
@@ -96,18 +94,18 @@ public class SettingsScreen implements StageScreen {
 
         });
 
-        aspectRatioTable.add(windowLabel).padRight(10);
-        aspectRatioTable.add(windowOnOff);
+        aspectRatioTable.add(windowLabel).right().padRight(10);
+        aspectRatioTable.add(windowOnOff).left();
         aspectRatioTable.row().padTop(50);
         aspectRatioTable.add(displayLabel).padRight(10);
         aspectRatioTable.add(displayModes);
 
         final Table bottomTable = new Table();
-        bottomTable.add(new Label(MenuUtilities.BACK_TITLE,
-                MenuUtilities.labelStyleFromFont(MenuUtilities.JOYSTIX_FONT_FILE, Color.BLACK, 10)));
+        bottomTable.add(
+                new Label("Back", UIConstants.labelStyleFromFont(UIConstants.JOYSTIX_FONT_FILE, Color.BLACK, 10)));
         bottomTable.row();
         bottomTable.add(
-                MenuUtilities.generateImageButton(MenuUtilities.EXIT_TEXTURE, t -> observer.openMenuScreen(), game));
+                UIConstants.generateImageButton(UIConstants.EXIT_BUTTON_PATCH, t -> observer.openMenuScreen(), game));
 
         mainTable.add(title).fillX();
         mainTable.row();

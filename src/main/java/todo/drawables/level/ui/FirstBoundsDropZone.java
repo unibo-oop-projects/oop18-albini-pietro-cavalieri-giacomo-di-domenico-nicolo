@@ -2,6 +2,8 @@ package todo.drawables.level.ui;
 
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 
+import todo.utils.UIConstants;
+
 /**
  * This internal use only class is used to create a drop zone that places every
  * instruction actor to the top of the program.

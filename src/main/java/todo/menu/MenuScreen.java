@@ -9,6 +9,7 @@ import com.badlogic.gdx.graphics.GL30;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
+import com.badlogic.gdx.scenes.scene2d.ui.ImageButton;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
@@ -19,6 +20,7 @@ import com.badlogic.gdx.utils.Align;
 
 import todo.launcher.LauncherOptions;
 import todo.level.Level;
+import todo.utils.UIConstants;
 
 public class MenuScreen implements StageScreen {
     private final Stage stage;
@@ -29,13 +31,13 @@ public class MenuScreen implements StageScreen {
 
         final Table mainTable = new Table();
         final Skin skin = new Skin();
-        skin.add("menu-background", MenuUtilities.BACKGROUND_TEXTURE);
+        skin.add("menu-background", UIConstants.MENU_BACKGROUND_PATCH);
         mainTable.setBackground(skin.getDrawable("menu-background"));
         mainTable.defaults().pad(10F);
         mainTable.setFillParent(true);
 
-        final Label label = new Label(MenuUtilities.GAME_TITLE,
-                MenuUtilities.labelStyleFromFont(MenuUtilities.JOYSTIX_FONT_FILE, Color.BLACK, 48));
+        final Label label = new Label("//TODO",
+                UIConstants.labelStyleFromFont(UIConstants.JOYSTIX_FONT_FILE, Color.BLACK, 48));
         label.setAlignment(Align.center);
 
         final Table levelsTable = new Table();
@@ -44,7 +46,7 @@ public class MenuScreen implements StageScreen {
         levels.stream()
               .sorted((x, y) -> Integer.compare(y.getProgressiveNumber(), x.getProgressiveNumber()))
               .forEach(lev -> {
-                  final TextButton btn = MenuUtilities.fromLevelToButton(lev);
+                  final TextButton btn = UIConstants.fromLevelToButton(lev);
                   btn.addListener(new ChangeListener() {
 
                       @Override
@@ -54,23 +56,29 @@ public class MenuScreen implements StageScreen {
                   });
                   levelsTable.add(btn).padRight(10);
                   levelsTable.add(new Label(lev.getTitle(),
-                          MenuUtilities.labelStyleFromFont(MenuUtilities.JOYSTIX_FONT_FILE, Color.BLACK, 20)));
+                          UIConstants.labelStyleFromFont(UIConstants.JOYSTIX_FONT_FILE, Color.BLACK, 20)));
                   levelsTable.row();
                   if (lev.getProgressiveNumber() != 1) {
-                      levelsTable.add(new Image(MenuUtilities.ARROW_TEXTURE)).left().padLeft(5);
+                      levelsTable.add(new Image(UIConstants.ARROW_PATCH)).left().padLeft(5);
                       levelsTable.row();
                   }
               });
 
         final Table bottomTable = new Table();
-        bottomTable.add(new Label(MenuUtilities.SETTINGS_TITLE,
-                MenuUtilities.labelStyleFromFont(MenuUtilities.JOYSTIX_FONT_FILE, Color.BLACK, 10))).padRight(10);
-        bottomTable.add(new Label(MenuUtilities.EXIT_TITLE,
-                MenuUtilities.labelStyleFromFont(MenuUtilities.JOYSTIX_FONT_FILE, Color.BLACK, 10)));
+
+        final Label settingsLabel = new Label("Settings",
+                UIConstants.labelStyleFromFont(UIConstants.JOYSTIX_FONT_FILE, Color.BLACK, 10));
+        final Label exitLabel = new Label("Exit",
+                UIConstants.labelStyleFromFont(UIConstants.JOYSTIX_FONT_FILE, Color.BLACK, 10));
+        final ImageButton settingsButton = UIConstants.generateImageButton(UIConstants.SETTINGS_BUTTON_PATCH,
+                t -> observer.openSettingsScreen(), game);
+        final ImageButton exitButton = UIConstants.generateImageButton(UIConstants.EXIT_BUTTON_PATCH,
+                t -> observer.close(), game);
+        bottomTable.add(settingsLabel).padRight(10);
+        bottomTable.add(exitLabel);
         bottomTable.row();
-        bottomTable.add(MenuUtilities.generateImageButton(MenuUtilities.SETTINGS_TEXTURE,
-                t -> observer.openSettingsScreen(), game)).padRight(10);
-        bottomTable.add(MenuUtilities.generateImageButton(MenuUtilities.EXIT_TEXTURE, t -> observer.close(), game));
+        bottomTable.add(settingsButton).padRight(10);
+        bottomTable.add(exitButton);
 
         mainTable.add(label).fillX();
         mainTable.row();

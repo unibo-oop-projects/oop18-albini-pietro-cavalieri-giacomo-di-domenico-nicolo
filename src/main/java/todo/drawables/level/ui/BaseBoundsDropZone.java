@@ -9,6 +9,8 @@ import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.utils.DragAndDrop.Payload;
 import com.badlogic.gdx.scenes.scene2d.utils.DragAndDrop.Source;
 
+import todo.utils.UIConstants;
+
 /**
  * This internal use only abstract class is used to create a drop zone before
  * and after the program, to make sure that the user can add an instruction as
