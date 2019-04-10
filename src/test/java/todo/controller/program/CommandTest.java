@@ -13,6 +13,8 @@ import org.junit.Test;
 import todo.vm.instructions.Decr;
 import todo.vm.instructions.Input;
 import todo.vm.instructions.Instruction;
+import todo.vm.instructions.Jump;
+import todo.vm.instructions.JumpInstruction;
 import todo.vm.instructions.Output;
 
 public class CommandTest {
@@ -30,10 +32,11 @@ public class CommandTest {
     }
 
     private void testSingleCommand(final ProgramCommand command, final List<Instruction> expected) {
+        final List<Instruction> starting = new ArrayList<>(this.testInstructions);
         command.execute();
         assertEquals(expected, this.testInstructions);
         command.unexecute();
-        assertEquals(BASE_INSTRUCTIONS, this.testInstructions);
+        assertEquals(starting, this.testInstructions);
     }
 
     @Test
@@ -43,8 +46,22 @@ public class CommandTest {
     }
 
     @Test
+    public void testAddJump() {
+        final JumpInstruction jump = new Jump();
+        testSingleCommand(new AddCommand(this.testInstructions, this.testInstructions.size(), jump),
+                Arrays.asList(new Input(), new Output(), jump, jump.getTarget()));
+    }
+
+    @Test
     public void testRemove() {
-        testSingleCommand(new RemoveCommand(this.testInstructions, 0), Arrays.asList(new Output()));
+        testSingleCommand(new RemoveCommand(this.testInstructions, 1), Arrays.asList(new Input()));
+    }
+
+    @Test
+    public void testRemoveJump() {
+        new AddCommand(this.testInstructions, 0, new Jump()).execute();
+        new MoveCommand(this.testInstructions, 0, 3).execute();
+        testSingleCommand(new RemoveCommand(this.testInstructions, 3), BASE_INSTRUCTIONS);
     }
 
     @Test
@@ -84,5 +101,10 @@ public class CommandTest {
     @Test(expected = NullPointerException.class)
     public void testAddNullInstruction() {
         new AddCommand(this.testInstructions, 0, null);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testWrongAdd() {
+        new AddCommand(this.testInstructions, 0, new Jump().getTarget());
     }
 }
