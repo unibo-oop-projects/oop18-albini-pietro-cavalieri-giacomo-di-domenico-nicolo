@@ -1,6 +1,5 @@
 package todo.drawables.level.ui;
 
-import java.util.List;
 import java.util.Set;
 
 import todo.vm.instructions.Instruction;
@@ -11,17 +10,20 @@ import todo.vm.instructions.Instruction;
  */
 public interface ProgramInstructionActorFactory {
     /**
-     * Create a group of {@link ProgramInstructionActor}, given the instruction
-     * instance.
-     * 
+     * Create a {@link ProgramInstructionActor}, given the instruction instance.
+     *
      * @param instruction is the instruction to be matched to the actor
-     * @return a list of {@link ProgramInstructionActor} that belong to the same
-     *         group
+     * @return a {@link ProgramInstructionActor} that represents the instruction
      */
-    List<ProgramInstructionActor> fromInstruction(Instruction instruction);
+    ProgramInstructionActor fromInstruction(Instruction instruction);
 
     /**
      * @return the set of supported instruction classes by the factory
      */
     Set<Class<? extends Instruction>> getSupportedInstructionClasses();
+
+    /**
+     * Reset the labels table.
+     */
+    void reset();
 }

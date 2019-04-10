@@ -18,6 +18,7 @@ import todo.vm.instructions.Input;
 import todo.vm.instructions.Instruction;
 import todo.vm.instructions.Jump;
 import todo.vm.instructions.JumpNegative;
+import todo.vm.instructions.JumpTargetInstruction;
 import todo.vm.instructions.JumpZero;
 import todo.vm.instructions.Output;
 import todo.vm.instructions.Sub;
@@ -66,6 +67,7 @@ public class InstructionActorStylingImpl implements InstructionActorStyling {
         CLASS_TO_PATCH.put(Jump.class, UIConstants.BLUE_BUTTON_PATCH);
         CLASS_TO_PATCH.put(JumpZero.class, UIConstants.BLUE_BUTTON_PATCH);
         CLASS_TO_PATCH.put(JumpNegative.class, UIConstants.BLUE_BUTTON_PATCH);
+        CLASS_TO_PATCH.put(JumpTargetInstruction.class, UIConstants.BLUE_BUTTON_PATCH);
     }
 
     private static void initClassToNameMap() {
@@ -80,6 +82,7 @@ public class InstructionActorStylingImpl implements InstructionActorStyling {
         CLASS_TO_NAME.put(Jump.class, "Jump");
         CLASS_TO_NAME.put(JumpZero.class, "Jump if zero");
         CLASS_TO_NAME.put(JumpNegative.class, "Jump if neg");
+        CLASS_TO_NAME.put(JumpTargetInstruction.class, "");
     }
 
     private static void initClassOrder() {
