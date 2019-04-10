@@ -16,10 +16,13 @@ public interface MenuObserver {
 
     /**
      * Set the {@link SettingsScreen}
-     *
-     * @param game this game
      */
-    void openSettingsScreen(Game game);
+    void openSettingsScreen();
+
+    /**
+     * Set the {@link MenuScreen}
+     */
+    void openMenuScreen();
 
     /**
      * Close the application

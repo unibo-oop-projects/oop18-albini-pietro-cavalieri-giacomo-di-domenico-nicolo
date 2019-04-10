@@ -1,26 +1,49 @@
 package todo.menu;
 
+import java.io.IOException;
+
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 
+import todo.controller.ControllerImpl;
 import todo.level.Level;
 import todo.rooms.RoomControllerImpl;
 import todo.screens.LevelScreen;
 
 public class MenuObserverImpl implements MenuObserver {
+    private final MenuScreen menu;
+    private final SettingsScreen settings;
+    private final Game game;
 
-    @Override
-    public void openLevelScreen(final Game game, final Level level) {
-        game.setScreen(new LevelScreen(new RoomControllerImpl()));
+    public MenuObserverImpl(final Game game) {
+        this.game = game;
+        this.settings = new SettingsScreen(game, this);
+        try {
+            this.menu = new MenuScreen(game, this, new ControllerImpl().getAvailableLevels());
+        } catch (final IOException e) {
+            throw new IllegalStateException("There was an error uploading the levels");
+        }
     }
 
     @Override
-    public void openSettingsScreen(final Game game) {
-        game.setScreen(new SettingsScreen());
+    public void openLevelScreen(final Game game, final Level level) {
+        this.game.setScreen(new LevelScreen(new RoomControllerImpl()));
+    }
+
+    @Override
+    public void openSettingsScreen() {
+        this.game.setScreen(this.settings);
+        Gdx.input.setInputProcessor(this.settings.getStage());
     }
 
     @Override
     public void close() {
         Gdx.app.exit();
+    }
+
+    @Override
+    public void openMenuScreen() {
+        this.game.setScreen(this.menu);
+        Gdx.input.setInputProcessor(this.menu.getStage());
     }
 }
