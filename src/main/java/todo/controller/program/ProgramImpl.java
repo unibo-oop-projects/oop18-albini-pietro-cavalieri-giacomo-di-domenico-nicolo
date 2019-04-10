@@ -90,21 +90,31 @@ public class ProgramImpl implements Program {
     }
 
     @Override
+    public boolean canUndo() {
+        return this.historyPosition > 0;
+    }
+
+    @Override
     public void undo() {
-        Checks.require(this.historyPosition > 0, IllegalStateException.class);
+        Checks.require(canUndo(), IllegalStateException.class);
         this.historyPosition--;
         this.commandsHistory.get(this.historyPosition).unexecute();
     }
 
     @Override
+    public boolean canRedo() {
+        return this.historyPosition < this.commandsHistory.size();
+    }
+
+    @Override
     public void redo() {
-        Checks.require(this.historyPosition < this.commandsHistory.size(), IllegalStateException.class);
+        Checks.require(canRedo(), IllegalStateException.class);
         this.commandsHistory.get(this.historyPosition).execute();
         this.historyPosition++;
     }
 
     private void addNewCommand(final ProgramCommand command) {
-        if (this.historyPosition < this.commandsHistory.size()) {
+        if (canRedo()) {
             this.commandsHistory.subList(this.historyPosition, this.commandsHistory.size()).clear();
         }
         if (this.commandsHistory.size() == MAX_HISTORY_LAYERS) {

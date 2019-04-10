@@ -52,17 +52,33 @@ public interface Program {
     void remove(int from);
 
     /**
-     * Remove all instructions from the program
+     * Remove all instructions from the program.
      */
     void clear();
 
     /**
-     * Undo the last performed action on the program of the level
+     * @return true if undoing the last operation is possible
+     */
+    boolean canUndo();
+
+    /**
+     * Undo the last performed action on the program of the level.
+     *
+     * @throws IllegalStateException if it is called when {@link #canUndo()} returns
+     *             false
      */
     void undo();
 
     /**
-     * Redo the last undone action
+     * @return true if redoing the last undone operation is possible
+     */
+    boolean canRedo();
+
+    /**
+     * Redo the last undone action.
+     *
+     * @throws IllegalStateException if it is called when {@link #canRedo()} returns
+     *             false
      */
     void redo();
 }
