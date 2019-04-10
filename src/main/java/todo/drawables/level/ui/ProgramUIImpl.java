@@ -1,9 +1,9 @@
 package todo.drawables.level.ui;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
@@ -41,8 +41,13 @@ public class ProgramUIImpl implements ProgramUI {
         final InstructionActorStyling instructionStyling = new InstructionActorStylingImpl();
         this.labelsGenerator = new LabelsGeneratorImpl();
         this.templateFactory = new DraggableTemplateInstructionActorFactory(instructionStyling, this, uiWidth / 2);
+        final List<Integer> addressSpace = Stream.iterate(1, i -> i + 1)
+                                                 .limit(roomController.getLevelController()
+                                                                      .getLevelMemoryAddresses()
+                                                                      .size())
+                                                 .collect(Collectors.toList());
         this.programFactory = new ProgramInstructionActorFactoryImpl(instructionStyling, this, uiWidth / 2,
-                Arrays.asList(1, 2, 3, 4, 5, 6, 7, 8, 9), () -> this.labelsGenerator.next());
+                addressSpace, () -> this.labelsGenerator.next());
         // Get the room controller and create the program container
         this.roomController = Objects.requireNonNull(roomController);
         this.programContainer = new ProgramInstructionActorContainerImpl(
@@ -77,7 +82,13 @@ public class ProgramUIImpl implements ProgramUI {
         // Create the commands group, where all the possible instructions are present
         final VerticalGroup commandsGroup = new VerticalGroup();
         commandsGroup.setWidth(uiWidth / 2);
-        final List<Class<? extends Instruction>> instructionsOrder = instructionStyling.getInstructionActorOrder();
+        final List<Class<? extends Instruction>> instructionsOrder = instructionStyling.getInstructionActorOrder()
+                                                                                       .stream()
+                                                                                       .filter(c -> roomController.getLevelController()
+                                                                                                                  .getLevelAllowedInstructions()
+                                                                                                                  .contains(
+                                                                                                                          c))
+                                                                                       .collect(Collectors.toList());
         for (final Class<? extends Instruction> instruction : instructionsOrder) {
             final InstructionActor commandsButton = this.templateFactory.fromInstructionClass(instruction);
             commandsGroup.addActor(commandsButton.getActor());
