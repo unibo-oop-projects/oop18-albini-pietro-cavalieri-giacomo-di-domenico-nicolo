@@ -25,6 +25,7 @@ public class ResolutionManagerImpl implements ResolutionManager {
     private State state;
     private AspectRatio currentAspectRatio;
     private final List<Float> aspectRatios;
+    private final List<DisplayMode> modes = Arrays.asList(Gdx.graphics.getDisplayModes());
 
     private ResolutionManagerImpl() {
         // TODO read config from file?
@@ -39,12 +40,12 @@ public class ResolutionManagerImpl implements ResolutionManager {
     @Override
     public List<DisplayMode> getSupportedDisplayModes() {
         // Find every display mode that has a supported aspect ratio
-        return Arrays.asList(Gdx.graphics.getDisplayModes())
-                     .stream()
-                     .filter(dm -> this.aspectRatios.stream()
-                                                    .anyMatch(ar -> Math.abs(
-                                                            (float) dm.width / dm.height - ar) < EPSILON))
-                     .collect(Collectors.toList());
+        return this.modes.stream()
+                         .filter(dm -> this.aspectRatios.stream()
+                                                        .anyMatch(ar -> Math.abs(
+                                                                (float) dm.width / dm.height - ar) < EPSILON))
+                         .filter(dm -> dm.width >= 1280 & dm.height >= 720)
+                         .collect(Collectors.toList());
     }
 
     @Override
@@ -79,8 +80,7 @@ public class ResolutionManagerImpl implements ResolutionManager {
         final float modeAspectRatio = (float) mode.width / mode.height;
         return Arrays.asList(AspectRatio.values())
                      .stream()
-                     .filter(ar -> Math.abs(
-                             this.currentAspectRatio.getManifest().getAspectRatio() - modeAspectRatio) < EPSILON)
+                     .filter(ar -> Math.abs(ar.getManifest().getAspectRatio() - modeAspectRatio) < EPSILON)
                      .findFirst()
                      .get();
     }
