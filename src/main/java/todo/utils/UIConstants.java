@@ -1,5 +1,7 @@
 package todo.utils;
 
+import java.util.Objects;
+
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.Color;
@@ -17,6 +19,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
 
 import todo.level.Level;
+import todo.menu.MenuScreen;
 
 public final class UIConstants {
     private static final Texture GREEN_BUTTON_TEXTURE = new Texture(Gdx.files.internal("assets/buttons/green.png"));
@@ -85,12 +88,28 @@ public final class UIConstants {
     private UIConstants() {
     }
 
+    /**
+     * Generate a {@link LabelStyle} from a {@link FileHandle} of a font
+     *
+     * @param font the font for the {@link LabelStyle}
+     * @param color the {@link Color} for the {@link LabelStyle}
+     * @param size the size for the {@link LabelStyle}
+     * @return a new {@link LabelStyle} with the specified parameters
+     */
     public static LabelStyle labelStyleFromFont(final FileHandle font, final Color color, final int size) {
         final LabelStyle style = new LabelStyle();
         style.font = generateFont(font, color, size);
         return style;
     }
 
+    /**
+     * Generate a {@link BitmapFont} from a {@link FileHandle} of a font
+     *
+     * @param fontName the {@link FileHandle} for the font
+     * @param color the {@link Color} for the {@link BitmapFont}
+     * @param size the size for the {@link BitmapFont}
+     * @return a new {@link BitmapFont} with the specified parameters
+     */
     public static BitmapFont generateFont(final FileHandle fontName, final Color color, final int size) {
         final FreeTypeFontGenerator generator = new FreeTypeFontGenerator(fontName);
         final FreeTypeFontParameter parameter = new FreeTypeFontParameter();
@@ -101,6 +120,12 @@ public final class UIConstants {
         return font;
     }
 
+    /**
+     * Generate a {@link TextButton} for a {@link Level} in the {@link MenuScreen}
+     *
+     * @param level the {@link Level} for this button
+     * @return a new {@link TextButton} for the {@link Level}
+     */
     public static TextButton fromLevelToButton(final Level level) {
         final NinePatch levelPatch = new NinePatch(LEVEL_BUTTON_TEXTURE, BUTTON_PATCH_SIZE, BUTTON_PATCH_SIZE,
                 BUTTON_PATCH_SIZE, BUTTON_PATCH_SIZE);
@@ -110,11 +135,18 @@ public final class UIConstants {
         return new TextButton(Integer.toString(level.getProgressiveNumber()), numbersStyle);
     }
 
+    /**
+     * Generate a {@link ImageButton} with an interaction specified by
+     * {@link onClick}
+     *
+     * @param patch the {@link NinePatch} of the {@link ImageButton}
+     * @param onClick specifies the interaction for this button
+     * @return a new {@link ImageButton}
+     */
     public static ImageButton generateImageButton(final NinePatch patch, final java.lang.Runnable onClick) {
-        final NinePatchDrawable drawable = new NinePatchDrawable(patch);
+        final NinePatchDrawable drawable = new NinePatchDrawable(Objects.requireNonNull(patch));
         final ImageButton btn = new ImageButton(drawable);
         btn.addListener(new ChangeListener() {
-
             @Override
             public void changed(final ChangeEvent event, final Actor actor) {
                 onClick.run();

@@ -1,6 +1,7 @@
 package todo.menu;
 
 import java.io.IOException;
+import java.util.Objects;
 
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
@@ -18,6 +19,7 @@ public class MenuObserverImpl implements MenuObserver {
     private final Game game;
 
     public MenuObserverImpl(final Game game) {
+        Objects.requireNonNull(game);
         this.game = game;
         this.settings = new SettingsScreen(this);
         try {

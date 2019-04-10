@@ -1,5 +1,7 @@
 package todo.menu;
 
+import java.util.Objects;
+
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Graphics.DisplayMode;
 import com.badlogic.gdx.graphics.Color;
@@ -28,10 +30,10 @@ public class SettingsScreen implements StageScreen {
     private final Stage stage;
 
     public SettingsScreen(final MenuObserver observer) {
+        Objects.requireNonNull(observer);
         this.stage = new Stage();
 
         final Table mainTable = new Table();
-        Gdx.input.setInputProcessor(this.stage);
 
         final Skin skin = new Skin();
         skin.add("settings-background", UIConstants.MENU_BACKGROUND_PATCH);
@@ -72,7 +74,6 @@ public class SettingsScreen implements StageScreen {
         displayModes.setItems(
                 ResolutionManagerImpl.getInstance().getSupportedDisplayModes().toArray(new DisplayMode[0]));
         displayModes.addListener(new ChangeListener() {
-
             @Override
             public void changed(final ChangeEvent event, final Actor actor) {
                 observer.changeDisplayMode(displayModes.getSelected());
@@ -85,7 +86,6 @@ public class SettingsScreen implements StageScreen {
                 UIConstants.generateFont(UIConstants.JOYSTIX_FONT_FILE, Color.BLACK, 16), Color.BLACK);
         final CheckBox windowOnOff = new CheckBox("", checkBoxStyle);
         windowOnOff.addListener(new ChangeListener() {
-
             @Override
             public void changed(final ChangeEvent event, final Actor actor) {
                 observer.changeWindowOrFullscreen(!windowOnOff.isChecked());

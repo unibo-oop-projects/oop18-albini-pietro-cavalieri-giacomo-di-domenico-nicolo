@@ -1,5 +1,6 @@
 package todo.menu;
 
+import java.util.Objects;
 import java.util.Set;
 
 import com.badlogic.gdx.Gdx;
@@ -25,8 +26,8 @@ public class MenuScreen implements StageScreen {
     private final Stage stage;
 
     public MenuScreen(final MenuObserver observer, final Set<Level> levels) {
+        Objects.requireNonNull(observer);
         this.stage = new Stage();
-        Gdx.input.setInputProcessor(this.stage);
 
         final Table mainTable = new Table();
         final Skin skin = new Skin();
@@ -47,7 +48,6 @@ public class MenuScreen implements StageScreen {
               .forEach(lev -> {
                   final TextButton btn = UIConstants.fromLevelToButton(lev);
                   btn.addListener(new ChangeListener() {
-
                       @Override
                       public void changed(final ChangeEvent event, final Actor actor) {
                           observer.openLevelScreen(lev);
