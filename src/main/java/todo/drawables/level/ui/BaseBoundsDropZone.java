@@ -1,6 +1,5 @@
 package todo.drawables.level.ui;
 
-import java.util.List;
 import java.util.Objects;
 import java.util.function.Supplier;
 
@@ -43,9 +42,9 @@ abstract class BaseBoundsDropZone extends BaseDropZone {
             this.programUI.refresh();
         } else {
             // Add to the desired position
-            final List<ProgramInstructionActor> actors = this.programUI.getProgramActorFactory()
-                                                                       .fromInstruction(dragPayload.getInstruction());
-            this.programUI.getProgramInstructionActorContainer().addGroup(actors, this.addPositionGetter.get());
+            final ProgramInstructionActor actor = this.programUI.getProgramActorFactory()
+                                                                .fromInstruction(dragPayload.getInstruction());
+            this.programUI.getProgramInstructionActorContainer().add(actor, this.addPositionGetter.get());
             this.programUI.refresh();
         }
     }

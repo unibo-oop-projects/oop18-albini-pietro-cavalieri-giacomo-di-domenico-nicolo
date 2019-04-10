@@ -1,8 +1,6 @@
 package todo.drawables.level.ui;
 
-import java.util.List;
 import java.util.Objects;
-import java.util.stream.Collectors;
 
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.g2d.NinePatch;
@@ -81,11 +79,9 @@ abstract class BaseProgramInstructionActor extends BaseInstructionActor implemen
                     programUI.refresh();
                 } else {
                     // Add
-                    final List<ProgramInstructionActor> actors = programUI.getProgramActorFactory()
-                                                                          .fromInstruction(dragPayload.getInstruction())
-                                                                          .stream()
-                                                                          .collect(Collectors.toList());
-                    programUI.getProgramInstructionActorContainer().addGroup(actors, targetPosition + 1);
+                    final ProgramInstructionActor actor = programUI.getProgramActorFactory()
+                                                                   .fromInstruction(dragPayload.getInstruction());
+                    programUI.getProgramInstructionActorContainer().add(actor, targetPosition + 1);
                     programUI.refresh();
                 }
             }

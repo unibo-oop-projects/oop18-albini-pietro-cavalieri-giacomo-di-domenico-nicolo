@@ -126,12 +126,14 @@ public class ProgramUIImpl implements ProgramUI {
 
     @Override
     public void refresh() {
-        // Scan the program instruction actors for the ones that correspond to a jump,
+        // Scan the program instruction actors for the ones that correspond to a jump or
+        // a jump target,
         // and save the labels order
         final List<Integer> jumpLabelsOrder = this.programContainer.getAll()
                                                                    .stream()
-                                                                   .filter(a -> a instanceof JumpProgramInstructionActor)
-                                                                   .map(a -> ((JumpProgramInstructionActor) a).getLabel())
+                                                                   .filter(a -> a instanceof LabelledProgramInstructionActor)
+                                                                   .map(a -> ((LabelledProgramInstructionActor) a).getLabel())
+                                                                   .distinct()
                                                                    .collect(Collectors.toList());
         // Clear the container and create the new actors from the instructions in the
         // program
@@ -140,12 +142,13 @@ public class ProgramUIImpl implements ProgramUI {
         int index = 0;
         this.labelsGenerator.setFirstElements(jumpLabelsOrder);
         this.labelsGenerator.reset();
+        this.programFactory.reset();
         this.programContainer.clear();
         for (final Instruction instruction : instructions) {
             if (this.programFactory.getSupportedInstructionClasses().contains(instruction.getClass())) {
-                final List<ProgramInstructionActor> actorsToAdd = this.programFactory.fromInstruction(instruction);
-                this.programContainer.addActorsGroup(actorsToAdd, index);
-                index += actorsToAdd.size();
+                final ProgramInstructionActor actorToAdd = this.programFactory.fromInstruction(instruction);
+                this.programContainer.addActor(actorToAdd, index);
+                index++;
             }
         }
         // Move the actors to their locations according to the program
