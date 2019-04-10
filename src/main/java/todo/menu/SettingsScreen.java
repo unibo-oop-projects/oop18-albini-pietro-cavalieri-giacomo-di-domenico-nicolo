@@ -1,6 +1,5 @@
 package todo.menu;
 
-import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Graphics.DisplayMode;
 import com.badlogic.gdx.graphics.Color;
@@ -28,7 +27,7 @@ import todo.utils.UIConstants;
 public class SettingsScreen implements StageScreen {
     private final Stage stage;
 
-    public SettingsScreen(final Game game, final MenuObserver observer) {
+    public SettingsScreen(final MenuObserver observer) {
         this.stage = new Stage();
 
         final Table mainTable = new Table();
@@ -105,7 +104,7 @@ public class SettingsScreen implements StageScreen {
                 new Label("Back", UIConstants.labelStyleFromFont(UIConstants.JOYSTIX_FONT_FILE, Color.BLACK, 10)));
         bottomTable.row();
         bottomTable.add(
-                UIConstants.generateImageButton(UIConstants.EXIT_BUTTON_PATCH, t -> observer.openMenuScreen(), game));
+                UIConstants.generateImageButton(UIConstants.EXIT_BUTTON_PATCH, () -> observer.openMenuScreen()));
 
         mainTable.add(title).fillX();
         mainTable.row();

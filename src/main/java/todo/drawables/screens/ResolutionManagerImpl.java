@@ -25,7 +25,7 @@ public class ResolutionManagerImpl implements ResolutionManager {
     private State state;
     private AspectRatio currentAspectRatio;
     private final List<Float> aspectRatios;
-    private final List<DisplayMode> modes = Arrays.asList(Gdx.graphics.getDisplayModes());
+    private final List<DisplayMode> modes;
 
     private ResolutionManagerImpl() {
         // TODO read config from file?
@@ -35,6 +35,7 @@ public class ResolutionManagerImpl implements ResolutionManager {
                                   .stream()
                                   .map(ar -> ar.getManifest().getAspectRatio())
                                   .collect(Collectors.toList());
+        this.modes = Arrays.asList(Gdx.graphics.getDisplayModes());
     }
 
     @Override

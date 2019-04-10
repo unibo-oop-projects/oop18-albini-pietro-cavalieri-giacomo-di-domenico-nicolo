@@ -1,6 +1,5 @@
 package todo.menu;
 
-import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Graphics.DisplayMode;
 
 import todo.level.Level;
@@ -11,9 +10,8 @@ public interface MenuObserver {
      * Set the {@link LevelScreen}
      *
      * @param level the level to be uploaded
-     * @param game this game
      */
-    void openLevelScreen(Game game, Level level);
+    void openLevelScreen(Level level);
 
     /**
      * Set the {@link SettingsScreen}

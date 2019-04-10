@@ -19,16 +19,16 @@ public class MenuObserverImpl implements MenuObserver {
 
     public MenuObserverImpl(final Game game) {
         this.game = game;
-        this.settings = new SettingsScreen(game, this);
+        this.settings = new SettingsScreen(this);
         try {
-            this.menu = new MenuScreen(game, this, new ControllerImpl().getAvailableLevels());
+            this.menu = new MenuScreen(this, new ControllerImpl().getAvailableLevels());
         } catch (final IOException e) {
             throw new IllegalStateException("There was an error uploading the levels");
         }
     }
 
     @Override
-    public void openLevelScreen(final Game game, final Level level) {
+    public void openLevelScreen(final Level level) {
         this.game.setScreen(new LevelScreen(new RoomControllerImpl()));
     }
 
@@ -36,6 +36,12 @@ public class MenuObserverImpl implements MenuObserver {
     public void openSettingsScreen() {
         this.game.setScreen(this.settings);
         Gdx.input.setInputProcessor(this.settings.getStage());
+    }
+
+    @Override
+    public void openMenuScreen() {
+        this.game.setScreen(this.menu);
+        Gdx.input.setInputProcessor(this.menu.getStage());
     }
 
     @Override
@@ -51,11 +57,5 @@ public class MenuObserverImpl implements MenuObserver {
     @Override
     public void close() {
         Gdx.app.exit();
-    }
-
-    @Override
-    public void openMenuScreen() {
-        this.game.setScreen(this.menu);
-        Gdx.input.setInputProcessor(this.menu.getStage());
     }
 }

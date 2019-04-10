@@ -2,7 +2,6 @@ package todo.menu;
 
 import java.util.Set;
 
-import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL30;
@@ -25,7 +24,7 @@ import todo.utils.UIConstants;
 public class MenuScreen implements StageScreen {
     private final Stage stage;
 
-    public MenuScreen(final Game game, final MenuObserver observer, final Set<Level> levels) {
+    public MenuScreen(final MenuObserver observer, final Set<Level> levels) {
         this.stage = new Stage();
         Gdx.input.setInputProcessor(this.stage);
 
@@ -51,7 +50,7 @@ public class MenuScreen implements StageScreen {
 
                       @Override
                       public void changed(final ChangeEvent event, final Actor actor) {
-                          observer.openLevelScreen(game, lev);
+                          observer.openLevelScreen(lev);
                       }
                   });
                   levelsTable.add(btn).padRight(10);
@@ -71,9 +70,9 @@ public class MenuScreen implements StageScreen {
         final Label exitLabel = new Label("Exit",
                 UIConstants.labelStyleFromFont(UIConstants.JOYSTIX_FONT_FILE, Color.BLACK, 10));
         final ImageButton settingsButton = UIConstants.generateImageButton(UIConstants.SETTINGS_BUTTON_PATCH,
-                t -> observer.openSettingsScreen(), game);
+                () -> observer.openSettingsScreen());
         final ImageButton exitButton = UIConstants.generateImageButton(UIConstants.EXIT_BUTTON_PATCH,
-                t -> observer.close(), game);
+                () -> observer.close());
         bottomTable.add(settingsLabel).padRight(10);
         bottomTable.add(exitLabel);
         bottomTable.row();

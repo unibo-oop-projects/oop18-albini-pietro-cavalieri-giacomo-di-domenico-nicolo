@@ -1,8 +1,5 @@
 package todo.utils;
 
-import java.util.function.Consumer;
-
-import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.Color;
@@ -113,15 +110,14 @@ public final class UIConstants {
         return new TextButton(Integer.toString(level.getProgressiveNumber()), numbersStyle);
     }
 
-    public static ImageButton generateImageButton(final NinePatch patch, final Consumer<Game> onClick,
-            final Game game) {
+    public static ImageButton generateImageButton(final NinePatch patch, final java.lang.Runnable onClick) {
         final NinePatchDrawable drawable = new NinePatchDrawable(patch);
         final ImageButton btn = new ImageButton(drawable);
         btn.addListener(new ChangeListener() {
 
             @Override
             public void changed(final ChangeEvent event, final Actor actor) {
-                onClick.accept(game);
+                onClick.run();
             }
         });
         return btn;
