@@ -35,7 +35,9 @@ public class AbsolutePositivityTest extends BaseParserTest {
         super.builtLevel = new LevelImpl.LevelBuilder().setTitle("Absolute Positivity")
                                                        .setDescription(
                                                                "Send each thing from INPUT to OUTPUT. BUT, if a number is negative, first remove its negative sign.")
-                                                       .setMemoryAddressesCount(3)
+                                                       .setMemoryRows(3)
+                                                       .setMemoryColumns(1)
+                                                       .setMemoryAddressesCount()
                                                        .setInputGenerator(new RandomIntegersGenerator().setSize(10)
                                                                                                        .setMax(10)
                                                                                                        .setMin(-10))

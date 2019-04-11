@@ -41,6 +41,16 @@ public abstract class BaseParserTest {
     }
 
     @Test
+    public void testRows() {
+        assertEquals(this.builtLevel.getMemoryRows(), this.parsedLevel.getMemoryRows());
+    }
+
+    @Test
+    public void testColumns() {
+        assertEquals(this.builtLevel.getMemoryColumns(), this.parsedLevel.getMemoryColumns());
+    }
+
+    @Test
     public void testDescription() {
         assertEquals(this.builtLevel.getDescription(), this.parsedLevel.getDescription());
     }
