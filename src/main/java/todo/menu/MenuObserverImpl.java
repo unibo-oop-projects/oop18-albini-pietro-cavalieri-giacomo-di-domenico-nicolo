@@ -19,8 +19,7 @@ public class MenuObserverImpl implements MenuObserver {
     private final Game game;
 
     public MenuObserverImpl(final Game game) {
-        Objects.requireNonNull(game);
-        this.game = game;
+        this.game = Objects.requireNonNull(game);
         this.settings = new SettingsScreen(this);
         try {
             this.menu = new MenuScreen(this, new ControllerImpl().getAvailableLevels());
