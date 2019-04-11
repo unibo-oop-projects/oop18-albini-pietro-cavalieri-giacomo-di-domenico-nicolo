@@ -30,11 +30,11 @@ public class ResolutionManagerImpl implements ResolutionManager {
     private ResolutionManagerImpl() {
         // TODO read config from file?
         this.state = new State();
-        this.currentAspectRatio = AspectRatio.SIXTEEN_NINTHS;
         this.aspectRatios = Arrays.asList(AspectRatio.values())
                                   .stream()
                                   .map(ar -> ar.getManifest().getAspectRatio())
                                   .collect(Collectors.toList());
+        this.currentAspectRatio = findAspectRatioFromDisplayMode(this.state.displayMode);
         this.modes = Arrays.asList(Gdx.graphics.getDisplayModes());
     }
 

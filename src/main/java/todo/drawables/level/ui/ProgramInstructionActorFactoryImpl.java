@@ -1,6 +1,5 @@
 package todo.drawables.level.ui;
 
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -10,7 +9,10 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
+import todo.rooms.RoomController;
+import todo.utils.UniqueId;
 import todo.vm.instructions.Add;
 import todo.vm.instructions.AddressableInstruction;
 import todo.vm.instructions.CopyFrom;
@@ -19,22 +21,21 @@ import todo.vm.instructions.Decr;
 import todo.vm.instructions.Incr;
 import todo.vm.instructions.Input;
 import todo.vm.instructions.Instruction;
-import todo.vm.instructions.Jump;
 import todo.vm.instructions.JumpInstruction;
-import todo.vm.instructions.JumpNegative;
-import todo.vm.instructions.JumpZero;
+import todo.vm.instructions.JumpTargetInstruction;
 import todo.vm.instructions.Output;
 import todo.vm.instructions.Sub;
 
 public class ProgramInstructionActorFactoryImpl implements ProgramInstructionActorFactory {
     private static final Map<Class<? extends Instruction>, Function<Integer, AddressableInstruction>> ADDRESSABLE_SUPPLIERS;
     private static final Set<Class<? extends Instruction>> SIMPLE_INSTRUCTIONS;
-    private static final Set<Class<? extends Instruction>> JUMP_INSTRUCTIONS;
+    private static final Set<Class<? extends Instruction>> JUMP_TARGET_INSTRUCTIONS;
     private final InstructionActorStyling styling;
-    private final ProgramUI programUI;
+    private final RoomController roomController;
     private final float width;
     private final List<Integer> addressSpace;
     private final Supplier<Integer> labelsSupplier;
+    private Map<UniqueId, Integer> instructionsToLabels;
 
     static {
         ADDRESSABLE_SUPPLIERS = new HashMap<>();
@@ -47,60 +48,88 @@ public class ProgramInstructionActorFactoryImpl implements ProgramInstructionAct
         SIMPLE_INSTRUCTIONS = new HashSet<>();
         SIMPLE_INSTRUCTIONS.add(Input.class);
         SIMPLE_INSTRUCTIONS.add(Output.class);
-        JUMP_INSTRUCTIONS = new HashSet<>();
-        JUMP_INSTRUCTIONS.add(Jump.class);
-        JUMP_INSTRUCTIONS.add(JumpZero.class);
-        JUMP_INSTRUCTIONS.add(JumpNegative.class);
+        JUMP_TARGET_INSTRUCTIONS = new HashSet<>();
+        JUMP_TARGET_INSTRUCTIONS.add(JumpTargetInstruction.class);
     }
 
-    public ProgramInstructionActorFactoryImpl(final InstructionActorStyling styling, final ProgramUI programUI,
-            final float width, final List<Integer> addressSpace, final Supplier<Integer> labelsSupplier) {
+    public ProgramInstructionActorFactoryImpl(final InstructionActorStyling styling,
+            final RoomController roomController, final float width, final List<Integer> addressSpace,
+            final Supplier<Integer> labelsSupplier) {
         this.styling = Objects.requireNonNull(styling);
-        this.programUI = Objects.requireNonNull(programUI);
+        this.roomController = Objects.requireNonNull(roomController);
         this.addressSpace = Objects.requireNonNull(addressSpace);
         this.labelsSupplier = Objects.requireNonNull(labelsSupplier);
+        this.instructionsToLabels = new HashMap<>();
         this.width = width;
     }
 
     @Override
-    public List<ProgramInstructionActor> fromInstruction(final Instruction instruction) {
+    public ProgramInstructionActor fromInstruction(final Instruction instruction) {
+        Objects.requireNonNull(instruction);
+        // Create the actor
+        ProgramInstructionActor result;
         if (SIMPLE_INSTRUCTIONS.contains(instruction.getClass())) {
-            return simple(instruction);
-        } else if (JUMP_INSTRUCTIONS.contains(instruction.getClass()) && instruction instanceof JumpInstruction) {
-            return jump((JumpInstruction) instruction);
+            result = simple(instruction);
+        } else if (instruction instanceof JumpInstruction) {
+            result = jump((JumpInstruction) instruction);
         } else if (ADDRESSABLE_SUPPLIERS.containsKey(instruction.getClass())
                 && instruction instanceof AddressableInstruction) {
-            return addressable((AddressableInstruction) instruction, ADDRESSABLE_SUPPLIERS.get(instruction.getClass()));
+            result = addressable((AddressableInstruction) instruction,
+                    ADDRESSABLE_SUPPLIERS.get(instruction.getClass()));
+        } else if (instruction instanceof JumpTargetInstruction) {
+            result = jumpTarget((JumpTargetInstruction) instruction);
         } else {
             throw new NoSuchElementException("The instruction isn't supported by the factory");
         }
+        return result;
     }
 
     @Override
-    public Set<Class<? extends Instruction>> getSupportedInstructionClasses() {
-        final Set<Class<? extends Instruction>> allowedInstructions = new HashSet<>(ADDRESSABLE_SUPPLIERS.keySet());
-        allowedInstructions.addAll(JUMP_INSTRUCTIONS);
-        allowedInstructions.addAll(SIMPLE_INSTRUCTIONS);
-        return allowedInstructions;
+    public List<Integer> getUsedLabels() {
+        return this.instructionsToLabels.values().stream().distinct().collect(Collectors.toList());
     }
 
-    private List<ProgramInstructionActor> simple(final Instruction instruction) {
-        return Arrays.asList(new SimpleProgramInstructionActor(instruction, this.programUI,
+    @Override
+    public void refreshUsedLabels(final List<Instruction> instructions) {
+        this.instructionsToLabels = instructions.stream()
+                                                .map(i -> i.getId())
+                                                .filter(i -> this.instructionsToLabels.containsKey(i))
+                                                .collect(Collectors.toMap(i -> i,
+                                                        i -> this.instructionsToLabels.get(i)));
+    }
+
+    private ProgramInstructionActor simple(final Instruction instruction) {
+        return new SimpleProgramInstructionActor(instruction, this.roomController,
                 this.styling.patchFromClass(instruction.getClass()), this.styling.nameFromClass(instruction.getClass()),
-                this.width));
+                this.width);
     }
 
-    private List<ProgramInstructionActor> addressable(final AddressableInstruction instruction,
+    private ProgramInstructionActor addressable(final AddressableInstruction instruction,
             final Function<Integer, AddressableInstruction> instructionFunction) {
-        return Arrays.asList(new AddressableProgramInstructionActorImpl(instruction, instructionFunction,
-                this.programUI, this.styling.patchFromClass(instruction.getClass()),
-                this.styling.nameFromClass(instruction.getClass()), this.width, this.addressSpace));
+        return new AddressableProgramInstructionActorImpl(instruction, instructionFunction, this.roomController,
+                this.styling.patchFromClass(instruction.getClass()), this.styling.nameFromClass(instruction.getClass()),
+                this.width, this.addressSpace);
     }
 
-    private List<ProgramInstructionActor> jump(final JumpInstruction instruction) {
-        final JumpProgramInstructionActor jumpActor = new JumpProgramInstructionActorImpl(instruction, this.programUI,
+    private ProgramInstructionActor jump(final JumpInstruction instruction) {
+        // Generate a label if not present for the jump
+        if (!this.instructionsToLabels.containsKey(instruction.getId())) {
+            this.instructionsToLabels.put(instruction.getId(), this.labelsSupplier.get());
+        }
+        final int label = this.instructionsToLabels.get(instruction.getId());
+        return new LabelledProgramInstructionActorImpl(instruction, this.roomController,
                 this.styling.patchFromClass(instruction.getClass()), this.styling.nameFromClass(instruction.getClass()),
-                this.width, this.labelsSupplier.get());
-        return Arrays.asList(jumpActor, jumpActor.getTarget());
+                this.width, label);
+    }
+
+    private ProgramInstructionActor jumpTarget(final JumpTargetInstruction instruction) {
+        // Generate a label if not present for the jump associated to the target
+        if (!this.instructionsToLabels.containsKey(instruction.getSourceId())) {
+            this.instructionsToLabels.put(instruction.getSourceId(), this.labelsSupplier.get());
+        }
+        final int label = this.instructionsToLabels.get(instruction.getSourceId());
+        return new LabelledProgramInstructionActorImpl(instruction, this.roomController,
+                this.styling.patchFromClass(instruction.getClass()), this.styling.nameFromClass(instruction.getClass()),
+                this.width, label);
     }
 }

@@ -3,13 +3,14 @@ package todo.screens;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import java.util.SortedMap;
 import java.util.TreeMap;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.GL30;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.scenes.scene2d.Stage;
 
 import todo.drawables.Drawable;
 import todo.drawables.DrawableFactory;
@@ -24,20 +25,22 @@ import todo.rooms.RoomController;
 import todo.rooms.RoomImpl;
 import todo.vm.Value;
 
-public class LevelScreen implements Screen {
-
+public class RoomScreenImpl implements RoomScreen {
     private final List<Entity> entities;
     private final SortedMap<Integer, List<Drawable<? extends Entity>>> drawables;
     private final SpriteBatch batch;
     private final Room room;
     private final ProgramUI programUI;
-    private final RoomController roomController;
+    private final Stage stage;
 
-    public LevelScreen(final RoomController roomController) {
-        this.roomController = roomController;
+    public RoomScreenImpl(final RoomController roomController) {
+        Objects.requireNonNull(roomController);
         this.entities = new ArrayList<>();
         this.drawables = new TreeMap<>();
-        this.programUI = new ProgramUIImpl(roomController);
+        // Create the UI
+        this.stage = new Stage();
+        Gdx.input.setInputProcessor(this.stage);
+        this.programUI = new ProgramUIImpl(roomController, this.stage);
         this.batch = new SpriteBatch();
         final DrawableFactory drawableFactory = new DrawableFactoryImpl();
         final ValueBox box = new ValueBoxImpl.Builder().value(Value.ascii('A')).build();
@@ -58,8 +61,6 @@ public class LevelScreen implements Screen {
 
     @Override
     public void show() {
-        // TODO Auto-generated method stub
-
     }
 
     @Override
@@ -69,36 +70,35 @@ public class LevelScreen implements Screen {
         this.batch.begin();
         this.drawables.forEach((z, dl) -> dl.forEach(d -> d.onDraw(this.batch, delta)));
         this.batch.end();
-        this.programUI.getStage().act(delta);
-        this.programUI.getStage().draw();
+        this.stage.act(delta);
+        this.stage.draw();
     }
 
     @Override
     public void resize(final int width, final int height) {
-        // TODO Auto-generated method stub
-
+        this.stage.getViewport().update(width, height);
     }
 
     @Override
     public void pause() {
-        // TODO Auto-generated method stub
-
     }
 
     @Override
     public void resume() {
-        // TODO Auto-generated method stub
-
     }
 
     @Override
     public void hide() {
-        // TODO Auto-generated method stub
-
     }
 
     @Override
     public void dispose() {
         this.drawables.forEach((z, dl) -> dl.forEach(d -> d.onDestroy()));
+        this.programUI.dispose();
+    }
+
+    @Override
+    public ProgramUI getProgramUI() {
+        return this.programUI;
     }
 }

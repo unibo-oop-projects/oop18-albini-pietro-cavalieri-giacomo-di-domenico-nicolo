@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.NoSuchElementException;
 import java.util.Objects;
 
 import com.badlogic.gdx.graphics.g2d.NinePatch;
@@ -19,6 +20,7 @@ import todo.vm.instructions.Input;
 import todo.vm.instructions.Instruction;
 import todo.vm.instructions.Jump;
 import todo.vm.instructions.JumpNegative;
+import todo.vm.instructions.JumpTargetInstruction;
 import todo.vm.instructions.JumpZero;
 import todo.vm.instructions.Output;
 import todo.vm.instructions.Sub;
@@ -42,12 +44,26 @@ public class InstructionActorStylingImpl implements InstructionActorStyling {
 
     @Override
     public NinePatch patchFromClass(final Class<? extends Instruction> instructionClass) {
-        return CLASS_TO_PATCH.get(Objects.requireNonNull(instructionClass));
+        if (CLASS_TO_PATCH.containsKey(Objects.requireNonNull(instructionClass))) {
+            return CLASS_TO_PATCH.get(instructionClass);
+        } else if (JumpTargetInstruction.class.isAssignableFrom(instructionClass)) {
+            // Special case for jump targets
+            return UIConstants.BLUE_BUTTON_PATCH;
+        } else {
+            throw new NoSuchElementException("The class has no nine patch associated to it");
+        }
     }
 
     @Override
     public String nameFromClass(final Class<? extends Instruction> instructionClass) {
-        return CLASS_TO_NAME.get(Objects.requireNonNull(instructionClass));
+        if (CLASS_TO_NAME.containsKey(Objects.requireNonNull(instructionClass))) {
+            return CLASS_TO_NAME.get(instructionClass);
+        } else if (JumpTargetInstruction.class.isAssignableFrom(instructionClass)) {
+            // Special case for jump targets
+            return "";
+        } else {
+            throw new NoSuchElementException("The class has no nine patch associated to it");
+        }
     }
 
     @Override
