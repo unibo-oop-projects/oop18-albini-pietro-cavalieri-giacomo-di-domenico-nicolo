@@ -22,6 +22,16 @@ public interface Level {
     List<Value> getMemoryAddresses();
 
     /**
+     * @return the number of rows for the memory area
+     */
+    int getMemoryRows();
+
+    /**
+     * @return the number of columns for the memory area
+     */
+    int getMemoryColumns();
+
+    /**
      * @return the number of this level
      */
     int getProgressiveNumber();

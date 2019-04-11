@@ -18,6 +18,8 @@ public class LevelImpl implements Level {
     private final String title;
     private final String description;
     private final int number;
+    private final int rows;
+    private final int columns;
     // reflection used because allowed instructions can't be instances, it would
     // cause problems for instructions with variables
     private final Set<Class<? extends Instruction>> allowedInstructions;
@@ -25,12 +27,14 @@ public class LevelImpl implements Level {
     private final List<Value> memoryAddresses;
     private final InputGenerator inputGenerator;
 
-    private LevelImpl(final String title, final int number, final Set<Class<? extends Instruction>> allowed,
-            final String description, final List<Instruction> solution, final List<Optional<Value>> values,
-            final InputGenerator inputGenerator) {
+    private LevelImpl(final String title, final int number, final int rows, final int columns,
+            final Set<Class<? extends Instruction>> allowed, final String description, final List<Instruction> solution,
+            final List<Optional<Value>> values, final InputGenerator inputGenerator) {
         this.title = title;
         this.description = description;
         this.number = number;
+        this.rows = rows;
+        this.columns = columns;
         this.allowedInstructions = allowed;
         this.solution = solution;
         this.memoryAddresses = new ArrayList<>();
@@ -51,6 +55,16 @@ public class LevelImpl implements Level {
     @Override
     public int getProgressiveNumber() {
         return this.number;
+    }
+
+    @Override
+    public int getMemoryRows() {
+        return this.rows;
+    }
+
+    @Override
+    public int getMemoryColumns() {
+        return this.columns;
     }
 
     @Override
@@ -90,11 +104,15 @@ public class LevelImpl implements Level {
     public static class LevelBuilder {
         private String title;
         private int number;
+        private int rows;
+        private int columns;
         private final Set<Class<? extends Instruction>> allowedInstructions;
         private final List<Instruction> solution;
         private final List<Optional<Value>> addressesValues;
         private InputGenerator inputGenerator;
         private String description;
+        private boolean rowsSet = false;
+        private boolean columnsSet = false;
         private boolean alreadyBuilt = false;
 
         public LevelBuilder() {
@@ -103,49 +121,130 @@ public class LevelImpl implements Level {
             this.addressesValues = new ArrayList<>();
         }
 
+        /**
+         * Set the number of rows for the memory area
+         *
+         * @param rows the number of rows
+         * @return this {@link LevelBuilder}
+         */
+        public LevelBuilder setMemoryRows(final int rows) {
+            Checks.require(rows >= 0, IllegalStateException.class);
+            this.rows = rows;
+            this.rowsSet = true;
+            return this;
+        }
+
+        /**
+         * Set the number of columns for the memory area
+         *
+         * @param columns the number of columns
+         * @return this {@link LevelBuilder}
+         */
+        public LevelBuilder setMemoryColumns(final int columns) {
+            Checks.require(columns >= 0, IllegalStateException.class);
+            this.columns = columns;
+            this.columnsSet = true;
+            return this;
+        }
+
+        /**
+         * Set a new allowed instruction via his class, otherwise it would be tricky for
+         * {@link Instruction}s that contain parameters
+         *
+         * @param instruction the {@link Instruction} to add
+         * @return this {@link LevelBuilder}
+         */
         public LevelBuilder addAllowedInstruction(final Class<? extends Instruction> instruction) {
             this.allowedInstructions.add(Objects.requireNonNull(instruction));
             return this;
         }
 
+        /**
+         * Add a new {@link Instruction} to the solution
+         *
+         * @param instruction the {@link Instruction} to add
+         * @return this {@link LevelBuilder}
+         */
         public LevelBuilder addToSolution(final Instruction solution) {
             this.solution.add(Objects.requireNonNull(solution));
             return this;
         }
 
+        /**
+         * Add a new {@link Value} to the memory area
+         *
+         * @param value the {@link Value} to add
+         * @param index the index where to put the {@link Value}
+         * @return this {@link LevelBuilder}
+         */
         public LevelBuilder addValueToAddress(final Value value, final int index) {
             this.addressesValues.set(index, Optional.of(value));
             return this;
         }
 
+        /**
+         * Set the title
+         *
+         * @param title the title
+         * @return this {@link LevelBuilder}
+         */
         public LevelBuilder setTitle(final String title) {
             this.title = Objects.requireNonNull(title);
             return this;
         }
 
+        /**
+         * Set the description
+         *
+         * @param description the description
+         * @return this {@link LevelBuilder}
+         */
         public LevelBuilder setDescription(final String description) {
             this.description = Objects.requireNonNull(description);
             return this;
         }
 
+        /**
+         * Set the progressive number used by the menu
+         *
+         * @param number the progressive number
+         * @return this {@link LevelBuilder}
+         */
         public LevelBuilder setNumber(final int number) {
             Checks.require(number > 0, IllegalStateException.class);
             this.number = number;
             return this;
         }
 
+        /**
+         * Set a new {@link InputGenerator}
+         *
+         * @param generator the {@link InputGenerator}
+         * @return this {@link LevelBuilder}
+         */
         public LevelBuilder setInputGenerator(final InputGenerator generator) {
             this.inputGenerator = Objects.requireNonNull(generator);
             return this;
         }
 
-        public LevelBuilder setMemoryAddressesCount(final int memoryAddresses) {
-            Checks.require(memoryAddresses >= 0, IllegalArgumentException.class);
+        /**
+         * Sets the memory area using rows and columns previously set
+         *
+         * @return this {@link LevelBuilder}
+         */
+        public LevelBuilder setMemoryAddressesCount() {
+            Checks.require(this.rowsSet && this.columnsSet, IllegalStateException.class,
+                    "Rows and columns have not been set yet");
             this.addressesValues.clear();
-            IntStream.range(0, memoryAddresses).forEach(i -> this.addressesValues.add(Optional.empty()));
+            IntStream.range(0, this.rows * this.columns).forEach(i -> this.addressesValues.add(Optional.empty()));
             return this;
         }
 
+        /**
+         * Create a new {@link Level} instance
+         *
+         * @return a new {@link Level}
+         */
         public Level build() {
             Checks.require(!this.alreadyBuilt, UnsupportedOperationException.class,
                     "Can't build twice with the same Builder");
@@ -157,8 +256,8 @@ public class LevelImpl implements Level {
             Objects.requireNonNull(this.title);
             Objects.requireNonNull(this.inputGenerator);
             Objects.requireNonNull(this.description);
-            return new LevelImpl(this.title, this.number, this.allowedInstructions, this.description, this.solution,
-                    this.addressesValues, this.inputGenerator);
+            return new LevelImpl(this.title, this.number, this.rows, this.columns, this.allowedInstructions,
+                    this.description, this.solution, this.addressesValues, this.inputGenerator);
         }
     }
 
