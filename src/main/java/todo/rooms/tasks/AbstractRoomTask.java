@@ -14,6 +14,7 @@ import todo.vm.Action;
 
 public abstract class AbstractRoomTask implements LoopableTask {
     protected final List<LoopableTask> executingTasks;
+
     protected final ExecutionController execution;
     private final Room room;
 

@@ -29,7 +29,6 @@ public class RoomScreenImpl implements RoomScreen {
     private final SortedMap<Integer, List<Drawable<? extends Entity>>> drawables;
     private final Map<Entity, Drawable<? extends Entity>> entitiesToDrawables;
     private final SpriteBatch batch;
-    private final RoomController roomController;
     private final ProgramUI programUI;
     private final PlaybackControls playbackControls;
     private final Stage stage;
