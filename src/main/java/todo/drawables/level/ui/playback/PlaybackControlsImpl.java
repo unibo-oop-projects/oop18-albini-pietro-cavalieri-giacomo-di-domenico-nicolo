@@ -125,7 +125,7 @@ public class PlaybackControlsImpl implements PlaybackControls {
         if (LauncherOptions.getInstance().isDebugModeEnabled()) {
             table.setDebug(true, true);
         }
-        Objects.requireNonNull(stage).addActor(table);
+        stage.addActor(table);
     }
 
     @Override
