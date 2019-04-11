@@ -29,11 +29,11 @@ public class ResolutionManagerImpl implements ResolutionManager {
     private ResolutionManagerImpl() {
         // TODO read config from file?
         this.state = new State();
-        this.currentAspectRatio = AspectRatio.SIXTEEN_NINTHS;
         this.aspectRatios = Arrays.asList(AspectRatio.values())
                                   .stream()
                                   .map(ar -> ar.getManifest().getAspectRatio())
                                   .collect(Collectors.toList());
+        this.currentAspectRatio = findAspectRatioFromDisplayMode(this.state.displayMode);
     }
 
     @Override
@@ -79,8 +79,7 @@ public class ResolutionManagerImpl implements ResolutionManager {
         final float modeAspectRatio = (float) mode.width / mode.height;
         return Arrays.asList(AspectRatio.values())
                      .stream()
-                     .filter(ar -> Math.abs(
-                             this.currentAspectRatio.getManifest().getAspectRatio() - modeAspectRatio) < EPSILON)
+                     .filter(ar -> Math.abs(ar.getManifest().getAspectRatio() - modeAspectRatio) < EPSILON)
                      .findFirst()
                      .get();
     }
