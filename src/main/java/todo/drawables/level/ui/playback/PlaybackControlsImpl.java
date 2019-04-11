@@ -5,8 +5,10 @@ import java.util.Objects;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.NinePatch;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.ImageButton;
 import com.badlogic.gdx.scenes.scene2d.ui.ImageButton.ImageButtonStyle;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
@@ -15,75 +17,83 @@ import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
 
-import todo.drawables.level.ui.UIConstants;
 import todo.launcher.LauncherOptions;
 import todo.rooms.RoomController;
+import todo.utils.UIConstants;
 
 public class PlaybackControlsImpl implements PlaybackControls {
     private final Skin skin;
-    private boolean isPlaying;
+    private final RoomController roomController;
+    private final ImageButtonStyle playStyle;
+    private final ImageButtonStyle stopStyle;
+    private final ImageButton undoButton;
+    private final ImageButton redoButton;
+    private final ImageButton playStopButton;
+    private final ImageButton stepButton;
 
     public PlaybackControlsImpl(final RoomController roomController, final Stage stage) {
+        this.roomController = Objects.requireNonNull(roomController);
         final Table table = new Table();
         table.setBounds(0, 0, Gdx.graphics.getWidth() * 0.67f, Gdx.graphics.getHeight());
         // Create the skin
         this.skin = new Skin();
         this.skin.add("play", new Texture(Gdx.files.internal("assets/buttons/play.png")));
         this.skin.add("stop", new Texture(Gdx.files.internal("assets/buttons/stop.png")));
+        this.skin.add("step", new Texture(Gdx.files.internal("assets/buttons/step.png")));
         this.skin.add("undo", new Texture(Gdx.files.internal("assets/buttons/undo.png")));
         this.skin.add("redo", new Texture(Gdx.files.internal("assets/buttons/redo.png")));
         this.skin.add("copy", new Texture(Gdx.files.internal("assets/buttons/copy.png")));
         this.skin.add("paste", new Texture(Gdx.files.internal("assets/buttons/paste.png")));
+        // Make the step button style
+        final Drawable stepDrawable = this.skin.getDrawable("step");
+        final ImageButtonStyle stepStyle = makeButtonStyle(stepDrawable, UIConstants.BROWN_BUTTON_PATCH);
         // Make the play/stop button styles
-        final NinePatchDrawable greenButtonDrawable = new NinePatchDrawable(UIConstants.GREEN_BUTTON_PATCH);
-        final NinePatchDrawable redButtonDrawable = new NinePatchDrawable(UIConstants.RED_BUTTON_PATCH);
-        final NinePatchDrawable clickedGreenButtonDrawable = greenButtonDrawable.tint(Color.LIGHT_GRAY);
-        final NinePatchDrawable clickedRedButtonDrawable = redButtonDrawable.tint(Color.LIGHT_GRAY);
         final Drawable playDrawable = this.skin.getDrawable("play");
         final Drawable stopDrawable = this.skin.getDrawable("stop");
-        final ImageButtonStyle playStyle = new ImageButtonStyle(greenButtonDrawable, clickedGreenButtonDrawable,
-                clickedGreenButtonDrawable, playDrawable, playDrawable, playDrawable);
-        final ImageButtonStyle stopStyle = new ImageButtonStyle(redButtonDrawable, clickedRedButtonDrawable,
-                clickedRedButtonDrawable, stopDrawable, stopDrawable, stopDrawable);
+        this.playStyle = makeHoldableButtonStyle(playDrawable, UIConstants.GREEN_BUTTON_PATCH);
+        this.stopStyle = makeHoldableButtonStyle(stopDrawable, UIConstants.RED_BUTTON_PATCH);
         // Make the undo/redo button styles
-        final NinePatchDrawable brownButtonDrawable = new NinePatchDrawable(UIConstants.BROWN_BUTTON_PATCH);
         final Drawable undoDrawable = this.skin.getDrawable("undo");
         final Drawable redoDrawable = this.skin.getDrawable("redo");
-        final ImageButtonStyle undoStyle = utilityButtonStyle(undoDrawable);
-        final ImageButtonStyle redoStyle = utilityButtonStyle(redoDrawable);
+        final ImageButtonStyle undoStyle = makeButtonStyle(undoDrawable, UIConstants.BROWN_BUTTON_PATCH);
+        final ImageButtonStyle redoStyle = makeButtonStyle(redoDrawable, UIConstants.BROWN_BUTTON_PATCH);
         // Make the copy/paste button styles
         final Drawable copyDrawable = this.skin.getDrawable("copy");
         final Drawable pasteDrawable = this.skin.getDrawable("paste");
-        final ImageButtonStyle copyStyle = utilityButtonStyle(copyDrawable);
-        final ImageButtonStyle pasteStyle = utilityButtonStyle(pasteDrawable);
-        // Make the play/stop button
-        this.isPlaying = false;
-        final ImageButton playStopButton = new ImageButton(playStyle);
-        playStopButton.addListener(new ChangeListener() {
+        final ImageButtonStyle copyStyle = makeButtonStyle(copyDrawable, UIConstants.BROWN_BUTTON_PATCH);
+        final ImageButtonStyle pasteStyle = makeButtonStyle(pasteDrawable, UIConstants.BROWN_BUTTON_PATCH);
+        // Make the step button
+        this.stepButton = new ImageButton(stepStyle);
+        this.stepButton.addListener(new ChangeListener() {
             @Override
             public void changed(final ChangeEvent event, final Actor actor) {
-                if (PlaybackControlsImpl.this.isPlaying) {
+                roomController.onStep();
+            }
+        });
+        // Make the play/stop button
+        this.playStopButton = new ImageButton(this.playStyle);
+        this.playStopButton.addListener(new ChangeListener() {
+            @Override
+            public void changed(final ChangeEvent event, final Actor actor) {
+                if (roomController.isPlaying()) {
                     roomController.onStop();
-                    playStopButton.setStyle(playStyle);
                 } else {
                     roomController.onPlay();
-                    playStopButton.setStyle(stopStyle);
                 }
-                PlaybackControlsImpl.this.isPlaying = !PlaybackControlsImpl.this.isPlaying;
             }
         });
         // Make the undo/redo buttons
-        final ImageButton undoButton = new ImageButton(undoStyle);
-        undoButton.pad(8f);
-        undoButton.addListener(new ChangeListener() {
+        this.undoButton = new ImageButton(undoStyle);
+        this.undoButton.pad(8f);
+        this.undoButton.addListener(new ChangeListener() {
             @Override
             public void changed(final ChangeEvent event, final Actor actor) {
                 roomController.onUndo();
             }
         });
-        final ImageButton redoButton = new ImageButton(redoStyle);
-        redoButton.pad(8f);
-        redoButton.addListener(new ChangeListener() {
+        this.redoButton = new ImageButton(redoStyle);
+        this.redoButton.pad(8f);
+        this.redoButton.addListener(new ChangeListener() {
             @Override
             public void changed(final ChangeEvent event, final Actor actor) {
                 roomController.onRedo();
@@ -108,9 +118,10 @@ public class PlaybackControlsImpl implements PlaybackControls {
         });
         table.add(copyButton).expand().top().right().width(64f).height(64f);
         table.add(pasteButton).top().right().width(64f).height(64f);
-        table.add(undoButton).top().right().width(64f).height(64f);
-        table.add(redoButton).top().right().width(64f).height(64f);
-        table.add(playStopButton).top().right();
+        table.add(this.undoButton).top().right().width(64f).height(64f);
+        table.add(this.redoButton).top().right().width(64f).height(64f);
+        table.add(this.playStopButton).top().right();
+        table.add(this.stepButton).top().right();
         if (LauncherOptions.getInstance().isDebugModeEnabled()) {
             table.setDebug(true, true);
         }
@@ -118,13 +129,55 @@ public class PlaybackControlsImpl implements PlaybackControls {
     }
 
     @Override
+    public void refresh() {
+        // Disable the undo button if there's nothing to undo
+        if (this.roomController.canUndo()) {
+            this.undoButton.setTouchable(Touchable.enabled);
+            this.undoButton.setColor(Color.WHITE);
+        } else {
+            this.undoButton.setTouchable(Touchable.disabled);
+            this.undoButton.setColor(Color.RED);
+        }
+        // Disable the redo button if there's nothing to redo
+        if (this.roomController.canRedo()) {
+            this.redoButton.setTouchable(Touchable.enabled);
+            this.redoButton.setColor(Color.WHITE);
+        } else {
+            this.redoButton.setTouchable(Touchable.disabled);
+            this.redoButton.setColor(Color.RED);
+        }
+        // Switch between play and stop buttons
+        if (this.roomController.isPlaying()) {
+            this.playStopButton.setStyle(this.stopStyle);
+            this.playStopButton.setChecked(false);
+        } else {
+            this.playStopButton.setStyle(this.playStyle);
+            this.playStopButton.setChecked(false);
+        }
+        // Disable the step button if necessary
+        if (this.roomController.canStep()) {
+            this.stepButton.setColor(Color.WHITE);
+            this.stepButton.setTouchable(Touchable.enabled);
+        } else {
+            this.stepButton.setColor(Color.RED);
+            this.stepButton.setTouchable(Touchable.disabled);
+        }
+    }
+
+    @Override
     public void dispose() {
         this.skin.dispose();
     }
 
-    private ImageButtonStyle utilityButtonStyle(final Drawable image) {
-        final NinePatchDrawable brownButtonDrawable = new NinePatchDrawable(UIConstants.BROWN_BUTTON_PATCH);
-        return new ImageButtonStyle(brownButtonDrawable, brownButtonDrawable.tint(Color.LIGHT_GRAY),
-                brownButtonDrawable, image, image, image);
+    private ImageButtonStyle makeHoldableButtonStyle(final Drawable image, final NinePatch ninePatch) {
+        final NinePatchDrawable buttonDrawable = new NinePatchDrawable(ninePatch);
+        final NinePatchDrawable heldButtonDrawable = buttonDrawable.tint(Color.LIGHT_GRAY);
+        return new ImageButtonStyle(buttonDrawable, heldButtonDrawable, heldButtonDrawable, image, image, image);
+    }
+
+    private ImageButtonStyle makeButtonStyle(final Drawable image, final NinePatch ninePatch) {
+        final NinePatchDrawable buttonDrawable = new NinePatchDrawable(ninePatch);
+        return new ImageButtonStyle(buttonDrawable, buttonDrawable.tint(Color.LIGHT_GRAY), buttonDrawable, image, image,
+                image);
     }
 }

@@ -23,6 +23,8 @@ public class RoomControllerImpl implements RoomController {
         }
         this.roomScreen = new RoomScreenImpl(this);
         this.program = this.lvl.getProgram();
+        this.roomScreen.getProgramUI().refresh(this.program.getInstructions());
+        this.roomScreen.getPlaybackControls().refresh();
     }
 
     @Override
@@ -53,49 +55,26 @@ public class RoomControllerImpl implements RoomController {
     }
 
     @Override
+    public void onStep() {
+
+    }
+
+    @Override
     public void onUndo() {
-        this.lvl.getProgram().undo();
-        this.roomScreen.getProgramUI().refresh(this.program.getInstructions());
+        if (this.lvl.getProgram().canUndo()) {
+            this.lvl.getProgram().undo();
+            this.roomScreen.getProgramUI().refresh(this.program.getInstructions());
+            this.roomScreen.getPlaybackControls().refresh();
+        }
     }
 
     @Override
     public void onRedo() {
-        this.lvl.getProgram().redo();
-        this.roomScreen.getProgramUI().refresh(this.program.getInstructions());
-    }
-
-    @Override
-    public void add(final Instruction instruction, final int to) {
-        this.program.add(to, Objects.requireNonNull(instruction));
-        this.roomScreen.getProgramUI().refresh(this.program.getInstructions());
-    }
-
-    @Override
-    public void move(final Instruction instruction, final int to) {
-        this.program.move(this.program.getInstructionIndex(Objects.requireNonNull(instruction)), to);
-        this.roomScreen.getProgramUI().refresh(this.program.getInstructions());
-    }
-
-    @Override
-    public void remove(final Instruction instruction) {
-        this.program.remove(this.program.getInstructionIndex(Objects.requireNonNull(instruction)));
-        this.roomScreen.getProgramUI().refresh(this.program.getInstructions());
-    }
-
-    @Override
-    public void replace(final Instruction oldInstruction, final Instruction newInstruction) {
-        this.program.replace(this.program.getInstructionIndex(Objects.requireNonNull(oldInstruction)), newInstruction);
-        this.roomScreen.getProgramUI().refresh(this.program.getInstructions());
-    }
-
-    @Override
-    public int getPosition(final Instruction instruction) {
-        return this.program.getInstructionIndex(instruction);
-    }
-
-    @Override
-    public int getInstructionsCount() {
-        return this.program.getInstructions().size();
+        if (this.lvl.getProgram().canRedo()) {
+            this.lvl.getProgram().redo();
+            this.roomScreen.getProgramUI().refresh(this.program.getInstructions());
+            this.roomScreen.getPlaybackControls().refresh();
+        }
     }
 
     @Override
@@ -108,5 +87,63 @@ public class RoomControllerImpl implements RoomController {
     public void onPaste() {
         // TODO Auto-generated method stub
 
+    }
+
+    @Override
+    public boolean isPlaying() {
+        return false;
+    }
+
+    @Override
+    public boolean canStep() {
+        return true;
+    }
+
+    @Override
+    public boolean canUndo() {
+        return this.lvl.getProgram().canUndo();
+    }
+
+    @Override
+    public boolean canRedo() {
+        return this.lvl.getProgram().canRedo();
+    }
+
+    @Override
+    public void add(final Instruction instruction, final int to) {
+        this.program.add(to, Objects.requireNonNull(instruction));
+        this.roomScreen.getProgramUI().refresh(this.program.getInstructions());
+        this.roomScreen.getPlaybackControls().refresh();
+    }
+
+    @Override
+    public void move(final Instruction instruction, final int to) {
+        this.program.move(this.program.getInstructionIndex(Objects.requireNonNull(instruction)), to);
+        this.roomScreen.getProgramUI().refresh(this.program.getInstructions());
+        this.roomScreen.getPlaybackControls().refresh();
+    }
+
+    @Override
+    public void remove(final Instruction instruction) {
+        this.program.remove(this.program.getInstructionIndex(Objects.requireNonNull(instruction)));
+        this.roomScreen.getProgramUI().refresh(this.program.getInstructions());
+        this.roomScreen.getPlaybackControls().refresh();
+    }
+
+    @Override
+    public void replace(final Instruction oldInstruction, final Instruction newInstruction) {
+        this.program.replace(this.program.getInstructionIndex(Objects.requireNonNull(oldInstruction)), newInstruction);
+        this.roomScreen.getProgramUI().refresh(this.program.getInstructions());
+        this.roomScreen.getPlaybackControls().refresh();
+    }
+
+    @Override
+    public int getPosition(final Instruction instruction) {
+        return this.program.getInstructionIndex(instruction);
+    }
+
+    @Override
+    public int getInstructionsCount() {
+        return this.program.getInstructions().size();
     }
 }

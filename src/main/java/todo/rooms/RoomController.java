@@ -15,6 +15,8 @@ public interface RoomController {
 
     void onStop();
 
+    void onStep();
+
     void onUndo();
 
     void onRedo();
@@ -22,6 +24,14 @@ public interface RoomController {
     void onCopy();
 
     void onPaste();
+
+    boolean canUndo();
+
+    boolean canRedo();
+
+    boolean isPlaying();
+
+    boolean canStep();
 
     /**
      * Add an instruction to the program and refresh the UI.
