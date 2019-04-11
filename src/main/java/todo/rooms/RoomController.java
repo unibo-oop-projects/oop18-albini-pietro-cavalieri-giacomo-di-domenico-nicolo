@@ -4,33 +4,80 @@ import todo.controller.LevelController;
 import todo.screens.RoomScreen;
 import todo.vm.instructions.Instruction;
 
+/**
+ * This interface models the controller for the room and performs the actions
+ * required by the VM.
+ */
 public interface RoomController {
+    /**
+     * @return the room
+     */
     Room getRoom();
 
+    /**
+     * @return the level controller
+     */
     LevelController getLevelController();
 
+    /**
+     * @return the room screen
+     */
     RoomScreen getRoomScreen();
 
+    /**
+     * Called when the user wants to play the program.
+     */
     void onPlay();
 
+    /**
+     * Called when the user wants to stop the program.
+     */
     void onStop();
 
+    /**
+     * Called when the user wants to step to the next instruction in the program.
+     */
     void onStep();
 
+    /**
+     * Called when the user wants to undo the last action.
+     */
     void onUndo();
 
+    /**
+     * Called when the user wants to redo the last undone action.
+     */
     void onRedo();
 
+    /**
+     * Called when the user wants to copy the program to the clipboard.
+     */
     void onCopy();
 
+    /**
+     * Called when the user wants to paste the program from the clipboard.
+     */
     void onPaste();
 
+    /**
+     * @return true if the user can perform an undo
+     */
     boolean canUndo();
 
+    /**
+     * @return true if the user can perform a redo
+     */
     boolean canRedo();
 
+    /**
+     * @return true if the program is playing
+     */
     boolean isPlaying();
 
+    /**
+     * @return true if the program can be stepped (i.e. only when play has not yet
+     *         been pressed)
+     */
     boolean canStep();
 
     /**
