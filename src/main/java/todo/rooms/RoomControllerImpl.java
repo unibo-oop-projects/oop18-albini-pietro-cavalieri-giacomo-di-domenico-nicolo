@@ -44,7 +44,6 @@ public class RoomControllerImpl implements RoomController {
     @Override
     public void onPlay() {
         // TODO Auto-generated method stub
-
     }
 
     @Override
