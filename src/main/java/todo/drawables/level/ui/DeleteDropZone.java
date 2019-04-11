@@ -1,5 +1,7 @@
 package todo.drawables.level.ui;
 
+import java.util.Objects;
+
 import com.badlogic.gdx.scenes.scene2d.utils.DragAndDrop.Payload;
 import com.badlogic.gdx.scenes.scene2d.utils.DragAndDrop.Source;
 
@@ -19,7 +21,7 @@ class DeleteDropZone extends BaseDropZone {
      */
     public DeleteDropZone(final RoomController roomController, final ProgramUI programUI) {
         super(programUI.getDragAndDrop());
-        this.roomController = roomController;
+        this.roomController = Objects.requireNonNull(roomController);
     }
 
     @Override

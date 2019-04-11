@@ -100,7 +100,7 @@ public class ProgramUIImpl implements ProgramUI {
         if (LauncherOptions.getInstance().isDebugModeEnabled()) {
             table.setDebug(true, true);
         }
-        Objects.requireNonNull(stage).addActor(table);
+        stage.addActor(table);
     }
 
     @Override

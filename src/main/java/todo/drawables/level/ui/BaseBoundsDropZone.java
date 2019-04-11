@@ -30,7 +30,7 @@ abstract class BaseBoundsDropZone extends BaseDropZone {
     public BaseBoundsDropZone(final RoomController roomController, final ProgramUI programUI, final Image image,
             final float width, final float height, final Supplier<Integer> addPositionGetter,
             final Supplier<Integer> movePositionGetter) {
-        super(programUI.getDragAndDrop(), image, width, height);
+        super(Objects.requireNonNull(programUI).getDragAndDrop(), image, width, height);
         this.roomController = Objects.requireNonNull(roomController);
         this.addPositionGetter = Objects.requireNonNull(addPositionGetter);
         this.movePositionGetter = Objects.requireNonNull(movePositionGetter);
