@@ -11,6 +11,7 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
+import todo.rooms.RoomController;
 import todo.utils.UniqueId;
 import todo.vm.instructions.Add;
 import todo.vm.instructions.AddressableInstruction;
@@ -30,7 +31,7 @@ public class ProgramInstructionActorFactoryImpl implements ProgramInstructionAct
     private static final Set<Class<? extends Instruction>> SIMPLE_INSTRUCTIONS;
     private static final Set<Class<? extends Instruction>> JUMP_TARGET_INSTRUCTIONS;
     private final InstructionActorStyling styling;
-    private final ProgramUI programUI;
+    private final RoomController roomController;
     private final float width;
     private final List<Integer> addressSpace;
     private final Supplier<Integer> labelsSupplier;
@@ -51,10 +52,11 @@ public class ProgramInstructionActorFactoryImpl implements ProgramInstructionAct
         JUMP_TARGET_INSTRUCTIONS.add(JumpTargetInstruction.class);
     }
 
-    public ProgramInstructionActorFactoryImpl(final InstructionActorStyling styling, final ProgramUI programUI,
-            final float width, final List<Integer> addressSpace, final Supplier<Integer> labelsSupplier) {
+    public ProgramInstructionActorFactoryImpl(final InstructionActorStyling styling,
+            final RoomController roomController, final float width, final List<Integer> addressSpace,
+            final Supplier<Integer> labelsSupplier) {
         this.styling = Objects.requireNonNull(styling);
-        this.programUI = Objects.requireNonNull(programUI);
+        this.roomController = Objects.requireNonNull(roomController);
         this.addressSpace = Objects.requireNonNull(addressSpace);
         this.labelsSupplier = Objects.requireNonNull(labelsSupplier);
         this.instructionsToLabels = new HashMap<>();
@@ -97,14 +99,14 @@ public class ProgramInstructionActorFactoryImpl implements ProgramInstructionAct
     }
 
     private ProgramInstructionActor simple(final Instruction instruction) {
-        return new SimpleProgramInstructionActor(instruction, this.programUI,
+        return new SimpleProgramInstructionActor(instruction, this.roomController,
                 this.styling.patchFromClass(instruction.getClass()), this.styling.nameFromClass(instruction.getClass()),
                 this.width);
     }
 
     private ProgramInstructionActor addressable(final AddressableInstruction instruction,
             final Function<Integer, AddressableInstruction> instructionFunction) {
-        return new AddressableProgramInstructionActorImpl(instruction, instructionFunction, this.programUI,
+        return new AddressableProgramInstructionActorImpl(instruction, instructionFunction, this.roomController,
                 this.styling.patchFromClass(instruction.getClass()), this.styling.nameFromClass(instruction.getClass()),
                 this.width, this.addressSpace);
     }
@@ -115,7 +117,7 @@ public class ProgramInstructionActorFactoryImpl implements ProgramInstructionAct
             this.instructionsToLabels.put(instruction.getId(), this.labelsSupplier.get());
         }
         final int label = this.instructionsToLabels.get(instruction.getId());
-        return new LabelledProgramInstructionActorImpl(instruction, this.programUI,
+        return new LabelledProgramInstructionActorImpl(instruction, this.roomController,
                 this.styling.patchFromClass(instruction.getClass()), this.styling.nameFromClass(instruction.getClass()),
                 this.width, label);
     }
@@ -126,7 +128,7 @@ public class ProgramInstructionActorFactoryImpl implements ProgramInstructionAct
             this.instructionsToLabels.put(instruction.getSourceId(), this.labelsSupplier.get());
         }
         final int label = this.instructionsToLabels.get(instruction.getSourceId());
-        return new LabelledProgramInstructionActorImpl(instruction, this.programUI,
+        return new LabelledProgramInstructionActorImpl(instruction, this.roomController,
                 this.styling.patchFromClass(instruction.getClass()), this.styling.nameFromClass(instruction.getClass()),
                 this.width, label);
     }

@@ -16,6 +16,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
 
+import todo.rooms.RoomController;
 import todo.vm.instructions.AddressableInstruction;
 import todo.vm.instructions.Instruction;
 
@@ -33,9 +34,9 @@ class AddressableProgramInstructionActorImpl extends BaseProgramInstructionActor
     private final List<Integer> addressSpace;
 
     AddressableProgramInstructionActorImpl(final AddressableInstruction instruction,
-            final Function<Integer, AddressableInstruction> instructionFunction, final ProgramUI programUI,
+            final Function<Integer, AddressableInstruction> instructionFunction, final RoomController roomController,
             final NinePatch image, final String text, final float width, final List<Integer> addressSpace) {
-        super(instruction, programUI, image, UIConstants.ARIAL_FILE, text, width);
+        super(instruction, roomController, image, UIConstants.ARIAL_FILE, text, width);
         this.instructionFunction = Objects.requireNonNull(instructionFunction);
         this.address = instruction.getMemoryAddress();
         this.addressSpace = Objects.requireNonNull(addressSpace);
@@ -54,8 +55,8 @@ class AddressableProgramInstructionActorImpl extends BaseProgramInstructionActor
     @Override
     public InstructionActor copy() {
         return new AddressableProgramInstructionActorImpl((AddressableInstruction) super.getInstruction(),
-                this.instructionFunction, super.getProgramUI(), super.getImage(), super.getText(), super.getWidth(),
-                this.addressSpace);
+                this.instructionFunction, super.getRoomController(), super.getImage(), super.getText(),
+                super.getWidth(), this.addressSpace);
     }
 
     @Override
@@ -69,7 +70,7 @@ class AddressableProgramInstructionActorImpl extends BaseProgramInstructionActor
         this.addressBox.setSelected(this.address);
         // Replace the instruction
         final Instruction newInstruction = this.instructionFunction.apply(address);
-        super.getProgramUI().replace(getInstruction(), newInstruction);
+        super.getRoomController().replace(getInstruction(), newInstruction);
     }
 
     @Override

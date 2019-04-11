@@ -9,6 +9,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.DragAndDrop.Payload;
 import com.badlogic.gdx.scenes.scene2d.utils.DragAndDrop.Source;
 import com.badlogic.gdx.scenes.scene2d.utils.DragAndDrop.Target;
 
+import todo.rooms.RoomController;
 import todo.vm.instructions.Instruction;
 
 /**
@@ -18,14 +19,16 @@ import todo.vm.instructions.Instruction;
 abstract class BaseProgramInstructionActor extends BaseInstructionActor implements ProgramInstructionActor {
     private Instruction instruction;
     private ProgramUI programUI;
+    private RoomController roomController;
     private Source dragSource;
     private Target dragTarget;
 
-    BaseProgramInstructionActor(final Instruction instruction, final ProgramUI programUI, final NinePatch image,
-            final FileHandle fontFile, final String text, final float width) {
+    BaseProgramInstructionActor(final Instruction instruction, final RoomController roomController,
+            final NinePatch image, final FileHandle fontFile, final String text, final float width) {
         super(instruction.getClass(), image, fontFile, text, width);
         this.instruction = Objects.requireNonNull(instruction);
-        this.programUI = Objects.requireNonNull(programUI);
+        this.roomController = Objects.requireNonNull(roomController);
+        this.programUI = roomController.getRoomScreen().getProgramUI();
         this.dragSource = new Source(getActor()) {
             @Override
             public Payload dragStart(final InputEvent event, final float x, final float y, final int pointer) {
@@ -33,9 +36,10 @@ abstract class BaseProgramInstructionActor extends BaseInstructionActor implemen
                 payload.setDragActor(BaseProgramInstructionActor.this.getActor());
                 payload.setObject(new DragPayload(BaseProgramInstructionActor.this));
                 // Disable the target for this actor while it's dragged around
-                programUI.getDragAndDrop().removeTarget(BaseProgramInstructionActor.this.dragTarget);
+                BaseProgramInstructionActor.this.programUI.getDragAndDrop()
+                                                          .removeTarget(BaseProgramInstructionActor.this.dragTarget);
                 // Set the drag position to the mouse X and Y relative to the source
-                programUI.getDragAndDrop().setDragActorPosition(width - x, -y);
+                BaseProgramInstructionActor.this.programUI.getDragAndDrop().setDragActorPosition(width - x, -y);
                 return payload;
             }
 
@@ -44,11 +48,12 @@ abstract class BaseProgramInstructionActor extends BaseInstructionActor implemen
                     final Payload payload, final Target target) {
                 final DragPayload dragPayload = (DragPayload) payload.getObject();
                 // Reenable the target for this actor while it's dragged around
-                programUI.getDragAndDrop().addTarget(BaseProgramInstructionActor.this.dragTarget);
+                BaseProgramInstructionActor.this.programUI.getDragAndDrop()
+                                                          .addTarget(BaseProgramInstructionActor.this.dragTarget);
                 // If the drop target is not valid, the parameter is set to null
                 if (target == null && dragPayload.getProgramInstructionActor().isPresent()) {
                     // Delete the program actor if the target is not valid
-                    programUI.remove(dragPayload.getInstruction());
+                    roomController.remove(dragPayload.getInstruction());
                 }
             }
         };
@@ -63,17 +68,18 @@ abstract class BaseProgramInstructionActor extends BaseInstructionActor implemen
             public void drop(final Source source, final Payload payload, final float x, final float y,
                     final int pointer) {
                 final DragPayload dragPayload = (DragPayload) payload.getObject();
-                final int targetPosition = programUI.getPosition(BaseProgramInstructionActor.this.getInstruction());
+                final int targetPosition = roomController.getPosition(
+                        BaseProgramInstructionActor.this.getInstruction());
                 if (dragPayload.getProgramInstructionActor().isPresent()) {
                     // Move
-                    final int sourcePosition = programUI.getPosition(dragPayload.getInstruction());
+                    final int sourcePosition = roomController.getPosition(dragPayload.getInstruction());
                     // If the target position is after the source position, we have to compensate
                     // the index to move the source actor in the right place
-                    programUI.move(dragPayload.getInstruction(),
+                    roomController.move(dragPayload.getInstruction(),
                             targetPosition > sourcePosition ? targetPosition : targetPosition + 1);
                 } else {
                     // Add
-                    programUI.add(dragPayload.getInstruction(), targetPosition + 1);
+                    roomController.add(dragPayload.getInstruction(), targetPosition + 1);
                 }
             }
         };
@@ -93,7 +99,7 @@ abstract class BaseProgramInstructionActor extends BaseInstructionActor implemen
         super.dispose();
     }
 
-    protected ProgramUI getProgramUI() {
-        return this.programUI;
+    protected RoomController getRoomController() {
+        return this.roomController;
     }
 }

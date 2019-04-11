@@ -2,6 +2,7 @@ package todo.drawables.level.ui;
 
 import com.badlogic.gdx.graphics.g2d.NinePatch;
 
+import todo.rooms.RoomController;
 import todo.vm.instructions.Instruction;
 
 /**
@@ -11,15 +12,15 @@ import todo.vm.instructions.Instruction;
 class SimpleProgramInstructionActor extends BaseProgramInstructionActor {
     private final Instruction instruction;
 
-    SimpleProgramInstructionActor(final Instruction instruction, final ProgramUI programUI, final NinePatch image,
-            final String text, final float width) {
-        super(instruction, programUI, image, UIConstants.ARIAL_FILE, text, width);
+    SimpleProgramInstructionActor(final Instruction instruction, final RoomController roomController,
+            final NinePatch image, final String text, final float width) {
+        super(instruction, roomController, image, UIConstants.ARIAL_FILE, text, width);
         this.instruction = instruction;
     }
 
     @Override
     public InstructionActor copy() {
-        return new SimpleProgramInstructionActor(this.instruction, super.getProgramUI(), super.getImage(),
+        return new SimpleProgramInstructionActor(this.instruction, super.getRoomController(), super.getImage(),
                 super.getText(), super.getWidth());
     }
 }

@@ -15,7 +15,6 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.VerticalGroup;
 import com.badlogic.gdx.scenes.scene2d.utils.DragAndDrop;
 
-import todo.controller.program.Program;
 import todo.launcher.LauncherOptions;
 import todo.rooms.RoomController;
 import todo.vm.instructions.Instruction;
@@ -26,11 +25,9 @@ public class ProgramUIImpl implements ProgramUI {
     private static final int DRAG_TIME = 50;
 
     private final VerticalGroup programGroup;
-    private final RoomController roomController;
     private final DragAndDrop dragAndDrop;
     private final InstructionActorFactory templateFactory;
     private final ProgramInstructionActorFactory programFactory;
-    private final Program program;
     private final ActorHolder firstDropZone;
     private final ActorHolder lastDropZone;
     private final LabelsGenerator labelsGenerator;
@@ -48,12 +45,9 @@ public class ProgramUIImpl implements ProgramUI {
                                                                       .getLevelMemoryAddresses()
                                                                       .size())
                                                  .collect(Collectors.toList());
-        this.program = roomController.getLevelController().getProgram();
-        this.programFactory = new ProgramInstructionActorFactoryImpl(instructionStyling, this, uiWidth / 2,
+        this.programFactory = new ProgramInstructionActorFactoryImpl(instructionStyling, roomController, uiWidth / 2,
                 addressSpace, () -> this.labelsGenerator.next());
         this.programActors = new ArrayList<>();
-        // Get the room controller and create the program container
-        this.roomController = Objects.requireNonNull(roomController);
         // Make the skin for some trivial textures
         this.skin = new Skin();
         this.skin.add("ui-bg", new Texture(Gdx.files.internal("assets/ui-bg.png")));
@@ -62,7 +56,7 @@ public class ProgramUIImpl implements ProgramUI {
         // Make the drag and drop and the delete zone
         this.dragAndDrop = new DragAndDrop();
         this.dragAndDrop.setDragTime(DRAG_TIME);
-        final ActorHolder deleteDropZone = new DeleteDropZone(this);
+        final ActorHolder deleteDropZone = new DeleteDropZone(roomController, this);
         // Create the main layout table that takes the whole window;
         // the program UI takes the final third of the window
         final Table table = new Table();
@@ -96,8 +90,8 @@ public class ProgramUIImpl implements ProgramUI {
         // Create the program group, where the user will drop the instructions to build
         // the program
         this.programGroup = new VerticalGroup();
-        this.firstDropZone = new FirstBoundsDropZone(this, uiWidth / 2, BOUNDS_DROP_ZONE_HEIGHT);
-        this.lastDropZone = new LastBoundsDropZone(this, uiWidth / 2, BOUNDS_DROP_ZONE_HEIGHT);
+        this.firstDropZone = new FirstBoundsDropZone(roomController, this, uiWidth / 2, BOUNDS_DROP_ZONE_HEIGHT);
+        this.lastDropZone = new LastBoundsDropZone(roomController, this, uiWidth / 2, BOUNDS_DROP_ZONE_HEIGHT);
         this.programGroup.addActor(this.firstDropZone.getActor());
         this.programGroup.addActor(this.lastDropZone.getActor());
         final ScrollPane programPane = new ScrollPane(this.programGroup);
@@ -120,46 +114,11 @@ public class ProgramUIImpl implements ProgramUI {
     }
 
     @Override
-    public void add(final Instruction instruction, final int to) {
-        this.program.add(to, Objects.requireNonNull(instruction));
-        refresh();
-    }
-
-    @Override
-    public void move(final Instruction instruction, final int to) {
-        this.program.move(this.program.getInstructionIndex(Objects.requireNonNull(instruction)), to);
-        refresh();
-    }
-
-    @Override
-    public void remove(final Instruction instruction) {
-        this.program.remove(this.program.getInstructionIndex(Objects.requireNonNull(instruction)));
-        refresh();
-    }
-
-    @Override
-    public void replace(final Instruction oldInstruction, final Instruction newInstruction) {
-        this.program.replace(this.program.getInstructionIndex(Objects.requireNonNull(oldInstruction)), newInstruction);
-        refresh();
-    }
-
-    @Override
-    public int getPosition(final Instruction instruction) {
-        return this.program.getInstructionIndex(instruction);
-    }
-
-    @Override
-    public int getInstructionsCount() {
-        return this.program.getInstructions().size();
-    }
-
-    @Override
-    public void refresh() {
+    public void refresh(final List<Instruction> instructions) {
         // Clear the actors
         this.programActors.clear();
-        final List<Instruction> instructions = this.program.getInstructions();
         // Refresh the internal tables to keep track of the labels
-        this.programFactory.refreshUsedLabels(instructions);
+        this.programFactory.refreshUsedLabels(Objects.requireNonNull(instructions));
         this.labelsGenerator.setLabelsToSkip(this.programFactory.getUsedLabels());
         this.labelsGenerator.reset();
         // Make the actors

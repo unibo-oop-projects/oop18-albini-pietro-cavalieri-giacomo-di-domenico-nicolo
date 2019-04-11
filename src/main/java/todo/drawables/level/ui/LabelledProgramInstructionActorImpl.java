@@ -2,6 +2,7 @@ package todo.drawables.level.ui;
 
 import com.badlogic.gdx.graphics.g2d.NinePatch;
 
+import todo.rooms.RoomController;
 import todo.vm.instructions.Instruction;
 
 class LabelledProgramInstructionActorImpl extends BaseProgramInstructionActor
@@ -10,17 +11,17 @@ class LabelledProgramInstructionActorImpl extends BaseProgramInstructionActor
     private static final String INSTRUCTION_WITH_LABEL_FORMAT = "%s " + LABEL_FORMAT;
     private final int label;
 
-    LabelledProgramInstructionActorImpl(final Instruction instruction, final ProgramUI programUI, final NinePatch image,
-            final String text, final float width, final int label) {
-        super(instruction, programUI, image, UIConstants.ARIAL_FILE,
+    LabelledProgramInstructionActorImpl(final Instruction instruction, final RoomController roomController,
+            final NinePatch image, final String text, final float width, final int label) {
+        super(instruction, roomController, image, UIConstants.ARIAL_FILE,
                 String.format(INSTRUCTION_WITH_LABEL_FORMAT, text, label), width);
         this.label = label;
     }
 
     @Override
     public InstructionActor copy() {
-        return new LabelledProgramInstructionActorImpl(super.getInstruction(), super.getProgramUI(), super.getImage(),
-                super.getText(), super.getWidth(), this.label);
+        return new LabelledProgramInstructionActorImpl(super.getInstruction(), super.getRoomController(),
+                super.getImage(), super.getText(), super.getWidth(), this.label);
     }
 
     @Override

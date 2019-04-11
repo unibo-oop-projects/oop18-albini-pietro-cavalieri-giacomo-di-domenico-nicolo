@@ -17,8 +17,6 @@ import todo.drawables.DrawableFactory;
 import todo.drawables.DrawableFactoryImpl;
 import todo.drawables.level.ui.ProgramUI;
 import todo.drawables.level.ui.ProgramUIImpl;
-import todo.drawables.level.ui.playback.PlaybackControls;
-import todo.drawables.level.ui.playback.PlaybackControlsImpl;
 import todo.entities.Entity;
 import todo.entities.level.ValueBox;
 import todo.entities.level.ValueBoxImpl;
@@ -33,7 +31,6 @@ public class RoomScreenImpl implements RoomScreen {
     private final SpriteBatch batch;
     private final Room room;
     private final ProgramUI programUI;
-    private final PlaybackControls playbackControls;
     private final Stage stage;
 
     public RoomScreenImpl(final RoomController roomController) {
@@ -44,7 +41,6 @@ public class RoomScreenImpl implements RoomScreen {
         this.stage = new Stage();
         Gdx.input.setInputProcessor(this.stage);
         this.programUI = new ProgramUIImpl(roomController, this.stage);
-        this.playbackControls = new PlaybackControlsImpl(roomController, this.stage);
         this.batch = new SpriteBatch();
         final DrawableFactory drawableFactory = new DrawableFactoryImpl();
         final ValueBox box = new ValueBoxImpl.Builder().value(Value.ascii('A')).build();
@@ -99,16 +95,10 @@ public class RoomScreenImpl implements RoomScreen {
     public void dispose() {
         this.drawables.forEach((z, dl) -> dl.forEach(d -> d.onDestroy()));
         this.programUI.dispose();
-        this.playbackControls.dispose();
     }
 
     @Override
     public ProgramUI getProgramUI() {
         return this.programUI;
-    }
-
-    @Override
-    public PlaybackControls getPlaybackControls() {
-        return this.playbackControls;
     }
 }
