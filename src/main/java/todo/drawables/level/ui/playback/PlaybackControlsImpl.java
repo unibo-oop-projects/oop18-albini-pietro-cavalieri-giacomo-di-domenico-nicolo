@@ -1,6 +1,7 @@
 package todo.drawables.level.ui.playback;
 
 import java.util.Objects;
+import java.util.function.BiConsumer;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
@@ -14,6 +15,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.ImageButton.ImageButtonStyle;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
+import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener.ChangeEvent;
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
 
@@ -22,6 +24,9 @@ import todo.rooms.RoomController;
 import todo.utils.UIConstants;
 
 public class PlaybackControlsImpl implements PlaybackControls {
+    private static final float SMALL_BUTTON_PAD = 8f;
+    private static final float SMALL_BUTTON_SIZE = 64f;
+
     private final Skin skin;
     private final RoomController roomController;
     private final ImageButtonStyle playStyle;
@@ -63,63 +68,25 @@ public class PlaybackControlsImpl implements PlaybackControls {
         final ImageButtonStyle copyStyle = makeButtonStyle(copyDrawable, UIConstants.BROWN_BUTTON_PATCH);
         final ImageButtonStyle pasteStyle = makeButtonStyle(pasteDrawable, UIConstants.BROWN_BUTTON_PATCH);
         // Make the step button
-        this.stepButton = new ImageButton(stepStyle);
-        this.stepButton.addListener(new ChangeListener() {
-            @Override
-            public void changed(final ChangeEvent event, final Actor actor) {
-                roomController.onStep();
-            }
-        });
+        this.stepButton = makeButton(stepStyle, (e, a) -> roomController.onStep());
         // Make the play/stop button
-        this.playStopButton = new ImageButton(this.playStyle);
-        this.playStopButton.addListener(new ChangeListener() {
-            @Override
-            public void changed(final ChangeEvent event, final Actor actor) {
-                if (roomController.isPlaying()) {
-                    roomController.onStop();
-                } else {
-                    roomController.onPlay();
-                }
+        this.playStopButton = makeButton(this.playStyle, (e, a) -> {
+            if (roomController.isPlaying()) {
+                roomController.onStop();
+            } else {
+                roomController.onPlay();
             }
         });
         // Make the undo/redo buttons
-        this.undoButton = new ImageButton(undoStyle);
-        this.undoButton.pad(8f);
-        this.undoButton.addListener(new ChangeListener() {
-            @Override
-            public void changed(final ChangeEvent event, final Actor actor) {
-                roomController.onUndo();
-            }
-        });
-        this.redoButton = new ImageButton(redoStyle);
-        this.redoButton.pad(8f);
-        this.redoButton.addListener(new ChangeListener() {
-            @Override
-            public void changed(final ChangeEvent event, final Actor actor) {
-                roomController.onRedo();
-            }
-        });
+        this.undoButton = makeButton(undoStyle, SMALL_BUTTON_PAD, (e, a) -> roomController.onUndo());
+        this.redoButton = makeButton(redoStyle, SMALL_BUTTON_PAD, (e, a) -> roomController.onRedo());
         // Make the copy/paste buttons
-        final ImageButton copyButton = new ImageButton(copyStyle);
-        copyButton.pad(8f);
-        copyButton.addListener(new ChangeListener() {
-            @Override
-            public void changed(final ChangeEvent event, final Actor actor) {
-                roomController.onCopy();
-            }
-        });
-        final ImageButton pasteButton = new ImageButton(pasteStyle);
-        pasteButton.pad(8f);
-        pasteButton.addListener(new ChangeListener() {
-            @Override
-            public void changed(final ChangeEvent event, final Actor actor) {
-                roomController.onPaste();
-            }
-        });
-        table.add(copyButton).expand().top().right().width(64f).height(64f);
-        table.add(pasteButton).top().right().width(64f).height(64f);
-        table.add(this.undoButton).top().right().width(64f).height(64f);
-        table.add(this.redoButton).top().right().width(64f).height(64f);
+        final ImageButton copyButton = makeButton(copyStyle, SMALL_BUTTON_PAD, (e, a) -> roomController.onCopy());
+        final ImageButton pasteButton = makeButton(pasteStyle, SMALL_BUTTON_PAD, (e, a) -> roomController.onPaste());
+        table.add(copyButton).expand().top().right().width(SMALL_BUTTON_SIZE).height(SMALL_BUTTON_SIZE);
+        table.add(pasteButton).top().right().width(SMALL_BUTTON_SIZE).height(SMALL_BUTTON_SIZE);
+        table.add(this.undoButton).top().right().width(SMALL_BUTTON_SIZE).height(SMALL_BUTTON_SIZE);
+        table.add(this.redoButton).top().right().width(SMALL_BUTTON_SIZE).height(SMALL_BUTTON_SIZE);
         table.add(this.playStopButton).top().right();
         table.add(this.stepButton).top().right();
         if (LauncherOptions.getInstance().isDebugModeEnabled()) {
@@ -179,5 +146,23 @@ public class PlaybackControlsImpl implements PlaybackControls {
         final NinePatchDrawable buttonDrawable = new NinePatchDrawable(ninePatch);
         return new ImageButtonStyle(buttonDrawable, buttonDrawable.tint(Color.LIGHT_GRAY), buttonDrawable, image, image,
                 image);
+    }
+
+    private ImageButton makeButton(final ImageButtonStyle style, final BiConsumer<ChangeEvent, Actor> onClick) {
+        final ImageButton button = new ImageButton(style);
+        button.addListener(new ChangeListener() {
+            @Override
+            public void changed(final ChangeEvent event, final Actor actor) {
+                onClick.accept(event, actor);
+            }
+        });
+        return button;
+    }
+
+    private ImageButton makeButton(final ImageButtonStyle style, final float pad,
+            final BiConsumer<ChangeEvent, Actor> onClick) {
+        final ImageButton button = makeButton(style, onClick);
+        button.pad(pad);
+        return button;
     }
 }
