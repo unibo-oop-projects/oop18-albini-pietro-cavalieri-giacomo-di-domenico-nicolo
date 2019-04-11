@@ -15,9 +15,9 @@ interface LabelsGenerator extends Iterator<Integer> {
     void reset();
 
     /**
-     * Set the first elements that should be produced by the labels generator.
-     * 
-     * @param elements is the list of elements to be produced first
+     * Set the labels that need to be skipped.
+     *
+     * @param labels is the list of labels that must be skipped
      */
-    void setFirstElements(List<Integer> elements);
+    void setLabelsToSkip(List<Integer> labels);
 }

@@ -26,15 +26,6 @@ public interface ProgramInstructionActorContainer {
     void add(ProgramInstructionActor actor, int position);
 
     /**
-     * Add the specified group of actors to the specified position, counting from
-     * the first element of the group.
-     *
-     * @param actors is the list of actors that are in the same group
-     * @param firstElementPosition is the position of the first element of the group
-     */
-    void addGroup(List<ProgramInstructionActor> actors, int firstElementPosition);
-
-    /**
      * Move the specified actor to the new desided position
      *
      * @param actor is the actor to be moved
@@ -56,14 +47,6 @@ public interface ProgramInstructionActorContainer {
      * @param newInstruction is the new instruction associated to the actor
      */
     void reloadInstruction(ProgramInstructionActor actor, Instruction newInstruction);
-
-    /**
-     * Get the group which the specified actor belongs to.
-     *
-     * @param member is one member of the desided group
-     * @return the group that contains the specified member
-     */
-    List<ProgramInstructionActor> getGroup(ProgramInstructionActor member);
 
     /**
      * @return all the actors ordered by ascending position

@@ -3,21 +3,23 @@ package todo.drawables.level.ui;
 import com.badlogic.gdx.scenes.scene2d.utils.DragAndDrop.Payload;
 import com.badlogic.gdx.scenes.scene2d.utils.DragAndDrop.Source;
 
+import todo.rooms.RoomController;
+
 /**
  * This internal use only class represents the delete drop zone, that goes on
  * top of the game itself, allowing instruction dropped here to be deleted
  */
 class DeleteDropZone extends BaseDropZone {
-    private final ProgramUI programUI;
+    private final RoomController roomController;
 
     /**
      * Create a drop zone that deletes everything that's dropped.
      *
-     * @param programUI is the program UI instance
+     * @param roomController is the room controller
      */
-    public DeleteDropZone(final ProgramUI programUI) {
+    public DeleteDropZone(final RoomController roomController, final ProgramUI programUI) {
         super(programUI.getDragAndDrop());
-        this.programUI = programUI;
+        this.roomController = roomController;
     }
 
     @Override
@@ -25,8 +27,7 @@ class DeleteDropZone extends BaseDropZone {
         // Check the payload again, then delete the program actor
         final DragPayload dragPayload = (DragPayload) payload.getObject();
         if (dragPayload.getProgramInstructionActor().isPresent()) {
-            this.programUI.getProgramInstructionActorContainer().delete(dragPayload.getProgramInstructionActor().get());
-            this.programUI.refresh();
+            this.roomController.remove(dragPayload.getInstruction());
         }
     }
 
