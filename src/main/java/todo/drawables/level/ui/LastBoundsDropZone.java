@@ -2,6 +2,8 @@ package todo.drawables.level.ui;
 
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 
+import todo.utils.UIConstants;
+
 /**
  * This internal use only class places every instruction actor that is dropped
  * to the end of the program.

@@ -9,6 +9,7 @@ import java.util.Objects;
 
 import com.badlogic.gdx.graphics.g2d.NinePatch;
 
+import todo.utils.UIConstants;
 import todo.vm.instructions.Add;
 import todo.vm.instructions.CopyFrom;
 import todo.vm.instructions.CopyTo;

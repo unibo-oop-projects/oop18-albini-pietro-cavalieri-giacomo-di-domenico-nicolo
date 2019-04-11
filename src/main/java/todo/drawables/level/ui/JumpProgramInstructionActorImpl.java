@@ -2,6 +2,7 @@ package todo.drawables.level.ui;
 
 import com.badlogic.gdx.graphics.g2d.NinePatch;
 
+import todo.utils.UIConstants;
 import todo.vm.instructions.JumpInstruction;
 
 class JumpProgramInstructionActorImpl extends BaseProgramInstructionActor implements JumpProgramInstructionActor {
