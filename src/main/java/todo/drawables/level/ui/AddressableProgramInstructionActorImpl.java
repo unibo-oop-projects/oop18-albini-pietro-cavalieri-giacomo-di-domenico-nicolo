@@ -79,7 +79,7 @@ class AddressableProgramInstructionActorImpl extends BaseProgramInstructionActor
         // Get the font
         final int fontSize = (int) (width * BaseInstructionActor.WIDTH_HEIGHT_RATIO
                 * BaseInstructionActor.FONT_HEIGHT_RATIO * 0.5f);
-        final BitmapFont font = FontCache.get(UIConstants.ARIAL_FILE, fontSize, Color.BLACK);
+        final BitmapFont font = UIConstants.generateFont(UIConstants.ARIAL_FILE, Color.BLACK, fontSize);
         // Make the inner image with the address
         final NinePatchDrawable whiteDrawable = new NinePatchDrawable(UIConstants.WHITE_BUTTON_PATCH);
         final NinePatchDrawable scrollbarDrawable = new NinePatchDrawable(UIConstants.SCROLLBAR_PATCH);

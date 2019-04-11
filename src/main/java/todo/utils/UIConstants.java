@@ -8,8 +8,6 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.NinePatch;
-import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
-import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator.FreeTypeFontParameter;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.ImageButton;
 import com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle;
@@ -111,13 +109,7 @@ public final class UIConstants {
      * @return a new {@link BitmapFont} with the specified parameters
      */
     public static BitmapFont generateFont(final FileHandle fontName, final Color color, final int size) {
-        final FreeTypeFontGenerator generator = new FreeTypeFontGenerator(fontName);
-        final FreeTypeFontParameter parameter = new FreeTypeFontParameter();
-        parameter.color = color;
-        parameter.size = size;
-        final BitmapFont font = generator.generateFont(parameter);
-        generator.dispose();
-        return font;
+        return FontCache.get(fontName, size, color);
     }
 
     /**
