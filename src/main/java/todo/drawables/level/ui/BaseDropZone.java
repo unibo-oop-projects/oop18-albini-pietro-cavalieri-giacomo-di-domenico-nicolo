@@ -11,6 +11,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.DragAndDrop.Source;
 import com.badlogic.gdx.scenes.scene2d.utils.DragAndDrop.Target;
 
 import todo.utils.Disposable;
+import todo.utils.UIConstants;
 
 /**
  * Internal use only abstract class for creating some safe drop zones (i.e.
