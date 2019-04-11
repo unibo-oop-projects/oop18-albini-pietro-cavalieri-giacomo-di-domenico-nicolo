@@ -3,6 +3,7 @@ package todo.drawables.level.ui;
 import java.util.Objects;
 
 import com.badlogic.gdx.files.FileHandle;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.NinePatch;
 import com.badlogic.gdx.scenes.scene2d.Actor;
@@ -13,6 +14,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.TextButton.TextButtonStyle;
 import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
 
 import todo.launcher.LauncherOptions;
+import todo.utils.UIConstants;
 import todo.vm.instructions.Instruction;
 
 /**
@@ -45,7 +47,7 @@ abstract class BaseInstructionActor implements InstructionActor {
         // Use the cache with the tuple (font file, size) and try to get a match;
         // if the bitmap font is not present, generate and cache it
         final int fontHeight = (int) (width * WIDTH_HEIGHT_RATIO * FONT_HEIGHT_RATIO);
-        final BitmapFont font = FontCache.get(fontFile, fontHeight);
+        final BitmapFont font = UIConstants.generateFont(fontFile, Color.WHITE, fontHeight);
 
         final NinePatchDrawable drawable = new NinePatchDrawable(image);
         final TextButtonStyle style = new TextButtonStyle(drawable, drawable, drawable, font);

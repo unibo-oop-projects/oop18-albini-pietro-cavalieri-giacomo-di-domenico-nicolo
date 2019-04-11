@@ -3,6 +3,7 @@ package todo.drawables.level.ui;
 import com.badlogic.gdx.graphics.g2d.NinePatch;
 
 import todo.rooms.RoomController;
+import todo.utils.UIConstants;
 import todo.vm.instructions.Instruction;
 
 class LabelledProgramInstructionActorImpl extends BaseProgramInstructionActor
