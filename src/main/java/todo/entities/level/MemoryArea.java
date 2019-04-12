@@ -1,5 +1,6 @@
 package todo.entities.level;
 
+import java.util.List;
 import java.util.Optional;
 
 import com.badlogic.gdx.math.Vector2;
@@ -43,6 +44,11 @@ public interface MemoryArea extends Entity {
      * @return the {@link ValueBox} in the specified cell, if present
      */
     Optional<ValueBox> getValueBox(int index);
+
+    /**
+     * @return the value boxes in the memory area
+     */
+    List<ValueBox> getValueBoxes();
 
     /**
      * Set the specified cell to the specified {@link ValueBox}.
@@ -91,7 +97,7 @@ public interface MemoryArea extends Entity {
 
     /**
      * Get the position of the specified cell.
-     * 
+     *
      * @param index is the index of the cell, where 0 is on the top-left corner and
      *            numbers go left to right, top to bottom
      * @return the position of the cell
