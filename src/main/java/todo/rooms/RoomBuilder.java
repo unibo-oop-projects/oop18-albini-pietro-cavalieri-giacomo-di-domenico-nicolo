@@ -25,13 +25,24 @@ public interface RoomBuilder {
     RoomBuilder initialInput(List<ValueBox> boxes);
 
     /**
-     * Set the width and height of the memory area
+     * Set the width and height of the memory area without any initial values.
      *
      * @param width is the width of the memory area
      * @param height is the height of the memory area
      * @return the builder
      */
     RoomBuilder memoryArea(int width, int height);
+
+    /**
+     * Set the width and height of the memory area with the first width * height
+     * initial values.
+     *
+     * @param width is the width of the memory area
+     * @param height is the height of the memory area
+     * @param values is the list of values in the memory area
+     * @return the builder
+     */
+    RoomBuilder memoryArea(int width, int height, List<ValueBox> values);
 
     /**
      * Build the room.

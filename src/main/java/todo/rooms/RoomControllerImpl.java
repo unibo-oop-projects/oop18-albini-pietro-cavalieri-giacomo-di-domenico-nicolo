@@ -14,6 +14,7 @@ public class RoomControllerImpl implements RoomController {
     private LevelController lvl;
     private Program program;
     private RoomScreen roomScreen;
+    private boolean isPlaying;
 
     public RoomControllerImpl() {
         try {
@@ -45,13 +46,14 @@ public class RoomControllerImpl implements RoomController {
 
     @Override
     public void onPlay() {
-        // TODO Auto-generated method stub
+        this.isPlaying = true;
+        this.roomScreen.getPlaybackControls().refresh();
     }
 
     @Override
     public void onStop() {
-        // TODO Auto-generated method stub
-
+        this.isPlaying = false;
+        this.roomScreen.getPlaybackControls().refresh();
     }
 
     @Override
@@ -91,7 +93,7 @@ public class RoomControllerImpl implements RoomController {
 
     @Override
     public boolean isPlaying() {
-        return false;
+        return this.isPlaying;
     }
 
     @Override
