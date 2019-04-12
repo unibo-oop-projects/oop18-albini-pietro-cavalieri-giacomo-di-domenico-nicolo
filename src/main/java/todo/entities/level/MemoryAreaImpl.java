@@ -5,6 +5,10 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
 
+import com.badlogic.gdx.math.Vector2;
+
+import todo.drawables.screens.ResolutionManagerImpl;
+import todo.drawables.screens.ResolutionManifest;
 import todo.entities.BaseEntity;
 import todo.entities.EntityVisitor;
 import todo.entities.level.builders.MemoryAreaBuilder;
@@ -14,15 +18,16 @@ import todo.utils.Checks;
  * This class represents an implementation of the {@link MemoryArea} interface.
  */
 public final class MemoryAreaImpl extends BaseEntity implements MemoryArea {
-
     private final List<List<Optional<ValueBox>>> matrix;
     private final int rowsCount;
     private final int colsCount;
+    private final ResolutionManifest resolutionManifest;
 
     private MemoryAreaImpl(final int rows, final int cols, final Optional<List<ValueBox>> initialValues) {
         super();
         this.rowsCount = rows;
         this.colsCount = cols;
+        this.resolutionManifest = ResolutionManagerImpl.getInstance().getCurrentAspectRatio().getManifest();
         this.matrix = new ArrayList<>();
         // Fill in the list of lists with all empty Optionals or with the specified
         // initial values
@@ -31,10 +36,14 @@ public final class MemoryAreaImpl extends BaseEntity implements MemoryArea {
             this.matrix.add(new ArrayList<>());
             for (int x = 0; x < cols; x++) {
                 if (initialValuesIterator.isPresent()) {
-                    this.matrix.get(y)
-                               .add(initialValuesIterator.get().hasNext()
-                                       ? Optional.of(initialValuesIterator.get().next())
-                                       : Optional.empty());
+                    if (initialValuesIterator.get().hasNext()) {
+                        final ValueBox box = initialValuesIterator.get().next();
+                        this.matrix.get(y).add(Optional.of(box));
+                        box.setParent(this);
+                        box.setRelativePosition(getCellRelativePosition(x, y));
+                    } else {
+                        this.matrix.get(y).add(Optional.empty());
+                    }
                 } else {
                     this.matrix.get(y).add(Optional.empty());
                 }
@@ -77,6 +86,8 @@ public final class MemoryAreaImpl extends BaseEntity implements MemoryArea {
     @Override
     public void setValueBox(final int x, final int y, final ValueBox valueBox) {
         this.matrix.get(y).set(x, Optional.of(valueBox));
+        valueBox.setParent(this);
+        valueBox.setRelativePosition(getCellRelativePosition(x, y));
     }
 
     @Override
@@ -96,6 +107,25 @@ public final class MemoryAreaImpl extends BaseEntity implements MemoryArea {
         final int y = index / this.colsCount;
         final int x = index % this.colsCount;
         removeValueBox(x, y);
+    }
+
+    @Override
+    public Vector2 getCellPosition(final int x, final int y) {
+        final float tileSize = this.resolutionManifest.getScaledFloorTileSize();
+        final Vector2 unit = new Vector2(tileSize, tileSize);
+        return getPosition().cpy().add(unit.scl(x, y));
+    }
+
+    @Override
+    public Vector2 getCellPosition(final int index) {
+        final int y = index / this.colsCount;
+        final int x = index % this.colsCount;
+        return getCellPosition(x, y);
+    }
+
+    private Vector2 getCellRelativePosition(final int x, final int y) {
+        final float tileSize = this.resolutionManifest.getScaledFloorTileSize();
+        return new Vector2(tileSize, tileSize).scl(x, y);
     }
 
     /**

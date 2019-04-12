@@ -2,7 +2,9 @@ package todo.screens;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.SortedMap;
 import java.util.TreeMap;
@@ -30,23 +32,26 @@ import todo.vm.Value;
 public class RoomScreenImpl implements RoomScreen {
     private final List<Entity> entities;
     private final SortedMap<Integer, List<Drawable<? extends Entity>>> drawables;
+    private final Map<Entity, Drawable<? extends Entity>> entitiesToDrawables;
     private final SpriteBatch batch;
     private final Room room;
     private final ProgramUI programUI;
     private final PlaybackControls playbackControls;
     private final Stage stage;
+    private final DrawableFactory drawableFactory;
 
     public RoomScreenImpl(final RoomController roomController) {
         Objects.requireNonNull(roomController);
         this.entities = new ArrayList<>();
         this.drawables = new TreeMap<>();
+        this.entitiesToDrawables = new HashMap<>();
         // Create the UI
         this.stage = new Stage();
         Gdx.input.setInputProcessor(this.stage);
         this.programUI = new ProgramUIImpl(roomController, this.stage);
         this.playbackControls = new PlaybackControlsImpl(roomController, this.stage);
         this.batch = new SpriteBatch();
-        final DrawableFactory drawableFactory = new DrawableFactoryImpl();
+        this.drawableFactory = new DrawableFactoryImpl();
         final ValueBox box = new ValueBoxImpl.Builder().value(Value.ascii('A')).build();
         final ValueBox box2 = new ValueBoxImpl.Builder().value(Value.ascii('B')).build();
         this.room = new RoomImpl.Builder().initialInput(box, box2).memoryArea(3, 3).build();
@@ -57,9 +62,10 @@ public class RoomScreenImpl implements RoomScreen {
         this.entities.add(box2);
 
         for (final Entity e : this.entities) {
-            final Drawable<? extends Entity> drawable = drawableFactory.fromEntity(e);
+            final Drawable<? extends Entity> drawable = this.drawableFactory.fromEntity(e);
             this.drawables.putIfAbsent(drawable.getZIndex(), new ArrayList<>());
             this.drawables.get(drawable.getZIndex()).add(drawable);
+            this.entitiesToDrawables.put(e, drawable);
         }
     }
 
@@ -110,5 +116,20 @@ public class RoomScreenImpl implements RoomScreen {
     @Override
     public PlaybackControls getPlaybackControls() {
         return this.playbackControls;
+    }
+
+    @Override
+    public void addEntity(final Entity entity) {
+        this.entities.add(entity);
+        final Drawable<? extends Entity> drawable = this.drawableFactory.fromEntity(entity);
+        this.drawables.putIfAbsent(drawable.getZIndex(), new ArrayList<>());
+        this.drawables.get(drawable.getZIndex()).add(drawable);
+    }
+
+    @Override
+    public void removeEntity(final Entity entity) {
+        this.entities.remove(entity);
+        final Drawable<? extends Entity> drawable = this.entitiesToDrawables.get(entity);
+        this.drawables.get(drawable.getZIndex()).remove(drawable);
     }
 }
