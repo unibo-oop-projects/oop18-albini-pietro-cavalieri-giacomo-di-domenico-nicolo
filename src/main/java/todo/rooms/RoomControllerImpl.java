@@ -9,20 +9,26 @@ import todo.controller.ExecutionController;
 import todo.controller.LevelController;
 import todo.entities.level.ValueBox;
 import todo.entities.level.ValueBoxImpl;
+import todo.entities.tasks.LoopableTaskManager;
+import todo.entities.tasks.QueuedLoopableTaskManager;
 import todo.screens.RoomScreen;
 import todo.screens.RoomScreenImpl;
+import todo.utils.Checks;
 import todo.vm.instructions.Instruction;
 
 public class RoomControllerImpl implements RoomController {
-
+    private final LoopableTaskManager taskManager;
     private final LevelController levelController;
     private final RoomScreen roomScreen;
     private final Room room;
     private Optional<ExecutionController> execution;
+    private boolean isPlaying;
 
     public RoomControllerImpl(final LevelController levelController) {
         this.levelController = Objects.requireNonNull(levelController);
+        this.taskManager = new QueuedLoopableTaskManager();
         this.execution = Optional.empty();
+        this.isPlaying = false;
         final List<ValueBox> initialInput = this.levelController.getCurrentInput()
                                                                 .stream()
                                                                 .filter(val -> val.isPresent())
@@ -49,11 +55,27 @@ public class RoomControllerImpl implements RoomController {
         return this.roomScreen;
     }
 
+    private void startExecution() {
+        if (!this.execution.isPresent() || this.execution.get().hasFinished()) {
+            this.execution = Optional.of(this.levelController.start());
+        }
+    }
+
     @Override
     public void onPlay() {
-        this.execution = Optional.of(this.levelController.start());
-        while (!this.execution.get().hasFinished()) {
-        }
+        Checks.require(!isPlaying(), IllegalStateException.class, "The game is already playing.");
+        startExecution();
+        this.isPlaying = true;
+        this.taskManager.add(null); // Aggiungo il VmTask che non si interrompe fino alla fine
+        refreshScreen();
+    }
+
+    @Override
+    public void onStep() {
+        Checks.require(canStep(), IllegalStateException.class, "The game can not be stepped.");
+        startExecution();
+        this.taskManager.add(null); // Aggiungo lo stepTask che dopo uno step si interrompe
+        refreshScreen();
     }
 
     @Override
@@ -62,11 +84,6 @@ public class RoomControllerImpl implements RoomController {
             this.execution.get().stop();
         }
         refreshScreen();
-    }
-
-    @Override
-    public void onStep() {
-
     }
 
     @Override
@@ -84,11 +101,13 @@ public class RoomControllerImpl implements RoomController {
     @Override
     public void onCopy() {
         // TODO Auto-generated method stub
+        refreshScreen();
     }
 
     @Override
     public void onPaste() {
         // TODO Auto-generated method stub
+        refreshScreen();
     }
 
     @Override
@@ -137,7 +156,7 @@ public class RoomControllerImpl implements RoomController {
 
     @Override
     public boolean canStep() {
-        return true;
+        return false;
     }
 
     @Override
@@ -148,5 +167,14 @@ public class RoomControllerImpl implements RoomController {
     @Override
     public int getInstructionsCount() {
         return this.levelController.getProgram().getInstructions().size();
+    }
+
+    /*
+     * Non dovrebbe essere il metodo di una qualche interfaccia se chiamato
+     * internamente dallo screen?
+     */
+    @Override
+    public void onUpdate(final float deltaTime) {
+        this.taskManager.tick(deltaTime);
     }
 }

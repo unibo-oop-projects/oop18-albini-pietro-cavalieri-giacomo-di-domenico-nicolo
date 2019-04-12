@@ -123,4 +123,11 @@ public interface RoomController {
      * @return the number of instructions in the program
      */
     int getInstructionsCount();
+
+    /**
+     * TODO
+     * 
+     * @param deltaTime
+     */
+    void onUpdate(float deltaTime);
 }
