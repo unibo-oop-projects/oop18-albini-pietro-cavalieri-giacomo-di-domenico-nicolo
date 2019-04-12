@@ -24,6 +24,7 @@ import todo.entities.Entity;
 import todo.rooms.RoomController;
 
 public class RoomScreenImpl implements RoomScreen {
+    private final RoomController roomController;
     private final List<Entity> entities;
     private final SortedMap<Integer, List<Drawable<? extends Entity>>> drawables;
     private final Map<Entity, Drawable<? extends Entity>> entitiesToDrawables;
@@ -58,6 +59,7 @@ public class RoomScreenImpl implements RoomScreen {
     @Override
     public void render(final float delta) {
         Gdx.gl.glClear(GL30.GL_COLOR_BUFFER_BIT);
+        this.roomController.onUpdate(delta);
         this.entities.forEach(e -> e.update(delta));
         this.batch.begin();
         this.drawables.forEach((z, dl) -> dl.forEach(d -> d.onDraw(this.batch, delta)));

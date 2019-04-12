@@ -11,6 +11,7 @@ import todo.entities.level.ValueBox;
 import todo.entities.level.ValueBoxImpl;
 import todo.entities.tasks.LoopableTaskManager;
 import todo.entities.tasks.QueuedLoopableTaskManager;
+import todo.rooms.tasks.VmTask;
 import todo.screens.RoomScreen;
 import todo.screens.RoomScreenImpl;
 import todo.utils.Checks;
@@ -66,7 +67,7 @@ public class RoomControllerImpl implements RoomController {
         Checks.require(!isPlaying(), IllegalStateException.class, "The game is already playing.");
         startExecution();
         this.isPlaying = true;
-        this.taskManager.add(null); // Aggiungo il VmTask che non si interrompe fino alla fine
+        this.taskManager.add(new VmTask(this.room, this.execution.get()));
         refreshScreen();
     }
 
@@ -82,6 +83,7 @@ public class RoomControllerImpl implements RoomController {
     public void onStop() {
         if (this.execution.isPresent()) {
             this.execution.get().stop();
+            this.isPlaying = false;
         }
         refreshScreen();
     }
@@ -151,12 +153,15 @@ public class RoomControllerImpl implements RoomController {
 
     @Override
     public boolean isPlaying() {
-        return false;
+        if (this.execution.isPresent() && this.execution.get().hasFinished()) {
+            this.isPlaying = false;
+        }
+        return this.isPlaying;
     }
 
     @Override
     public boolean canStep() {
-        return false;
+        return !isPlaying();
     }
 
     @Override
@@ -169,10 +174,6 @@ public class RoomControllerImpl implements RoomController {
         return this.levelController.getProgram().getInstructions().size();
     }
 
-    /*
-     * Non dovrebbe essere il metodo di una qualche interfaccia se chiamato
-     * internamente dallo screen?
-     */
     @Override
     public void onUpdate(final float deltaTime) {
         this.taskManager.tick(deltaTime);
