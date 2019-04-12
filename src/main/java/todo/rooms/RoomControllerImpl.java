@@ -11,7 +11,6 @@ import todo.entities.level.ValueBox;
 import todo.entities.level.ValueBoxImpl;
 import todo.screens.RoomScreen;
 import todo.screens.RoomScreenImpl;
-import todo.vm.Action;
 import todo.vm.instructions.Instruction;
 
 public class RoomControllerImpl implements RoomController {
@@ -54,8 +53,6 @@ public class RoomControllerImpl implements RoomController {
     public void onPlay() {
         this.execution = Optional.of(this.levelController.start());
         while (!this.execution.get().hasFinished()) {
-            final Action performedAction = this.execution.get().step();
-
         }
     }
 
