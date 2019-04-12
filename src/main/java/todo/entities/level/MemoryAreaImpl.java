@@ -118,7 +118,6 @@ public final class MemoryAreaImpl extends BaseEntity implements MemoryArea {
         final float tileSize = this.resolutionManifest.getScaledFloorTileSize();
         final Vector2 topLeftCorner = new Vector2(0f, tileSize * this.rowsCount);
         return topLeftCorner.add(tileSize * x + TILE_BOX_OFFSET, -tileSize * (y + 1) + TILE_BOX_OFFSET);
-        // -tileSize * y + tileSize * TILE_BOX_OFFSET * (y + 1));
     }
 
     /**
