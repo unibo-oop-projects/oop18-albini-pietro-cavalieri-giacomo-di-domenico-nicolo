@@ -30,7 +30,6 @@ public class RoomControllerImpl implements RoomController {
         this.taskManager = new QueuedLoopableTaskManager();
         this.execution = Optional.empty();
         this.isPlaying = false;
-
         final List<ValueBox> initialInput = this.levelController.getCurrentInput()
                                                                 .stream()
                                                                 .filter(val -> val.isPresent())
