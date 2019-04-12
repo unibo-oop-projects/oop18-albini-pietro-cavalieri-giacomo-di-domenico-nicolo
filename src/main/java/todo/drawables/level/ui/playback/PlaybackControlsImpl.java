@@ -1,21 +1,20 @@
 package todo.drawables.level.ui.playback;
 
 import java.util.Objects;
-import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.NinePatch;
-import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.ImageButton;
 import com.badlogic.gdx.scenes.scene2d.ui.ImageButton.ImageButtonStyle;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
-import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
-import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener.ChangeEvent;
+import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
 
@@ -68,9 +67,9 @@ public class PlaybackControlsImpl implements PlaybackControls {
         final ImageButtonStyle copyStyle = makeButtonStyle(copyDrawable, UIConstants.BROWN_BUTTON_PATCH);
         final ImageButtonStyle pasteStyle = makeButtonStyle(pasteDrawable, UIConstants.BROWN_BUTTON_PATCH);
         // Make the step button
-        this.stepButton = makeButton(stepStyle, (e, a) -> roomController.onStep());
+        this.stepButton = makeButton(stepStyle, e -> roomController.onStep());
         // Make the play/stop button
-        this.playStopButton = makeButton(this.playStyle, (e, a) -> {
+        this.playStopButton = makeButton(this.playStyle, e -> {
             if (roomController.isPlaying()) {
                 roomController.onStop();
             } else {
@@ -78,11 +77,11 @@ public class PlaybackControlsImpl implements PlaybackControls {
             }
         });
         // Make the undo/redo buttons
-        this.undoButton = makeButton(undoStyle, SMALL_BUTTON_PAD, (e, a) -> roomController.onUndo());
-        this.redoButton = makeButton(redoStyle, SMALL_BUTTON_PAD, (e, a) -> roomController.onRedo());
+        this.undoButton = makeButton(undoStyle, SMALL_BUTTON_PAD, e -> roomController.onUndo());
+        this.redoButton = makeButton(redoStyle, SMALL_BUTTON_PAD, e -> roomController.onRedo());
         // Make the copy/paste buttons
-        final ImageButton copyButton = makeButton(copyStyle, SMALL_BUTTON_PAD, (e, a) -> roomController.onCopy());
-        final ImageButton pasteButton = makeButton(pasteStyle, SMALL_BUTTON_PAD, (e, a) -> roomController.onPaste());
+        final ImageButton copyButton = makeButton(copyStyle, SMALL_BUTTON_PAD, e -> roomController.onCopy());
+        final ImageButton pasteButton = makeButton(pasteStyle, SMALL_BUTTON_PAD, e -> roomController.onPaste());
         table.add(copyButton).expand().top().right().width(SMALL_BUTTON_SIZE).height(SMALL_BUTTON_SIZE);
         table.add(pasteButton).top().right().width(SMALL_BUTTON_SIZE).height(SMALL_BUTTON_SIZE);
         table.add(this.undoButton).top().right().width(SMALL_BUTTON_SIZE).height(SMALL_BUTTON_SIZE);
@@ -148,19 +147,18 @@ public class PlaybackControlsImpl implements PlaybackControls {
                 image);
     }
 
-    private ImageButton makeButton(final ImageButtonStyle style, final BiConsumer<ChangeEvent, Actor> onClick) {
+    private ImageButton makeButton(final ImageButtonStyle style, final Consumer<InputEvent> onClick) {
         final ImageButton button = new ImageButton(style);
-        button.addListener(new ChangeListener() {
+        button.addListener(new ClickListener() {
             @Override
-            public void changed(final ChangeEvent event, final Actor actor) {
-                onClick.accept(event, actor);
+            public void clicked(final InputEvent event, final float x, final float y) {
+                onClick.accept(event);
             }
         });
         return button;
     }
 
-    private ImageButton makeButton(final ImageButtonStyle style, final float pad,
-            final BiConsumer<ChangeEvent, Actor> onClick) {
+    private ImageButton makeButton(final ImageButtonStyle style, final float pad, final Consumer<InputEvent> onClick) {
         final ImageButton button = makeButton(style, onClick);
         button.pad(pad);
         return button;
