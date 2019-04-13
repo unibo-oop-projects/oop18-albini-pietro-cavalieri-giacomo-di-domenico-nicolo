@@ -13,8 +13,6 @@ public interface RoomScreen extends Screen {
 
     void reloadRoom();
 
-    void addEntity(Entity entity);
-
     void addEntities(Entity... entities);
 
     void removeEntity(Entity entity);

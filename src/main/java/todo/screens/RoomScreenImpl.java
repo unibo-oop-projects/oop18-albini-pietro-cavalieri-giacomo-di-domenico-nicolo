@@ -1,7 +1,6 @@
 package todo.screens;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -109,22 +108,19 @@ public class RoomScreenImpl implements RoomScreen {
         // Add the new entities for the new room
         addEntities(this.roomController.getRoom().getFloor(), this.roomController.getRoom().getInputBelt(),
                 this.roomController.getRoom().getOutputBelt(), this.roomController.getRoom().getPlayer());
-        this.roomController.getRoom().getMemoryArea().ifPresent(ma -> addEntity(ma));
-        this.roomController.getRoom().getMemoryArea().ifPresent(ma -> ma.getValueBoxes().forEach(b -> addEntity(b)));
-        this.roomController.getRoom().getInputBelt().getValueBoxes().forEach(b -> addEntity(b));
-    }
-
-    @Override
-    public void addEntity(final Entity entity) {
-        this.entities.add(entity);
-        final Drawable<? extends Entity> drawable = this.drawableFactory.fromEntity(entity);
-        this.drawables.putIfAbsent(drawable.getZIndex(), new ArrayList<>());
-        this.drawables.get(drawable.getZIndex()).add(drawable);
+        this.roomController.getRoom().getMemoryArea().ifPresent(ma -> addEntities(ma));
+        this.roomController.getRoom().getMemoryArea().ifPresent(ma -> ma.getValueBoxes().forEach(b -> addEntities(b)));
+        this.roomController.getRoom().getInputBelt().getValueBoxes().forEach(b -> addEntities(b));
     }
 
     @Override
     public void addEntities(final Entity... entities) {
-        Arrays.asList(entities).forEach(e -> addEntity(e));
+        for (final Entity e : entities) {
+            this.entities.add(e);
+            final Drawable<? extends Entity> drawable = this.drawableFactory.fromEntity(e);
+            this.drawables.putIfAbsent(drawable.getZIndex(), new ArrayList<>());
+            this.drawables.get(drawable.getZIndex()).add(drawable);
+        }
     }
 
     @Override
