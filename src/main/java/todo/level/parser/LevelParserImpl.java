@@ -34,8 +34,7 @@ public class LevelParserImpl implements LevelParser {
 
     private static final String TITLE_NODE = "title";
     private static final String DESCRIPTION_NODE = "description";
-    private static final String MEMORY_ROWS = "memoryRows";
-    private static final String MEMORY_COLUMNS = "memoryColumns";
+    private static final String MEMORY_ADDRESSES_NODE = "memoryAddresses";
     private static final String PROGRESSIVE_NUMBER_NODE = "progressiveNumber";
     private static final String INPUT_GENERATOR_NODE = "inputGenerator";
     private static final String ADDRESSES_VALUES_NODE = "addressesValues";
@@ -80,18 +79,16 @@ public class LevelParserImpl implements LevelParser {
 
     private void parseSimpleInformations() {
         // null is safe because it is blocked in the builder
-        parseTag(TITLE_NODE, this.builder::setTitle);
-        parseTag(MEMORY_ROWS, n -> this.builder.setMemoryRows(Integer.parseInt(n)));
-        parseTag(MEMORY_COLUMNS, n -> this.builder.setMemoryColumns(Integer.parseInt(n)));
-        // This method must always be called after the rows and columns
-        this.builder.setMemoryAddressesCount();
-        parseTag(DESCRIPTION_NODE, this.builder::setDescription);
-        parseTag(PROGRESSIVE_NUMBER_NODE, n -> this.builder.setNumber(Integer.parseInt(n)));
+        parseTag(TITLE_NODE, "ref", this.builder::setTitle);
+        parseTag(MEMORY_ADDRESSES_NODE, "rows", n -> this.builder.setMemoryRows(Integer.parseInt(n)));
+        parseTag(MEMORY_ADDRESSES_NODE, "columns", n -> this.builder.setMemoryColumns(Integer.parseInt(n)));
+        parseTag(DESCRIPTION_NODE, "ref", this.builder::setDescription);
+        parseTag(PROGRESSIVE_NUMBER_NODE, "ref", n -> this.builder.setNumber(Integer.parseInt(n)));
     }
 
-    private void parseTag(final String parameter, final Consumer<String> setter) {
+    private void parseTag(final String parameter, final String attributeName, final Consumer<String> setter) {
         final Node node = this.level.getElementsByTagName(parameter).item(0);
-        setter.accept(node.getNodeType() == Node.ELEMENT_NODE ? ((Element) node).getAttribute("ref") : null);
+        setter.accept(node.getNodeType() == Node.ELEMENT_NODE ? ((Element) node).getAttribute(attributeName) : null);
     }
 
     private void parseInputGenerator() throws LevelParsingException {

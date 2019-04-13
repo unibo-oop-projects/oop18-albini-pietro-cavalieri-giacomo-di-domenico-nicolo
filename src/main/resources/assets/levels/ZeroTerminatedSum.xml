@@ -2,8 +2,7 @@
 	<level>
 		<title ref="Zero Terminated Sum"/>
 		<progressiveNumber ref="5"/>
-		<memoryRows ref="2"/>
-		<memoryColumns ref="3"/>
+		<memoryAddresses rows="2" columns="3"/>
 		<description ref="The INPUT is filled with zero terminated strings! Add together all the numbers in each string. When you reach the end of a string (marked by a ZERO), put your sum in the OUTPUT. Reset and repeat for each string."/>
 		<inputGenerator size="10" max="10" min="-10">ZeroTerminatedNumbersGenerator</inputGenerator>
 		<allowedInstructions>

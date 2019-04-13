@@ -46,7 +46,6 @@ public class ZeroTerminatedSumTest extends BaseParserTest {
                                                                                                    .setSize(10))
                                                        .setMemoryRows(2)
                                                        .setMemoryColumns(3)
-                                                       .setMemoryAddressesCount()
                                                        .addAllowedInstruction(Input.class)
                                                        .addAllowedInstruction(Output.class)
                                                        .addAllowedInstruction(CopyFrom.class)

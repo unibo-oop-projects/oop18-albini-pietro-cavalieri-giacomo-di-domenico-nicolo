@@ -20,7 +20,6 @@ public class LevelBuilderTest {
         new LevelBuilder().setTitle("Busy Mail Room")
                           .setMemoryRows(0)
                           .setMemoryColumns(0)
-                          .setMemoryAddressesCount()
                           .setInputGenerator(new RandomIntegersGenerator())
                           .addAllowedInstruction(Input.class)
                           .addToSolution(new Input())
@@ -37,6 +36,9 @@ public class LevelBuilderTest {
                .setDescription("Foo")
                .addAllowedInstruction(Output.class)
                .addToSolution(new Input())
+               .setMemoryColumns(1)
+               .setMemoryRows(1)
+               .addValueToAddress(Value.number(0), 0)
                .build();
         builder.setTitle("Mail Room")
                .setInputGenerator(new RandomIntegersGenerator())
@@ -49,19 +51,12 @@ public class LevelBuilderTest {
 
     @Test(expected = IllegalStateException.class)
     public void testExceptionOnRows() {
-        new LevelBuilder().setTitle("Busy Mail Room")
-                          .setMemoryRows(-2)
-                          .setInputGenerator(new RandomIntegersGenerator());
+        new LevelBuilder().setMemoryRows(-2);
     }
 
     @Test(expected = IllegalStateException.class)
     public void testExceptionOnColumns() {
         new LevelBuilder().setMemoryColumns(-2);
-    }
-
-    @Test(expected = IllegalStateException.class)
-    public void testConfirmMemoryAreaBeforeRowsAndColumns() {
-        new LevelBuilder().setMemoryAddressesCount();
     }
 
     @Test(expected = IllegalStateException.class)

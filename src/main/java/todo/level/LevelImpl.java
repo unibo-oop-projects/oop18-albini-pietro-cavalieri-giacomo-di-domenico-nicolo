@@ -131,6 +131,9 @@ public class LevelImpl implements Level {
             Checks.require(rows >= 0, IllegalStateException.class);
             this.rows = rows;
             this.rowsSet = true;
+            if (this.columnsSet) {
+                setMemoryAddressesCount();
+            }
             return this;
         }
 
@@ -144,6 +147,9 @@ public class LevelImpl implements Level {
             Checks.require(columns >= 0, IllegalStateException.class);
             this.columns = columns;
             this.columnsSet = true;
+            if (this.rowsSet) {
+                setMemoryAddressesCount();
+            }
             return this;
         }
 
@@ -228,14 +234,14 @@ public class LevelImpl implements Level {
         }
 
         /**
-         * Sets the memory area using rows and columns previously set
+         * Set the memory area using rows and columns previously set
          *
          * @return this {@link LevelBuilder}
          */
-        public LevelBuilder setMemoryAddressesCount() {
-            Checks.require(this.rowsSet && this.columnsSet, IllegalStateException.class,
-                    "Rows and columns have not been set yet");
+        private LevelBuilder setMemoryAddressesCount() {
             this.addressesValues.clear();
+            this.rowsSet = false;
+            this.columnsSet = false;
             IntStream.range(0, this.rows * this.columns).forEach(i -> this.addressesValues.add(Optional.empty()));
             return this;
         }
@@ -249,6 +255,7 @@ public class LevelImpl implements Level {
             Checks.require(!this.alreadyBuilt, UnsupportedOperationException.class,
                     "Can't build twice with the same Builder");
             this.alreadyBuilt = true;
+            Checks.require(!this.rowsSet && !this.columnsSet, IllegalStateException.class);
             Checks.require(!this.allowedInstructions.isEmpty(), IllegalStateException.class);
             Checks.require(!this.solution.isEmpty(), IllegalStateException.class);
             this.solution.forEach(instr -> Checks.require(this.allowedInstructions.contains(instr.getClass()),

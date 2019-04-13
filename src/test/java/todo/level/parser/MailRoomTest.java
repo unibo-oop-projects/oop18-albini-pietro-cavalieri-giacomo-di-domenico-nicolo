@@ -29,7 +29,6 @@ public class MailRoomTest extends BaseParserTest {
                                                                                                        .setMin(1))
                                                        .setMemoryRows(0)
                                                        .setMemoryColumns(0)
-                                                       .setMemoryAddressesCount()
                                                        .addAllowedInstruction(Input.class)
                                                        .addAllowedInstruction(Output.class)
                                                        .addAllowedInstruction(Jump.class)

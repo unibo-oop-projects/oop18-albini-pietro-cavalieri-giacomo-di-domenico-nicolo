@@ -37,7 +37,6 @@ public class AbsolutePositivityTest extends BaseParserTest {
                                                                "Send each thing from INPUT to OUTPUT. BUT, if a number is negative, first remove its negative sign.")
                                                        .setMemoryRows(3)
                                                        .setMemoryColumns(1)
-                                                       .setMemoryAddressesCount()
                                                        .setInputGenerator(new RandomIntegersGenerator().setSize(10)
                                                                                                        .setMax(10)
                                                                                                        .setMin(-10))
