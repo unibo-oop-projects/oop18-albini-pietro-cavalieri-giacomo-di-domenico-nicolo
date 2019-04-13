@@ -1,20 +1,16 @@
 package todo.controller.program;
 
-import java.awt.HeadlessException;
-import java.awt.Toolkit;
-import java.awt.datatransfer.DataFlavor;
-import java.awt.datatransfer.StringSelection;
-import java.awt.datatransfer.UnsupportedFlavorException;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import todo.controller.clipboard.ClipboardProvider;
 import todo.utils.Checks;
 import todo.vm.instructions.Instruction;
 import todo.vm.parser.ParserException;
@@ -34,18 +30,20 @@ public class ProgramImpl implements Program {
     private final Set<Class<? extends Instruction>> allowedInstructions;
     private final List<ProgramCommand> commandsHistory;
     private final List<Instruction> instructions;
+    private final ClipboardProvider clipboard;
     private int historyPosition;
 
-    public ProgramImpl(final Set<Class<? extends Instruction>> allowedInstructions) {
+    public ProgramImpl(final Set<Class<? extends Instruction>> allowedInstructions, final ClipboardProvider clipboard) {
         this.allowedInstructions = new LinkedHashSet<>(Objects.requireNonNull(allowedInstructions));
         this.commandsHistory = new ArrayList<>();
         this.instructions = new ArrayList<>();
+        this.clipboard = Objects.requireNonNull(clipboard);
         this.historyPosition = 0;
     }
 
     public ProgramImpl(final List<Instruction> instructions,
-            final Set<Class<? extends Instruction>> allowedInstructions) {
-        this(allowedInstructions);
+            final Set<Class<? extends Instruction>> allowedInstructions, final ClipboardProvider clipboard) {
+        this(allowedInstructions, clipboard);
         if (areAllInstructionsAllowed(instructions)) {
             this.instructions.addAll(instructions);
         }
@@ -129,31 +127,23 @@ public class ProgramImpl implements Program {
         if (!this.instructions.isEmpty()) {
             final Printer printer = new PrinterImpl();
             this.instructions.stream().map(instr -> (PrintableInstruction) instr).forEach(printer::add);
-            final StringSelection content = new StringSelection(printer.generate());
-            try {
-                Toolkit.getDefaultToolkit().getSystemClipboard().setContents(content, content);
-            } catch (final IllegalStateException e) {
-                // This exception only takes place when the clipboard is not available; in this
-                // case, rather than throwing an execption, the program simply does nothing.
-            }
+            this.clipboard.set(printer.generate());
         }
     }
 
     @Override
     public void paste() {
         final List<Instruction> toPaste = new ArrayList<>();
-        try {
-            final String toParse = (String) Toolkit.getDefaultToolkit()
-                                                   .getSystemClipboard()
-                                                   .getData(DataFlavor.stringFlavor);
-            toPaste.addAll(new ParserImpl().parse(toParse));
-        } catch (final HeadlessException | UnsupportedFlavorException | IOException e) {
-            // If an error occurs with the clipboard do nothing
-        } catch (final ParserException e) {
-            // If an error occurs while parsing do nothing
-        }
-        if (!toPaste.isEmpty() && areAllInstructionsAllowed(toPaste)) {
-            addNewCommand(new ReplaceAllCommand(this.instructions, toPaste));
+        final Optional<String> clipboardContent = this.clipboard.get();
+        if (clipboardContent.isPresent()) {
+            try {
+                toPaste.addAll(new ParserImpl().parse(clipboardContent.get()));
+            } catch (final ParserException e) {
+                // In case the string in the clipboard is not a correct program it does nothing
+            }
+            if (!toPaste.isEmpty() && areAllInstructionsAllowed(toPaste)) {
+                addNewCommand(new ReplaceAllCommand(this.instructions, toPaste));
+            }
         }
     }
 

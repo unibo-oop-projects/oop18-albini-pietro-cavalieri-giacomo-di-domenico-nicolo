@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import todo.controller.clipboard.SystemClipboard;
 import todo.controller.program.Program;
 import todo.controller.program.ProgramImpl;
 import todo.level.Level;
@@ -78,14 +79,14 @@ public class SaveManager {
                     new File(SAVE_DIRECTORY + System.getProperty("file.separator") + level.getTitle()).toPath()));
         } catch (final IOException e) {
             // If an exception occurs it return an empty Program
-            new ProgramImpl(level.getAllowedInstructions());
+            new ProgramImpl(level.getAllowedInstructions(), SystemClipboard.getInstance());
         }
         final List<Instruction> instructions = new ParserImpl().parse(lines.stream().collect(Collectors.joining("\n")));
         // If the program contains any instruction that is not allowed by the level it
         // will not be loaded
         return areAllInstructionsAllowed(instructions, level)
-                ? new ProgramImpl(instructions, level.getAllowedInstructions())
-                : new ProgramImpl(level.getAllowedInstructions());
+                ? new ProgramImpl(instructions, level.getAllowedInstructions(), SystemClipboard.getInstance())
+                : new ProgramImpl(level.getAllowedInstructions(), SystemClipboard.getInstance());
     }
 
     private static boolean areAllInstructionsAllowed(final List<Instruction> instructions, final Level level) {
