@@ -1,6 +1,5 @@
 package todo.controller.clipboard;
 
-import java.awt.HeadlessException;
 import java.awt.Toolkit;
 import java.awt.datatransfer.Clipboard;
 import java.awt.datatransfer.DataFlavor;
@@ -9,8 +8,6 @@ import java.awt.datatransfer.UnsupportedFlavorException;
 import java.io.IOException;
 import java.util.Objects;
 import java.util.Optional;
-
-import todo.vm.parser.ParserException;
 
 public class SystemClipboard implements ClipboardProvider {
     private static final SystemClipboard SINGLETON = new SystemClipboard();
@@ -28,14 +25,10 @@ public class SystemClipboard implements ClipboardProvider {
     @Override
     public Optional<String> get() {
         try {
-            final String clipboardContent = (String) Toolkit.getDefaultToolkit()
-                                                            .getSystemClipboard()
-                                                            .getData(DataFlavor.stringFlavor);
+            final String clipboardContent = (String) this.clipboard.getData(DataFlavor.stringFlavor);
             return Optional.of(clipboardContent);
-        } catch (final HeadlessException | UnsupportedFlavorException | IOException e) {
+        } catch (final UnsupportedFlavorException | IOException e) {
             // If an error occurs with the clipboard do nothing
-        } catch (final ParserException e) {
-            // If an error occurs while parsing do nothing
         }
         return Optional.empty();
     }
