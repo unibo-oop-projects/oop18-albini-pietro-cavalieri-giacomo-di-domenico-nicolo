@@ -1,5 +1,11 @@
 package todo.controller.program;
 
+import java.awt.HeadlessException;
+import java.awt.Toolkit;
+import java.awt.datatransfer.DataFlavor;
+import java.awt.datatransfer.StringSelection;
+import java.awt.datatransfer.UnsupportedFlavorException;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashSet;
@@ -11,6 +17,11 @@ import java.util.stream.Collectors;
 
 import todo.utils.Checks;
 import todo.vm.instructions.Instruction;
+import todo.vm.parser.ParserException;
+import todo.vm.parser.ParserImpl;
+import todo.vm.printer.PrintableInstruction;
+import todo.vm.printer.Printer;
+import todo.vm.printer.PrinterImpl;
 
 /**
  * This class represents the program being built by the user, that is a sequence
@@ -35,7 +46,7 @@ public class ProgramImpl implements Program {
     public ProgramImpl(final List<Instruction> instructions,
             final Set<Class<? extends Instruction>> allowedInstructions) {
         this(allowedInstructions);
-        if (instructions.stream().allMatch(instr -> this.allowedInstructions.contains(instr.getClass()))) {
+        if (areAllInstructionsAllowed(instructions)) {
             this.instructions.addAll(instructions);
         }
     }
@@ -113,6 +124,42 @@ public class ProgramImpl implements Program {
         this.historyPosition++;
     }
 
+    @Override
+    public boolean equals(final Object obj) {
+        return obj instanceof ProgramImpl && this.instructions.equals(((ProgramImpl) obj).getInstructions());
+    }
+
+    @Override
+    public void copy() {
+        if (!this.instructions.isEmpty()) {
+            final Printer printer = new PrinterImpl();
+            this.instructions.stream().map(instr -> (PrintableInstruction) instr).forEach(printer::add);
+            final StringSelection content = new StringSelection(printer.generate());
+            try {
+                Toolkit.getDefaultToolkit().getSystemClipboard().setContents(content, content);
+            } catch (final IllegalStateException e) {
+            }
+        }
+    }
+
+    @Override
+    public void paste() {
+        final List<Instruction> toPaste = new ArrayList<>();
+        try {
+            final String toParse = (String) Toolkit.getDefaultToolkit()
+                                                   .getSystemClipboard()
+                                                   .getData(DataFlavor.stringFlavor);
+            toPaste.addAll(new ParserImpl().parse(toParse));
+        } catch (final HeadlessException | UnsupportedFlavorException | IOException e) {
+            // If an error occurs with the clipboard do nothing
+        } catch (final ParserException e) {
+            // If an error occurs while parsing do nothing
+        }
+        if (!toPaste.isEmpty() && areAllInstructionsAllowed(toPaste)) {
+            addNewCommand(new ReplaceAllCommand(this.instructions, toPaste));
+        }
+    }
+
     private void addNewCommand(final ProgramCommand command) {
         if (canRedo()) {
             this.commandsHistory.subList(this.historyPosition, this.commandsHistory.size()).clear();
@@ -126,8 +173,7 @@ public class ProgramImpl implements Program {
         this.historyPosition++;
     }
 
-    @Override
-    public boolean equals(final Object obj) {
-        return obj instanceof ProgramImpl && this.instructions.equals(((ProgramImpl) obj).getInstructions());
+    private boolean areAllInstructionsAllowed(final List<Instruction> instructions) {
+        return instructions.stream().allMatch(instr -> this.allowedInstructions.contains(instr.getClass()));
     }
 }

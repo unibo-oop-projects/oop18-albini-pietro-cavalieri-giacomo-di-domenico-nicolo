@@ -81,4 +81,16 @@ public interface Program {
      *             false
      */
     void redo();
+
+    /**
+     * Copy in the system clipboard the program in a string format.
+     */
+    void copy();
+
+    /**
+     * Paste a program in string form from the system clipboard to the program
+     * substituing any previously present instruction. In case the content of the
+     * clipboard can not be parsed paste will not affect the program state
+     */
+    void paste();
 }
