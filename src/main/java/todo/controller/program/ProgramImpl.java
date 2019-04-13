@@ -125,11 +125,6 @@ public class ProgramImpl implements Program {
     }
 
     @Override
-    public boolean equals(final Object obj) {
-        return obj instanceof ProgramImpl && this.instructions.equals(((ProgramImpl) obj).getInstructions());
-    }
-
-    @Override
     public void copy() {
         if (!this.instructions.isEmpty()) {
             final Printer printer = new PrinterImpl();
@@ -175,5 +170,10 @@ public class ProgramImpl implements Program {
 
     private boolean areAllInstructionsAllowed(final List<Instruction> instructions) {
         return instructions.stream().allMatch(instr -> this.allowedInstructions.contains(instr.getClass()));
+    }
+
+    @Override
+    public boolean equals(final Object obj) {
+        return obj instanceof ProgramImpl && this.instructions.equals(((ProgramImpl) obj).getInstructions());
     }
 }
