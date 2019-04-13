@@ -133,6 +133,8 @@ public class ProgramImpl implements Program {
             try {
                 Toolkit.getDefaultToolkit().getSystemClipboard().setContents(content, content);
             } catch (final IllegalStateException e) {
+                // This exception only takes place when the clipboard is not available; in this
+                // case, rather than throwing an execption, the program simply does nothing.
             }
         }
     }
