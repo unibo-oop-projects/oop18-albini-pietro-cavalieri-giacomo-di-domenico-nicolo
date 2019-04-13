@@ -35,7 +35,8 @@ public class LevelsStorageTest {
                                  .addToSolution(new Input())
                                  .addToSolution(new Output())
                                  .addToSolution(jump)
-                                 .setMemoryAddressesCount(0)
+                                 .setMemoryRows(0)
+                                 .setMemoryColumns(0)
                                  .build();
     }
 

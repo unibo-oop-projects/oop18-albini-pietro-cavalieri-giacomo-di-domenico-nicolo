@@ -2,7 +2,7 @@
 	<level>
 		<title ref="Mail Room"/>
 		<progressiveNumber ref="1"/>
-		<memoryAddresses ref="0"/>
+		<memoryAddresses rows="0" columns="0"/>
 		<description ref="Grab each thing from the INPUT and drop each one into the OUTPUT."/>
 		<inputGenerator size="12" min="1" max="20">RandomIntegersGenerator</inputGenerator>
 		<allowedInstructions>
