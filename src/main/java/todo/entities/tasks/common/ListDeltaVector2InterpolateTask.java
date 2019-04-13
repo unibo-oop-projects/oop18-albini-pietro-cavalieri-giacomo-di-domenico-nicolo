@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
@@ -33,7 +34,7 @@ public class ListDeltaVector2InterpolateTask implements LoopableTask {
             final Consumer<List<Vector2>> setter, final float duration, final Interpolation interpolation) {
         this.interpolated = new LinkedHashMap<>();
         from.forEach(v -> this.interpolated.put(v.cpy(), v.cpy()));
-        this.setter = setter;
+        this.setter = Objects.requireNonNull(setter);
         this.delegates = from.stream()
                              .map(v -> v.cpy())
                              .map(v -> new Vector2InterpolateTask(v, v.cpy().add(delta),
