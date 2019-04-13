@@ -1,16 +1,21 @@
 package todo.entities.level;
 
 import java.util.Arrays;
+import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
+import com.badlogic.gdx.math.Interpolation;
 import com.badlogic.gdx.math.Vector2;
 
 import todo.entities.EntityVisitor;
 import todo.entities.level.builders.BaseBeltBuilder;
 import todo.entities.level.builders.InputBeltBuilder;
+import todo.entities.tasks.common.ListDeltaVector2InterpolateTask;
 import todo.utils.Checks;
 
 /**
@@ -30,7 +35,27 @@ public final class InputBeltImpl extends BaseBelt implements InputBelt {
 
     @Override
     public Optional<ValueBox> poll() {
-        return Optional.ofNullable(super.getModifiableCollection().poll());
+        final Optional<ValueBox> polled = Optional.ofNullable(super.getModifiableCollection().poll());
+        if (polled.isPresent()) {
+            // Unparent the value box
+            polled.get().removeParent();
+            // Move the other ones
+            final List<Vector2> from = super.getModifiableCollection().stream()
+                                                                      .map(vb -> vb.getRelativePosition())
+                                                                      .collect(Collectors.toList());
+            final Consumer<List<Vector2>> setter = list -> {
+                final Iterator<Vector2> interpolated = list.iterator();
+                final Iterator<ValueBox> toApply = super.getModifiableCollection().iterator();
+                while (toApply.hasNext() && interpolated.hasNext()) {
+                    toApply.next().setRelativePosition(interpolated.next());
+                }
+            };
+            getLoopableTaskManager().add(new ListDeltaVector2InterpolateTask(from,
+                    new Vector2(0f, getVerticalBoxMargin()), setter, 1f, Interpolation.linear));
+            return polled;
+        } else {
+            return Optional.empty();
+        }
     }
 
     @Override
