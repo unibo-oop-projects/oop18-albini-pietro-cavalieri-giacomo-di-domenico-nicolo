@@ -11,20 +11,19 @@ import todo.entities.tasks.LoopableTask;
  * This class represents a task that interpolates between two {@link Vector2}.
  */
 public class Vector2InterpolateTask implements LoopableTask {
-
     private final Vector2 current;
     private final InterpolateTask<Vector2> delegate;
 
     /**
      * Create a new {@link Vector2} interpolation task.
      *
-     * @param from          is the starting vector
-     * @param to            is the end vector
-     * @param setter        is a {@link Consumer} that uses the interpolated vector
-     *                      and sets it to the right field
-     * @param duration      is the duration of the interpolation
+     * @param from is the starting vector
+     * @param to is the end vector
+     * @param setter is a {@link Consumer} that uses the interpolated vector and
+     *            sets it to the right field
+     * @param duration is the duration of the interpolation
      * @param interpolation is an instance of the {@link Interpolation} class that
-     *                      specifies how to interpolate the values
+     *            specifies how to interpolate the values
      */
     public Vector2InterpolateTask(final Vector2 from, final Vector2 to, final Consumer<Vector2> setter,
             final float duration, final Interpolation interpolation) {
