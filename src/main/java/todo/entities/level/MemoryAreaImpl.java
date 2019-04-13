@@ -164,15 +164,11 @@ public final class MemoryAreaImpl extends BaseEntity implements MemoryArea {
                 for (int y = 0; y < this.rows; y++) {
                     areaImpl.matrix.add(new ArrayList<>());
                     for (int x = 0; x < this.cols; x++) {
-                        if (initialValuesIterator.isPresent()) {
-                            if (initialValuesIterator.get().hasNext()) {
-                                final ValueBox box = initialValuesIterator.get().next();
-                                areaImpl.matrix.get(y).add(Optional.of(box));
-                                box.setParent(areaImpl);
-                                box.setRelativePosition(areaImpl.getCellRelativePosition(x, y));
-                            } else {
-                                areaImpl.matrix.get(y).add(Optional.empty());
-                            }
+                        if (initialValuesIterator.isPresent() && initialValuesIterator.get().hasNext()) {
+                            final ValueBox box = initialValuesIterator.get().next();
+                            areaImpl.matrix.get(y).add(Optional.of(box));
+                            box.setParent(areaImpl);
+                            box.setRelativePosition(areaImpl.getCellRelativePosition(x, y));
                         } else {
                             areaImpl.matrix.get(y).add(Optional.empty());
                         }
