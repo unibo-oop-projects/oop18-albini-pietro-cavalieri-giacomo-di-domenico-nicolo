@@ -33,7 +33,8 @@ public final class RoomImpl implements Room {
     private Optional<MemoryArea> memoryArea;
     private final Player player;
 
-    private RoomImpl(final List<ValueBox> input, final int memoryAreaWidth, final int memoryAreaHeight) {
+    private RoomImpl(final List<ValueBox> input, final int memoryAreaWidth, final int memoryAreaHeight,
+            final List<ValueBox> values) {
         final ResolutionManager res = ResolutionManagerImpl.getInstance();
         final Textures textures = res.getCurrentAspectRatio().getTextures();
         final Texture floor = textures.getTexture(Textures.FLOOR).scaled();
@@ -59,6 +60,7 @@ public final class RoomImpl implements Room {
             final Vector2 memoryAreaPosition = floor.getFrom().add(floor.getWidth() / 2, floor.getWidth() / 2);
             this.memoryArea = Optional.of(new MemoryAreaImpl.Builder().position(memoryAreaPosition)
                                                                       .size(memoryAreaHeight, memoryAreaWidth)
+                                                                      .initialValues(Objects.requireNonNull(values))
                                                                       .build());
         } else {
             this.memoryArea = Optional.empty();
@@ -94,11 +96,13 @@ public final class RoomImpl implements Room {
         private int memoryAreaWidth;
         private int memoryAreaHeight;
         private final List<ValueBox> initialInput;
+        private final List<ValueBox> memoryAreaValues;
 
         public Builder() {
             this.memoryAreaWidth = 0;
             this.memoryAreaHeight = 0;
             this.initialInput = new ArrayList<>();
+            this.memoryAreaValues = new ArrayList<>();
         }
 
         @Override
@@ -121,12 +125,19 @@ public final class RoomImpl implements Room {
         }
 
         @Override
+        public RoomBuilder memoryArea(final int width, final int height, final List<ValueBox> values) {
+            memoryArea(width, height);
+            this.memoryAreaValues.addAll(values);
+            return this;
+        }
+
+        @Override
         public Room build() {
             // Perform sanity checks on memory area width and height
             Checks.require(this.memoryAreaWidth >= 0 && this.memoryAreaHeight >= 0, IllegalArgumentException.class,
                     "Memory area can't be negative");
             Checks.require(this.initialInput.size() > 0, IllegalArgumentException.class, "Input can't be empty");
-            return new RoomImpl(this.initialInput, this.memoryAreaWidth, this.memoryAreaHeight);
+            return new RoomImpl(this.initialInput, this.memoryAreaWidth, this.memoryAreaHeight, this.memoryAreaValues);
         }
     }
 }

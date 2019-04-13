@@ -1,6 +1,9 @@
 package todo.entities.level;
 
+import java.util.List;
 import java.util.Optional;
+
+import com.badlogic.gdx.math.Vector2;
 
 import todo.entities.Entity;
 
@@ -43,6 +46,11 @@ public interface MemoryArea extends Entity {
     Optional<ValueBox> getValueBox(int index);
 
     /**
+     * @return the value boxes in the memory area
+     */
+    List<ValueBox> getValueBoxes();
+
+    /**
      * Set the specified cell to the specified {@link ValueBox}.
      *
      * @param x is the X coordinate of the cell, with 0 on the left
@@ -74,7 +82,25 @@ public interface MemoryArea extends Entity {
      * Empty the specified cell.
      *
      * @param index is the index of the cell, where 0 is on the top-left corner and
-     *            numbers go left to right, top to bottom.
+     *            numbers go left to right, top to bottom
      */
     void removeValueBox(int index);
+
+    /**
+     * Get the position of the specified cell.
+     *
+     * @param x is the X coordinate of the cell, with 0 on the left
+     * @param y is the Y coordinate of the cell, with 0 on the top
+     * @return the position of the cell
+     */
+    Vector2 getCellPosition(int x, int y);
+
+    /**
+     * Get the position of the specified cell.
+     *
+     * @param index is the index of the cell, where 0 is on the top-left corner and
+     *            numbers go left to right, top to bottom
+     * @return the position of the cell
+     */
+    Vector2 getCellPosition(int index);
 }
