@@ -12,6 +12,7 @@ import java.util.stream.Collectors;
 
 import org.junit.Test;
 
+import todo.controller.clipboard.SystemClipboard;
 import todo.controller.program.Program;
 import todo.controller.program.ProgramImpl;
 import todo.vm.instructions.Decr;
@@ -65,7 +66,8 @@ public class SaveManagerTest extends AbstractFileSavingTest {
 
     private Program createSimpleProgram(final List<Instruction> instructionList) {
         return new ProgramImpl(instructionList,
-                instructionList.stream().map(Instruction::getClass).collect(Collectors.toSet()));
+                instructionList.stream().map(Instruction::getClass).collect(Collectors.toSet()),
+                SystemClipboard.getInstance());
     }
 
 }
