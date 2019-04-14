@@ -7,12 +7,14 @@ import java.util.NoSuchElementException;
 
 import org.junit.Test;
 
+import todo.controller.program.DummyClipboard;
+
 public class ControllerTest {
     private final static String LEVEL_TITLE = "Mail Room";
     private final Controller controller;
 
     public ControllerTest() throws IOException {
-        this.controller = new ControllerImpl();
+        this.controller = new ControllerImpl(new DummyClipboard());
     }
 
     @Test

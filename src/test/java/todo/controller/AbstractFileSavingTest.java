@@ -6,6 +6,7 @@ import java.io.IOException;
 import org.junit.After;
 import org.junit.Before;
 
+import todo.controller.program.DummyClipboard;
 import todo.controller.program.Program;
 import todo.level.Level;
 import todo.level.LevelsStorageImpl;
@@ -28,7 +29,7 @@ public abstract class AbstractFileSavingTest {
 
     @Before
     public final void prepareTest() {
-        this.backupProgram = SaveManager.loadProgram(this.level);
+        this.backupProgram = SaveManager.loadProgram(this.level, new DummyClipboard());
         new File(this.savingFile).delete();
         onBefore();
     }

@@ -11,6 +11,7 @@ import java.util.stream.IntStream;
 
 import org.junit.Test;
 
+import todo.controller.program.DummyClipboard;
 import todo.controller.program.Program;
 import todo.events.ExecutionErrorEvent;
 import todo.vm.ActionKind;
@@ -26,7 +27,7 @@ public class ExecutionControllerTest extends AbstractFileSavingTest {
 
     public ExecutionControllerTest() throws IOException {
         super(LEVEL_TITLE);
-        this.levelController = new ControllerImpl().loadLevel(LEVEL_TITLE);
+        this.levelController = new ControllerImpl(new DummyClipboard()).loadLevel(LEVEL_TITLE);
         this.errors = new ArrayList<>();
         this.levelController.getEventManager().listen(ExecutionErrorEvent.class, e -> this.errors.add(e.getMessage()));
     }
