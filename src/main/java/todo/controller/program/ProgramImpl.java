@@ -147,7 +147,7 @@ public class ProgramImpl implements Program {
             } catch (final ParserException e) {
                 this.eventManager.dispatch(new ParsingErrorEvent());
             }
-            if (!toPaste.isEmpty() && areAllInstructionsAllowed(toPaste)) {
+            if (!toPaste.isEmpty() && areAllInstructionsAllowed(toPaste) && !this.instructions.equals(toPaste)) {
                 addNewCommand(new ReplaceAllCommand(this.instructions, toPaste));
             }
         }
