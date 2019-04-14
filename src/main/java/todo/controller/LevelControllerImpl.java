@@ -25,7 +25,7 @@ public class LevelControllerImpl implements LevelController {
     LevelControllerImpl(final Level level, final ClipboardProvider clipboard) {
         this.eventManager = new EventManagerImpl();
         this.level = Objects.requireNonNull(level);
-        this.program = SaveManager.loadProgram(level, Objects.requireNonNull(clipboard));
+        this.program = SaveManager.loadProgram(this, Objects.requireNonNull(clipboard));
         this.currentInput = this.level.getInput();
 
         this.eventManager.listen(ExecutionErrorEvent.class, e -> this.currentInput = this.level.getInput());
@@ -55,7 +55,7 @@ public class LevelControllerImpl implements LevelController {
 
     @Override
     public ExecutionController start() {
-        SaveManager.saveProgram(this.program, this.level);
+        SaveManager.saveProgram(this.program, this);
         return new ExecutionControllerImpl(this, this.level);
     }
 

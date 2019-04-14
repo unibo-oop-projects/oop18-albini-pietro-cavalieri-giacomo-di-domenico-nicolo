@@ -42,17 +42,17 @@ public class SaveManager {
      * @param programToSave the {@link Program} that has to be saved permanently
      * @param level the {@link Level} to which the {@link Program} is associated
      */
-    public static void saveProgram(final Program programToSave, final Level level) {
+    public static void saveProgram(final Program programToSave, final LevelController levelController) {
         // If the program passed would not be allowed by the level it is not saved
-        if (!areAllInstructionsAllowed(programToSave.getInstructions(), level)) {
+        if (!areAllInstructionsAllowed(programToSave.getInstructions(), levelController)) {
             return;
         }
 
         final Printer printer = new PrinterImpl();
         programToSave.getInstructions().stream().map(instr -> (PrintableInstruction) instr).forEach(printer::add);
 
-        try (final BufferedWriter writer = new BufferedWriter(
-                new FileWriter(SAVE_DIRECTORY + System.getProperty("file.separator") + level.getTitle()))) {
+        try (final BufferedWriter writer = new BufferedWriter(new FileWriter(
+                SAVE_DIRECTORY + System.getProperty("file.separator") + levelController.getLevelTitle()))) {
             writer.write(printer.generate());
         } catch (final IOException e) {
             // If an exception occurs the level will not be saved
@@ -74,24 +74,30 @@ public class SaveManager {
      * @return the {@link Program} associated with the level, it will be empty if
      *         there is none saved
      */
-    public static Program loadProgram(final Level level, final ClipboardProvider clipboard) {
+    public static Program loadProgram(final LevelController levelController, final ClipboardProvider clipboard) {
         final List<String> lines = new ArrayList<>();
         try {
-            lines.addAll(Files.readAllLines(
-                    new File(SAVE_DIRECTORY + System.getProperty("file.separator") + level.getTitle()).toPath()));
+            lines.addAll(Files.readAllLines(new File(
+                    SAVE_DIRECTORY + System.getProperty("file.separator") + levelController.getLevelTitle()).toPath()));
         } catch (final IOException e) {
             // If an exception occurs it return an empty Program
-            new ProgramImpl(level.getAllowedInstructions(), clipboard);
+            new ProgramImpl(levelController.getLevelAllowedInstructions(), clipboard,
+                    levelController.getEventManager());
         }
         final List<Instruction> instructions = new ParserImpl().parse(lines.stream().collect(Collectors.joining("\n")));
         // If the program contains any instruction that is not allowed by the level it
         // will not be loaded
-        return areAllInstructionsAllowed(instructions, level)
-                ? new ProgramImpl(instructions, level.getAllowedInstructions(), clipboard)
-                : new ProgramImpl(level.getAllowedInstructions(), clipboard);
+        return areAllInstructionsAllowed(instructions, levelController)
+                ? new ProgramImpl(instructions, levelController.getLevelAllowedInstructions(), clipboard,
+                        levelController.getEventManager())
+                : new ProgramImpl(levelController.getLevelAllowedInstructions(), clipboard,
+                        levelController.getEventManager());
     }
 
-    private static boolean areAllInstructionsAllowed(final List<Instruction> instructions, final Level level) {
-        return !instructions.stream().anyMatch(instr -> !level.getAllowedInstructions().contains(instr.getClass()));
+    private static boolean areAllInstructionsAllowed(final List<Instruction> instructions,
+            final LevelController levelController) {
+        return !instructions.stream()
+                            .anyMatch(
+                                    instr -> !levelController.getLevelAllowedInstructions().contains(instr.getClass()));
     }
 }

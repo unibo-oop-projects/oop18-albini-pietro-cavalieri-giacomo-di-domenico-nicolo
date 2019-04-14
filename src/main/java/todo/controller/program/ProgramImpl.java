@@ -11,6 +11,8 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import todo.controller.clipboard.ClipboardProvider;
+import todo.events.EventManager;
+import todo.events.ParsingErrorEvent;
 import todo.utils.Checks;
 import todo.vm.instructions.Instruction;
 import todo.vm.parser.ParserException;
@@ -31,19 +33,23 @@ public class ProgramImpl implements Program {
     private final List<ProgramCommand> commandsHistory;
     private final List<Instruction> instructions;
     private final ClipboardProvider clipboard;
+    private final EventManager eventManager;
     private int historyPosition;
 
-    public ProgramImpl(final Set<Class<? extends Instruction>> allowedInstructions, final ClipboardProvider clipboard) {
+    public ProgramImpl(final Set<Class<? extends Instruction>> allowedInstructions, final ClipboardProvider clipboard,
+            final EventManager eventManager) {
         this.allowedInstructions = new LinkedHashSet<>(Objects.requireNonNull(allowedInstructions));
         this.commandsHistory = new ArrayList<>();
         this.instructions = new ArrayList<>();
         this.clipboard = Objects.requireNonNull(clipboard);
+        this.eventManager = Objects.requireNonNull(eventManager);
         this.historyPosition = 0;
     }
 
     public ProgramImpl(final List<Instruction> instructions,
-            final Set<Class<? extends Instruction>> allowedInstructions, final ClipboardProvider clipboard) {
-        this(allowedInstructions, clipboard);
+            final Set<Class<? extends Instruction>> allowedInstructions, final ClipboardProvider clipboard,
+            final EventManager eventManager) {
+        this(allowedInstructions, clipboard, eventManager);
         if (areAllInstructionsAllowed(instructions)) {
             this.instructions.addAll(instructions);
         }
@@ -139,7 +145,7 @@ public class ProgramImpl implements Program {
             try {
                 toPaste.addAll(new ParserImpl().parse(clipboardContent.get()));
             } catch (final ParserException e) {
-                // In case the string in the clipboard is not a correct program it does nothing
+                this.eventManager.dispatch(new ParsingErrorEvent());
             }
             if (!toPaste.isEmpty() && areAllInstructionsAllowed(toPaste)) {
                 addNewCommand(new ReplaceAllCommand(this.instructions, toPaste));
