@@ -10,6 +10,7 @@ import java.util.List;
 
 import org.junit.Test;
 
+import todo.controller.program.DummyClipboard;
 import todo.controller.program.Program;
 import todo.events.ExecutionErrorEvent;
 import todo.events.PathologicalInputEvent;
@@ -32,7 +33,7 @@ public class SimpleLevelTest extends AbstractFileSavingTest {
         super(LEVEL_TITLE);
         this.errorsLog = new ArrayList<>();
         this.successLog = new ArrayList<>();
-        this.controller = new ControllerImpl().loadLevel(LEVEL_TITLE);
+        this.controller = new ControllerImpl(new DummyClipboard()).loadLevel(LEVEL_TITLE);
         this.controller.getEventManager().listen(ExecutionErrorEvent.class, e -> this.errorsLog.add(e.getMessage()));
         this.controller.getEventManager().listen(PathologicalInputEvent.class, e -> this.errorsLog.add(e.getMessage()));
         this.controller.getEventManager().listen(WrongOutputEvent.class, e -> this.errorsLog.add(e.getMessage()));

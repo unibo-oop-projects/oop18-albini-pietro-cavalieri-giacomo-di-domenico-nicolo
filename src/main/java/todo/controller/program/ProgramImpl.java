@@ -6,11 +6,20 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import todo.controller.clipboard.ClipboardProvider;
+import todo.events.EventManager;
+import todo.events.ParsingErrorEvent;
 import todo.utils.Checks;
 import todo.vm.instructions.Instruction;
+import todo.vm.parser.ParserException;
+import todo.vm.parser.ParserImpl;
+import todo.vm.printer.PrintableInstruction;
+import todo.vm.printer.Printer;
+import todo.vm.printer.PrinterImpl;
 
 /**
  * This class represents the program being built by the user, that is a sequence
@@ -23,19 +32,25 @@ public class ProgramImpl implements Program {
     private final Set<Class<? extends Instruction>> allowedInstructions;
     private final List<ProgramCommand> commandsHistory;
     private final List<Instruction> instructions;
+    private final ClipboardProvider clipboard;
+    private final EventManager eventManager;
     private int historyPosition;
 
-    public ProgramImpl(final Set<Class<? extends Instruction>> allowedInstructions) {
+    public ProgramImpl(final Set<Class<? extends Instruction>> allowedInstructions, final ClipboardProvider clipboard,
+            final EventManager eventManager) {
         this.allowedInstructions = new LinkedHashSet<>(Objects.requireNonNull(allowedInstructions));
         this.commandsHistory = new ArrayList<>();
         this.instructions = new ArrayList<>();
+        this.clipboard = Objects.requireNonNull(clipboard);
+        this.eventManager = Objects.requireNonNull(eventManager);
         this.historyPosition = 0;
     }
 
     public ProgramImpl(final List<Instruction> instructions,
-            final Set<Class<? extends Instruction>> allowedInstructions) {
-        this(allowedInstructions);
-        if (instructions.stream().allMatch(instr -> this.allowedInstructions.contains(instr.getClass()))) {
+            final Set<Class<? extends Instruction>> allowedInstructions, final ClipboardProvider clipboard,
+            final EventManager eventManager) {
+        this(allowedInstructions, clipboard, eventManager);
+        if (areAllInstructionsAllowed(instructions)) {
             this.instructions.addAll(instructions);
         }
     }
@@ -113,6 +128,31 @@ public class ProgramImpl implements Program {
         this.historyPosition++;
     }
 
+    @Override
+    public void copy() {
+        if (!this.instructions.isEmpty()) {
+            final Printer printer = new PrinterImpl();
+            this.instructions.stream().map(instr -> (PrintableInstruction) instr).forEach(printer::add);
+            this.clipboard.set(printer.generate());
+        }
+    }
+
+    @Override
+    public void paste() {
+        final List<Instruction> toPaste = new ArrayList<>();
+        final Optional<String> clipboardContent = this.clipboard.get();
+        if (clipboardContent.isPresent()) {
+            try {
+                toPaste.addAll(new ParserImpl().parse(clipboardContent.get()));
+            } catch (final ParserException e) {
+                this.eventManager.dispatch(new ParsingErrorEvent());
+            }
+            if (!toPaste.isEmpty() && areAllInstructionsAllowed(toPaste)) {
+                addNewCommand(new ReplaceAllCommand(this.instructions, toPaste));
+            }
+        }
+    }
+
     private void addNewCommand(final ProgramCommand command) {
         if (canRedo()) {
             this.commandsHistory.subList(this.historyPosition, this.commandsHistory.size()).clear();
@@ -124,6 +164,10 @@ public class ProgramImpl implements Program {
         command.execute();
         this.commandsHistory.add(command);
         this.historyPosition++;
+    }
+
+    private boolean areAllInstructionsAllowed(final List<Instruction> instructions) {
+        return instructions.stream().allMatch(instr -> this.allowedInstructions.contains(instr.getClass()));
     }
 
     @Override

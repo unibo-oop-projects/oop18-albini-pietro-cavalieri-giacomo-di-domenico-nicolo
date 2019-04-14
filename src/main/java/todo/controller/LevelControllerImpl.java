@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
+import todo.controller.clipboard.ClipboardProvider;
 import todo.controller.program.Program;
 import todo.events.EventManager;
 import todo.events.EventManagerImpl;
@@ -21,10 +22,10 @@ public class LevelControllerImpl implements LevelController {
     private final Level level;
     private List<Value> currentInput;
 
-    LevelControllerImpl(final Level level) {
+    LevelControllerImpl(final Level level, final ClipboardProvider clipboard) {
         this.eventManager = new EventManagerImpl();
         this.level = Objects.requireNonNull(level);
-        this.program = SaveManager.loadProgram(level);
+        this.program = SaveManager.loadProgram(this, Objects.requireNonNull(clipboard));
         this.currentInput = this.level.getInput();
 
         this.eventManager.listen(ExecutionErrorEvent.class, e -> this.currentInput = this.level.getInput());
@@ -54,7 +55,7 @@ public class LevelControllerImpl implements LevelController {
 
     @Override
     public ExecutionController start() {
-        SaveManager.saveProgram(this.program, this.level);
+        SaveManager.saveProgram(this.program, this);
         return new ExecutionControllerImpl(this, this.level);
     }
 

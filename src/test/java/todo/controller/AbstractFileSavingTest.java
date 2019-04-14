@@ -2,13 +2,16 @@ package todo.controller;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.List;
+import java.util.stream.Collectors;
 
 import org.junit.After;
 import org.junit.Before;
 
+import todo.controller.program.DummyClipboard;
 import todo.controller.program.Program;
-import todo.level.Level;
-import todo.level.LevelsStorageImpl;
+import todo.controller.program.ProgramImpl;
+import todo.vm.instructions.Instruction;
 
 /**
  * Abstract class extended by any test that involves any action that would save
@@ -18,17 +21,17 @@ public abstract class AbstractFileSavingTest {
     protected final static String SAVE_DIRECTORY = System.getProperty("user.home")
             + System.getProperty("file.separator") + ".todo";
     protected final String savingFile;
-    protected final Level level;
+    protected final LevelController levelController;
     private Program backupProgram;
 
     public AbstractFileSavingTest(final String levelTitle) throws IOException {
-        this.level = new LevelsStorageImpl().getLevel(levelTitle);
+        this.levelController = new ControllerImpl(new DummyClipboard()).loadLevel(levelTitle);
         this.savingFile = SAVE_DIRECTORY + System.getProperty("file.separator") + levelTitle;
     }
 
     @Before
     public final void prepareTest() {
-        this.backupProgram = SaveManager.loadProgram(this.level);
+        this.backupProgram = SaveManager.loadProgram(this.levelController, new DummyClipboard());
         new File(this.savingFile).delete();
         onBefore();
     }
@@ -39,11 +42,18 @@ public abstract class AbstractFileSavingTest {
 
     @After
     public final void restoreProgram() {
-        SaveManager.saveProgram(this.backupProgram, this.level);
+        SaveManager.saveProgram(this.backupProgram, this.levelController);
         onAfter();
     }
 
     protected void onAfter() {
 
     }
+
+    protected Program createSimpleProgram(final List<Instruction> instructionList) {
+        return new ProgramImpl(instructionList,
+                instructionList.stream().map(Instruction::getClass).collect(Collectors.toSet()), new DummyClipboard(),
+                this.levelController.getEventManager());
+    }
+
 }

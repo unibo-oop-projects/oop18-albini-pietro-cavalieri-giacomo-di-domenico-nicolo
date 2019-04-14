@@ -5,6 +5,7 @@ import java.util.Objects;
 
 import todo.controller.ControllerImpl;
 import todo.controller.LevelController;
+import todo.controller.clipboard.SystemClipboard;
 import todo.controller.program.Program;
 import todo.screens.RoomScreen;
 import todo.screens.RoomScreenImpl;
@@ -18,7 +19,7 @@ public class RoomControllerImpl implements RoomController {
 
     public RoomControllerImpl() {
         try {
-            this.lvl = new ControllerImpl().loadLevel("Zero Terminated Sum");
+            this.lvl = new ControllerImpl(SystemClipboard.getInstance()).loadLevel("Zero Terminated Sum");
         } catch (final IOException e) {
             return;
         }

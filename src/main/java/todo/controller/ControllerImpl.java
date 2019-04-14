@@ -2,27 +2,31 @@ package todo.controller;
 
 import java.io.IOException;
 import java.util.Collections;
+import java.util.Objects;
 import java.util.Set;
 
+import todo.controller.clipboard.ClipboardProvider;
 import todo.level.Level;
 import todo.level.LevelsStorage;
 import todo.level.LevelsStorageImpl;
 import todo.utils.Checks;
 
 public class ControllerImpl implements Controller {
-    private final static float MINIMUM_SPEED = (float) 0.1;
-    private final static float MAXIMUM_SPEED = (float) 1.0;
+    private final static float MINIMUM_SPEED = 0.1f;
+    private final static float MAXIMUM_SPEED = 1.0f;
+    private final ClipboardProvider clipboard;
     private final LevelsStorage levels;
     private float gameSpeed;
 
-    public ControllerImpl() throws IOException {
-        this.gameSpeed = MINIMUM_SPEED;
+    public ControllerImpl(final ClipboardProvider clipboard) throws IOException {
+        this.clipboard = Objects.requireNonNull(clipboard);
         this.levels = new LevelsStorageImpl();
+        this.gameSpeed = MINIMUM_SPEED;
     }
 
     @Override
     public LevelController loadLevel(final String levelName) {
-        return new LevelControllerImpl(this.levels.getLevel(levelName));
+        return new LevelControllerImpl(this.levels.getLevel(levelName), this.clipboard);
     }
 
     @Override

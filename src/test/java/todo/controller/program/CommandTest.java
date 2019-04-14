@@ -80,6 +80,12 @@ public class CommandTest {
         testSingleCommand(new ClearCommand(this.testInstructions), Collections.emptyList());
     }
 
+    @Test
+    public void testReplaceAll() {
+        testSingleCommand(new ReplaceAllCommand(this.testInstructions, Arrays.asList(new Input())),
+                Arrays.asList(new Input()));
+    }
+
     @Test(expected = IllegalStateException.class)
     public void testWrongExecute() {
         final ProgramCommand add = new AddCommand(this.testInstructions, 0, new Input());

@@ -2,15 +2,21 @@ package todo.controller.program;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.NoSuchElementException;
+import java.util.function.Consumer;
 
 import org.junit.Before;
 import org.junit.Test;
 
+import todo.controller.clipboard.ClipboardProvider;
+import todo.events.Event;
+import todo.events.EventManager;
+import todo.events.ParsingErrorEvent;
 import todo.vm.instructions.Add;
 import todo.vm.instructions.Decr;
 import todo.vm.instructions.Input;
@@ -19,12 +25,14 @@ import todo.vm.instructions.Output;
 
 public class ProgramTest {
     private final static List<Instruction> BASE_INSTRUCTIONS = Arrays.asList(new Input(), new Output());
+    private final static ClipboardProvider CLIPBOARD = new DummyClipboard();
     private Program program;
 
     @Before
     public void prepareProgram() {
         this.program = new ProgramImpl(BASE_INSTRUCTIONS,
-                new LinkedHashSet<>(Arrays.asList(Input.class, Output.class, Decr.class)));
+                new LinkedHashSet<>(Arrays.asList(Input.class, Output.class, Decr.class)), CLIPBOARD,
+                new DummyEventManager());
     }
 
     @Test
@@ -72,6 +80,31 @@ public class ProgramTest {
     public void testClear() {
         this.program.clear();
         assertTrue(this.program.getInstructions().isEmpty());
+    }
+
+    @Test
+    public void testCopy() {
+        this.program.copy();
+        assertEquals("input\noutput\n", CLIPBOARD.get().get());
+    }
+
+    @Test
+    public void testPaste() {
+        this.program.copy();
+        this.program.clear();
+        this.program.paste();
+        assertEquals(this.program.getInstructions(), BASE_INSTRUCTIONS);
+        this.program.undo();
+        assertTrue(this.program.getInstructions().isEmpty());
+        this.program.redo();
+        assertEquals(this.program.getInstructions(), BASE_INSTRUCTIONS);
+    }
+
+    @Test
+    public void testWrongPaste() {
+        CLIPBOARD.set("errore");
+        this.program.paste();
+        assertEquals(this.program.getInstructions(), BASE_INSTRUCTIONS);
     }
 
     @Test
@@ -152,6 +185,13 @@ public class ProgramTest {
         this.program.redo();
     }
 
+    @Test(expected = IllegalStateException.class)
+    public void testWrongPasteWithUndo() {
+        CLIPBOARD.set("errore");
+        this.program.paste();
+        this.program.undo();
+    }
+
     @Test(expected = NullPointerException.class)
     public void testNullAdd() {
         this.program.add(0, null);
@@ -180,5 +220,19 @@ public class ProgramTest {
     @Test(expected = IndexOutOfBoundsException.class)
     public void testOutOfBoundRemove() {
         this.program.remove(-1);
+    }
+
+    private class DummyEventManager implements EventManager {
+        @Override
+        public <T extends Event> void listen(final Class<T> type, final Consumer<T> handler) {
+            // Does nothing.
+        }
+
+        @Override
+        public <T extends Event> void dispatch(final T event) {
+            if (!event.getClass().equals(ParsingErrorEvent.class)) {
+                fail();
+            }
+        }
     }
 }
