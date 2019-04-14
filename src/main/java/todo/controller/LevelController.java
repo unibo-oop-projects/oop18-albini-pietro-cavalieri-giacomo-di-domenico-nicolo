@@ -24,6 +24,16 @@ public interface LevelController {
     List<Value> getLevelMemoryAddresses();
 
     /**
+     * @return the level's memory area width
+     */
+    int getLevelMemoryAreaWidth();
+
+    /**
+     * @return the level's memory area height
+     */
+    int getLevelMemoryAreaHeight();
+
+    /**
      * @return the level's allowed instructions
      */
     Set<Class<? extends Instruction>> getLevelAllowedInstructions();
