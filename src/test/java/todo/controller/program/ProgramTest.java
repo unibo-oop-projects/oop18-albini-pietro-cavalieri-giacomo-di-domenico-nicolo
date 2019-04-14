@@ -2,16 +2,21 @@ package todo.controller.program;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.NoSuchElementException;
+import java.util.function.Consumer;
 
 import org.junit.Before;
 import org.junit.Test;
 
 import todo.controller.clipboard.ClipboardProvider;
+import todo.events.Event;
+import todo.events.EventManager;
+import todo.events.ParsingErrorEvent;
 import todo.vm.instructions.Add;
 import todo.vm.instructions.Decr;
 import todo.vm.instructions.Input;
@@ -26,7 +31,8 @@ public class ProgramTest {
     @Before
     public void prepareProgram() {
         this.program = new ProgramImpl(BASE_INSTRUCTIONS,
-                new LinkedHashSet<>(Arrays.asList(Input.class, Output.class, Decr.class)), CLIPBOARD);
+                new LinkedHashSet<>(Arrays.asList(Input.class, Output.class, Decr.class)), CLIPBOARD,
+                new DummyEventManager());
     }
 
     @Test
@@ -214,5 +220,19 @@ public class ProgramTest {
     @Test(expected = IndexOutOfBoundsException.class)
     public void testOutOfBoundRemove() {
         this.program.remove(-1);
+    }
+
+    private class DummyEventManager implements EventManager {
+        @Override
+        public <T extends Event> void listen(final Class<T> type, final Consumer<T> handler) {
+            // Does nothing.
+        }
+
+        @Override
+        public <T extends Event> void dispatch(final T event) {
+            if (!event.getClass().equals(ParsingErrorEvent.class)) {
+                fail();
+            }
+        }
     }
 }
