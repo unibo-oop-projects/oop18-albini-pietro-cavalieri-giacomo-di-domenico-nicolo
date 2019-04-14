@@ -36,7 +36,10 @@ public class RoomControllerImpl implements RoomController {
                                                                 .map(val -> new ValueBoxImpl.Builder().value(val)
                                                                                                       .build())
                                                                 .collect(Collectors.toList());
-        this.room = new RoomImpl.Builder().initialInput(initialInput).memoryArea(1, 1).build();
+        this.room = new RoomImpl.Builder().initialInput(initialInput)
+                                          .memoryArea(this.levelController.getLevelMemoryAreaWidth(),
+                                                  this.levelController.getLevelMemoryAreaHeight())
+                                          .build();
         this.roomScreen = new RoomScreenImpl(this);
         refreshScreen();
     }
@@ -102,13 +105,12 @@ public class RoomControllerImpl implements RoomController {
 
     @Override
     public void onCopy() {
-        // TODO Auto-generated method stub
-        refreshScreen();
+        this.levelController.getProgram().copy();
     }
 
     @Override
     public void onPaste() {
-        // TODO Auto-generated method stub
+        this.levelController.getProgram().paste();
         refreshScreen();
     }
 
