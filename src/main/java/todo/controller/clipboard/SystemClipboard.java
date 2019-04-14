@@ -9,6 +9,11 @@ import java.io.IOException;
 import java.util.Objects;
 import java.util.Optional;
 
+/**
+ * This class is a {@link ClipboardProvider} that allows to interact with the
+ * system clipboard allowing to copy and paste strings to/from the current
+ * application.
+ */
 public class SystemClipboard implements ClipboardProvider {
     private static final SystemClipboard SINGLETON = new SystemClipboard();
 
