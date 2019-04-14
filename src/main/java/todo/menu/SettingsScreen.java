@@ -31,7 +31,7 @@ public class SettingsScreen implements StageScreen {
 
     public SettingsScreen(final MenuObserver observer) {
         Objects.requireNonNull(observer);
-        this.stage = new Stage();
+        this.stage = new Stage(ResolutionManagerImpl.getInstance().getCurrentViewport());
 
         final Table mainTable = new Table();
 
@@ -126,6 +126,7 @@ public class SettingsScreen implements StageScreen {
 
     @Override
     public void resize(final int width, final int height) {
+        this.stage.setViewport(ResolutionManagerImpl.getInstance().getCurrentViewport());
         this.stage.getViewport().update(width, height, true);
     }
 

@@ -20,6 +20,7 @@ import todo.drawables.level.ui.ProgramUI;
 import todo.drawables.level.ui.ProgramUIImpl;
 import todo.drawables.level.ui.playback.PlaybackControls;
 import todo.drawables.level.ui.playback.PlaybackControlsImpl;
+import todo.drawables.screens.ResolutionManagerImpl;
 import todo.entities.Entity;
 import todo.rooms.RoomController;
 
@@ -40,7 +41,7 @@ public class RoomScreenImpl implements RoomScreen {
         this.drawables = new TreeMap<>();
         this.entitiesToDrawables = new HashMap<>();
         // Create the UI
-        this.stage = new Stage();
+        this.stage = new Stage(ResolutionManagerImpl.getInstance().getCurrentViewport());
         Gdx.input.setInputProcessor(this.stage);
         this.programUI = new ProgramUIImpl(roomController, this.stage);
         this.playbackControls = new PlaybackControlsImpl(roomController, this.stage);
@@ -68,6 +69,7 @@ public class RoomScreenImpl implements RoomScreen {
 
     @Override
     public void resize(final int width, final int height) {
+        this.stage.setViewport(ResolutionManagerImpl.getInstance().getCurrentViewport());
         this.stage.getViewport().update(width, height);
     }
 

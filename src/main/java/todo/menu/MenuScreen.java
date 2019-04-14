@@ -18,6 +18,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.Align;
 
+import todo.drawables.screens.ResolutionManagerImpl;
 import todo.launcher.LauncherOptions;
 import todo.level.Level;
 import todo.utils.UIConstants;
@@ -27,7 +28,7 @@ public class MenuScreen implements StageScreen {
 
     public MenuScreen(final MenuObserver observer, final Set<Level> levels) {
         Objects.requireNonNull(observer);
-        this.stage = new Stage();
+        this.stage = new Stage(ResolutionManagerImpl.getInstance().getCurrentViewport());
 
         final Table mainTable = new Table();
         final Skin skin = new Skin();
@@ -98,7 +99,8 @@ public class MenuScreen implements StageScreen {
 
     @Override
     public void resize(final int width, final int height) {
-        this.stage.getViewport().update(width, height);
+        this.stage.setViewport(ResolutionManagerImpl.getInstance().getCurrentViewport());
+        this.stage.getViewport().update(width, height, true);
     }
 
     @Override
