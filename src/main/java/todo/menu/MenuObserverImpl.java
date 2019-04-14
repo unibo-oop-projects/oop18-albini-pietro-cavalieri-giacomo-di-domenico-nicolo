@@ -8,6 +8,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Graphics.DisplayMode;
 
 import todo.controller.ControllerImpl;
+import todo.controller.clipboard.SystemClipboard;
 import todo.drawables.screens.ResolutionManagerImpl;
 import todo.level.Level;
 import todo.rooms.RoomControllerImpl;
@@ -21,7 +22,7 @@ public class MenuObserverImpl implements MenuObserver {
         this.game = Objects.requireNonNull(game);
         this.settings = new SettingsScreen(this);
         try {
-            this.menu = new MenuScreen(this, new ControllerImpl().getAvailableLevels());
+            this.menu = new MenuScreen(this, new ControllerImpl(SystemClipboard.getInstance()).getAvailableLevels());
         } catch (final IOException e) {
             throw new IllegalStateException("There was an error uploading the levels");
         }

@@ -9,7 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import todo.controller.clipboard.SystemClipboard;
+import todo.controller.clipboard.ClipboardProvider;
 import todo.controller.program.Program;
 import todo.controller.program.ProgramImpl;
 import todo.level.Level;
@@ -69,24 +69,26 @@ public class SaveManager {
      *
      * @param level the {@link Level} whose {@link Program} has to be retrieved (if
      *            any)
+     * @param clipboard the {@link ClipboardProvider} that will be used by the
+     *            loaded {@link Level}
      * @return the {@link Program} associated with the level, it will be empty if
      *         there is none saved
      */
-    public static Program loadProgram(final Level level) {
+    public static Program loadProgram(final Level level, final ClipboardProvider clipboard) {
         final List<String> lines = new ArrayList<>();
         try {
             lines.addAll(Files.readAllLines(
                     new File(SAVE_DIRECTORY + System.getProperty("file.separator") + level.getTitle()).toPath()));
         } catch (final IOException e) {
             // If an exception occurs it return an empty Program
-            new ProgramImpl(level.getAllowedInstructions(), SystemClipboard.getInstance());
+            new ProgramImpl(level.getAllowedInstructions(), clipboard);
         }
         final List<Instruction> instructions = new ParserImpl().parse(lines.stream().collect(Collectors.joining("\n")));
         // If the program contains any instruction that is not allowed by the level it
         // will not be loaded
         return areAllInstructionsAllowed(instructions, level)
-                ? new ProgramImpl(instructions, level.getAllowedInstructions(), SystemClipboard.getInstance())
-                : new ProgramImpl(level.getAllowedInstructions(), SystemClipboard.getInstance());
+                ? new ProgramImpl(instructions, level.getAllowedInstructions(), clipboard)
+                : new ProgramImpl(level.getAllowedInstructions(), clipboard);
     }
 
     private static boolean areAllInstructionsAllowed(final List<Instruction> instructions, final Level level) {

@@ -12,7 +12,7 @@ import java.util.stream.Collectors;
 
 import org.junit.Test;
 
-import todo.controller.clipboard.SystemClipboard;
+import todo.controller.program.DummyClipboard;
 import todo.controller.program.Program;
 import todo.controller.program.ProgramImpl;
 import todo.vm.instructions.Decr;
@@ -43,18 +43,18 @@ public class SaveManagerTest extends AbstractFileSavingTest {
         final Program finalProgram = createSimpleProgram(Arrays.asList(new Input()));
         SaveManager.saveProgram(finalProgram, this.level);
         assertTrue(new File(this.savingFile).exists());
-        assertEquals(finalProgram, SaveManager.loadProgram(this.level));
+        assertEquals(finalProgram, SaveManager.loadProgram(this.level, new DummyClipboard()));
     }
 
     @Test
     public void testLoad() {
         SaveManager.saveProgram(this.program, this.level);
-        assertEquals(this.program, SaveManager.loadProgram(this.level));
+        assertEquals(this.program, SaveManager.loadProgram(this.level, new DummyClipboard()));
     }
 
     @Test
     public void testLoadUnexistingFile() {
-        assertTrue(SaveManager.loadProgram(this.level).getInstructions().isEmpty());
+        assertTrue(SaveManager.loadProgram(this.level, new DummyClipboard()).getInstructions().isEmpty());
     }
 
     @Test
@@ -66,8 +66,7 @@ public class SaveManagerTest extends AbstractFileSavingTest {
 
     private Program createSimpleProgram(final List<Instruction> instructionList) {
         return new ProgramImpl(instructionList,
-                instructionList.stream().map(Instruction::getClass).collect(Collectors.toSet()),
-                SystemClipboard.getInstance());
+                instructionList.stream().map(Instruction::getClass).collect(Collectors.toSet()), new DummyClipboard());
     }
 
 }
