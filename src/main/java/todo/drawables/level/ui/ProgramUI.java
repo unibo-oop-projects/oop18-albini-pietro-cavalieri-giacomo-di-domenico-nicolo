@@ -3,8 +3,8 @@ package todo.drawables.level.ui;
 import java.util.List;
 
 import com.badlogic.gdx.scenes.scene2d.utils.DragAndDrop;
+import com.badlogic.gdx.utils.Disposable;
 
-import todo.utils.Disposable;
 import todo.vm.instructions.Instruction;
 
 /**

@@ -5,6 +5,7 @@ import java.util.Optional;
 import com.badlogic.gdx.math.Interpolation;
 import com.badlogic.gdx.math.Vector2;
 
+import todo.drawables.screens.ResolutionManagerImpl;
 import todo.entities.BaseEntity;
 import todo.entities.BaseTaskAcceptingEntity;
 import todo.entities.EntityVisitor;
@@ -18,17 +19,22 @@ import todo.entities.tasks.common.Vector2InterpolateTask;
  * This class represents a {@link Player} in the game.
  */
 public final class PlayerImpl extends BaseTaskAcceptingEntity<SequentialLoopableTaskManager> implements Player {
-
     private static final float DEFAULT_HEIGHT = 128f;
 
     private final QueuedLoopableTaskManager taskManager;
     private Optional<ValueBox> hand;
     private float height;
+    private final float valueBoxSize;
 
     private PlayerImpl() {
         super();
         this.taskManager = new QueuedLoopableTaskManager();
+        this.hand = Optional.empty();
         this.height = DEFAULT_HEIGHT;
+        this.valueBoxSize = ResolutionManagerImpl.getInstance()
+                                                 .getCurrentAspectRatio()
+                                                 .getManifest()
+                                                 .getScaledValueBoxSize();
     }
 
     @Override
@@ -49,6 +55,8 @@ public final class PlayerImpl extends BaseTaskAcceptingEntity<SequentialLoopable
     @Override
     public void setHand(final ValueBox valueBox) {
         this.hand = Optional.of(valueBox);
+        valueBox.setParent(this);
+        valueBox.setRelativePosition(new Vector2(0f, -this.valueBoxSize + getHeight()));
     }
 
     @Override

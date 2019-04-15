@@ -1,9 +1,16 @@
 package todo.entities.level;
 
+import java.util.Iterator;
+import java.util.List;
+import java.util.function.Consumer;
+import java.util.stream.Collectors;
+
+import com.badlogic.gdx.math.Interpolation;
 import com.badlogic.gdx.math.Vector2;
 
 import todo.entities.EntityVisitor;
 import todo.entities.level.builders.BaseBeltBuilder;
+import todo.entities.tasks.common.ListDeltaVector2InterpolateTask;
 
 /**
  * This class represents an implementation of the {@link OutputBelt} interface.
@@ -22,6 +29,21 @@ public final class OutputBeltImpl extends BaseBelt implements OutputBelt {
     @Override
     public void enqueue(final ValueBox valueBox) {
         super.getModifiableCollection().add(valueBox);
+        valueBox.setParent(this);
+        valueBox.setPosition(getEndPosition().cpy().add(getHorizontalBoxMargin(), 0f));
+        // Move every value box forward
+        final List<Vector2> from = super.getModifiableCollection().stream()
+                                                                  .map(vb -> vb.getRelativePosition())
+                                                                  .collect(Collectors.toList());
+        final Consumer<List<Vector2>> setter = list -> {
+            final Iterator<Vector2> interpolated = list.iterator();
+            final Iterator<ValueBox> toApply = super.getModifiableCollection().iterator();
+            while (toApply.hasNext() && interpolated.hasNext()) {
+                toApply.next().setRelativePosition(interpolated.next());
+            }
+        };
+        getLoopableTaskManager().add(new ListDeltaVector2InterpolateTask(from, new Vector2(0f, -getVerticalBoxMargin()),
+                setter, 1f, Interpolation.linear));
     }
 
     /**

@@ -1,14 +1,16 @@
 package todo;
 
+import java.io.IOException;
+
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Application;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3ApplicationConfiguration;
 
 public class App {
-    public static void main(final String[] args) {
+    public static void main(final String[] args) throws IOException {
         createApplication();
     }
 
-    private static Lwjgl3Application createApplication() {
+    private static Lwjgl3Application createApplication() throws IOException {
         return new Lwjgl3Application(new TodoGame(), getDefaultConfiguration());
     }
 

@@ -1,43 +1,49 @@
 package todo.rooms;
 
-import java.io.IOException;
+import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
-import todo.controller.ControllerImpl;
+import todo.controller.ExecutionController;
 import todo.controller.LevelController;
-import todo.controller.clipboard.SystemClipboard;
-import todo.controller.program.Program;
+import todo.entities.level.ValueBox;
+import todo.entities.level.ValueBoxImpl;
+import todo.entities.tasks.LoopableTaskManager;
+import todo.entities.tasks.QueuedLoopableTaskManager;
+import todo.rooms.tasks.StepTask;
+import todo.rooms.tasks.VmTask;
 import todo.screens.RoomScreen;
 import todo.screens.RoomScreenImpl;
+import todo.utils.Checks;
 import todo.vm.instructions.Instruction;
 
 public class RoomControllerImpl implements RoomController {
-    private LevelController lvl;
-    private Program program;
-    private RoomScreen roomScreen;
+    private final LoopableTaskManager taskManager;
+    private final LevelController levelController;
+    private final RoomScreen roomScreen;
+    private Room room;
+    private Optional<ExecutionController> execution;
     private boolean isPlaying;
 
-    public RoomControllerImpl() {
-        try {
-            this.lvl = new ControllerImpl(SystemClipboard.getInstance()).loadLevel("Zero Terminated Sum");
-        } catch (final IOException e) {
-            return;
-        }
+    public RoomControllerImpl(final LevelController levelController) {
+        this.levelController = Objects.requireNonNull(levelController);
+        this.taskManager = new QueuedLoopableTaskManager();
+        this.execution = Optional.empty();
+        this.isPlaying = false;
+        refreshRoom();
         this.roomScreen = new RoomScreenImpl(this);
-        this.program = this.lvl.getProgram();
-        this.roomScreen.getProgramUI().refresh(this.program.getInstructions());
-        this.roomScreen.getPlaybackControls().refresh();
+        refreshScreen();
     }
 
     @Override
     public Room getRoom() {
-        // TODO Auto-generated method stub
-        return null;
+        return this.room;
     }
 
     @Override
     public LevelController getLevelController() {
-        return this.lvl;
+        return this.levelController;
     }
 
     @Override
@@ -45,108 +51,148 @@ public class RoomControllerImpl implements RoomController {
         return this.roomScreen;
     }
 
-    @Override
-    public void onPlay() {
-        this.isPlaying = true;
-        this.roomScreen.getPlaybackControls().refresh();
+    private void startExecution() {
+        if (!this.execution.isPresent() || this.execution.get().hasFinished()) {
+            this.execution = Optional.of(this.levelController.start());
+        }
     }
 
     @Override
-    public void onStop() {
-        this.isPlaying = false;
-        this.roomScreen.getPlaybackControls().refresh();
+    public void onPlay() {
+        Checks.require(!isPlaying(), IllegalStateException.class, "The game is already playing.");
+        startExecution();
+        this.isPlaying = true;
+        this.taskManager.add(new VmTask(this, this.execution.get()));
+        refreshScreen();
     }
 
     @Override
     public void onStep() {
+        Checks.require(canStep(), IllegalStateException.class, "The game can not be stepped.");
+        startExecution();
+        this.taskManager.add(new StepTask(this, this.execution.get()));
+        refreshScreen();
+    }
 
+    @Override
+    public void onStop() {
+        if (this.execution.isPresent()) {
+            this.execution.get().stop();
+            this.isPlaying = false;
+        }
+        this.taskManager.removeAll();
+        refreshRoom();
+        refreshScreen();
     }
 
     @Override
     public void onUndo() {
-        if (this.lvl.getProgram().canUndo()) {
-            this.lvl.getProgram().undo();
-            this.roomScreen.getProgramUI().refresh(this.program.getInstructions());
-            this.roomScreen.getPlaybackControls().refresh();
-        }
+        this.levelController.getProgram().undo();
+        refreshScreen();
     }
 
     @Override
     public void onRedo() {
-        if (this.lvl.getProgram().canRedo()) {
-            this.lvl.getProgram().redo();
-            this.roomScreen.getProgramUI().refresh(this.program.getInstructions());
-            this.roomScreen.getPlaybackControls().refresh();
-        }
+        this.levelController.getProgram().redo();
+        refreshScreen();
     }
 
     @Override
     public void onCopy() {
-        // TODO Auto-generated method stub
-
+        this.levelController.getProgram().copy();
     }
 
     @Override
     public void onPaste() {
-        // TODO Auto-generated method stub
+        this.levelController.getProgram().paste();
+        refreshScreen();
+    }
 
+    @Override
+    public void add(final Instruction instruction, final int to) {
+        this.levelController.getProgram().add(to, Objects.requireNonNull(instruction));
+        refreshScreen();
+    }
+
+    @Override
+    public void move(final Instruction instruction, final int to) {
+        this.levelController.getProgram().move(getPosition(instruction), to);
+        refreshScreen();
+    }
+
+    @Override
+    public void remove(final Instruction instruction) {
+        this.levelController.getProgram().remove(getPosition(instruction));
+        refreshScreen();
+    }
+
+    @Override
+    public void replace(final Instruction oldInstruction, final Instruction newInstruction) {
+        this.levelController.getProgram().replace(getPosition(oldInstruction), newInstruction);
+        refreshScreen();
+    }
+
+    private void refreshScreen() {
+        this.roomScreen.reloadRoom();
+        this.roomScreen.getProgramUI().refresh(this.levelController.getProgram().getInstructions());
+        this.roomScreen.getPlaybackControls().refresh();
+    }
+
+    @Override
+    public boolean canUndo() {
+        return this.levelController.getProgram().canUndo();
+    }
+
+    @Override
+    public boolean canRedo() {
+        return this.levelController.getProgram().canRedo();
     }
 
     @Override
     public boolean isPlaying() {
+        if (this.execution.isPresent() && this.execution.get().hasFinished()) {
+            this.isPlaying = false;
+        }
         return this.isPlaying;
     }
 
     @Override
     public boolean canStep() {
-        return true;
-    }
-
-    @Override
-    public boolean canUndo() {
-        return this.lvl.getProgram().canUndo();
-    }
-
-    @Override
-    public boolean canRedo() {
-        return this.lvl.getProgram().canRedo();
-    }
-
-    @Override
-    public void add(final Instruction instruction, final int to) {
-        this.program.add(to, Objects.requireNonNull(instruction));
-        this.roomScreen.getProgramUI().refresh(this.program.getInstructions());
-        this.roomScreen.getPlaybackControls().refresh();
-    }
-
-    @Override
-    public void move(final Instruction instruction, final int to) {
-        this.program.move(this.program.getInstructionIndex(Objects.requireNonNull(instruction)), to);
-        this.roomScreen.getProgramUI().refresh(this.program.getInstructions());
-        this.roomScreen.getPlaybackControls().refresh();
-    }
-
-    @Override
-    public void remove(final Instruction instruction) {
-        this.program.remove(this.program.getInstructionIndex(Objects.requireNonNull(instruction)));
-        this.roomScreen.getProgramUI().refresh(this.program.getInstructions());
-        this.roomScreen.getPlaybackControls().refresh();
-    }
-
-    @Override
-    public void replace(final Instruction oldInstruction, final Instruction newInstruction) {
-        this.program.replace(this.program.getInstructionIndex(Objects.requireNonNull(oldInstruction)), newInstruction);
-        this.roomScreen.getProgramUI().refresh(this.program.getInstructions());
-        this.roomScreen.getPlaybackControls().refresh();
+        return !isPlaying();
     }
 
     @Override
     public int getPosition(final Instruction instruction) {
-        return this.program.getInstructionIndex(instruction);
+        return this.levelController.getProgram().getInstructionIndex(instruction);
     }
 
     @Override
     public int getInstructionsCount() {
-        return this.program.getInstructions().size();
+        return this.levelController.getProgram().getInstructions().size();
+    }
+
+    @Override
+    public void onUpdate(final float deltaTime) {
+        this.taskManager.tick(deltaTime);
+        getRoomScreen().getPlaybackControls().refresh();
+    }
+
+    private void refreshRoom() {
+        final List<ValueBox> initialInput = this.levelController.getCurrentInput()
+                                                                .stream()
+                                                                .filter(val -> val.isPresent())
+                                                                .map(val -> new ValueBoxImpl.Builder().value(val)
+                                                                                                      .build())
+                                                                .collect(Collectors.toList());
+        final List<ValueBox> initialMemory = this.levelController.getLevelMemoryAddresses()
+                                                                 .stream()
+                                                                 .filter(val -> val.isPresent())
+                                                                 .map(val -> new ValueBoxImpl.Builder().value(val)
+                                                                                                       .build())
+                                                                 .collect(Collectors.toList());
+        this.room = new RoomImpl.Builder().initialInput(initialInput)
+                                          .memoryArea(this.levelController.getLevelMemoryAreaWidth(),
+                                                  this.levelController.getLevelMemoryAreaHeight(), initialMemory)
+                                          .build();
     }
 }

@@ -42,12 +42,11 @@ class AddressableProgramInstructionActorImpl extends BaseProgramInstructionActor
         this.address = instruction.getMemoryAddress();
         this.addressSpace = Objects.requireNonNull(addressSpace);
         this.addressBox.setItems(this.addressSpace.toArray(new Integer[0]));
-        this.addressBox.setSelected(this.address);
+        this.addressBox.setSelectedIndex(this.address);
         this.addressBox.addListener(new ChangeListener() {
             @Override
             public void changed(final ChangeEvent event, final Actor actor) {
-                final int selectedAddress = AddressableProgramInstructionActorImpl.this.addressBox.getSelected();
-                System.out.println("Changed box to " + selectedAddress);
+                final int selectedAddress = AddressableProgramInstructionActorImpl.this.addressBox.getSelectedIndex();
                 AddressableProgramInstructionActorImpl.this.setMemoryAddress(selectedAddress);
             }
         });
@@ -68,7 +67,7 @@ class AddressableProgramInstructionActorImpl extends BaseProgramInstructionActor
     @Override
     public void setMemoryAddress(final int address) {
         this.address = address;
-        this.addressBox.setSelected(this.address);
+        this.addressBox.setSelectedIndex(this.address);
         // Replace the instruction
         final Instruction newInstruction = this.instructionFunction.apply(address);
         super.getRoomController().replace(getInstruction(), newInstruction);

@@ -40,12 +40,12 @@ public final class MemoryAreaImpl extends BaseEntity implements MemoryArea {
 
     @Override
     public int getHorizontalSlotsCount() {
-        return this.rowsCount;
+        return this.colsCount;
     }
 
     @Override
     public int getVerticalSlotsCount() {
-        return this.colsCount;
+        return this.rowsCount;
     }
 
     @Override
@@ -104,7 +104,8 @@ public final class MemoryAreaImpl extends BaseEntity implements MemoryArea {
     public Vector2 getCellPosition(final int x, final int y) {
         final float tileSize = this.resolutionManifest.getScaledFloorTileSize();
         return getPosition().cpy()
-                            .add(tileSize * x + TILE_BOX_OFFSET * (x + 1), tileSize * y + TILE_BOX_OFFSET * (y + 1));
+                            .add(0f, tileSize * this.rowsCount)
+                            .add(tileSize * x + TILE_BOX_OFFSET, -tileSize * (y + 1) + TILE_BOX_OFFSET);
     }
 
     @Override
@@ -114,7 +115,7 @@ public final class MemoryAreaImpl extends BaseEntity implements MemoryArea {
         return getCellPosition(x, y);
     }
 
-    Vector2 getCellRelativePosition(final int x, final int y) {
+    private Vector2 getCellRelativePosition(final int x, final int y) {
         final float tileSize = this.resolutionManifest.getScaledFloorTileSize();
         final Vector2 topLeftCorner = new Vector2(0f, tileSize * this.rowsCount);
         return topLeftCorner.add(tileSize * x + TILE_BOX_OFFSET, -tileSize * (y + 1) + TILE_BOX_OFFSET);

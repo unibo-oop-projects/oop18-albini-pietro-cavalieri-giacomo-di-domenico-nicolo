@@ -25,11 +25,11 @@ import todo.entities.Entity;
 import todo.rooms.RoomController;
 
 public class RoomScreenImpl implements RoomScreen {
+    private final RoomController roomController;
     private final List<Entity> entities;
     private final SortedMap<Integer, List<Drawable<? extends Entity>>> drawables;
     private final Map<Entity, Drawable<? extends Entity>> entitiesToDrawables;
     private final SpriteBatch batch;
-    private final RoomController roomController;
     private final ProgramUI programUI;
     private final PlaybackControls playbackControls;
     private final Stage stage;
@@ -59,6 +59,7 @@ public class RoomScreenImpl implements RoomScreen {
     @Override
     public void render(final float delta) {
         Gdx.gl.glClear(GL30.GL_COLOR_BUFFER_BIT);
+        this.roomController.onUpdate(delta);
         this.entities.forEach(e -> e.update(delta));
         this.batch.begin();
         this.drawables.forEach((z, dl) -> dl.forEach(d -> d.onDraw(this.batch, delta)));
@@ -120,6 +121,7 @@ public class RoomScreenImpl implements RoomScreen {
         for (final Entity e : entities) {
             this.entities.add(e);
             final Drawable<? extends Entity> drawable = this.drawableFactory.fromEntity(e);
+            this.entitiesToDrawables.put(e, drawable);
             this.drawables.putIfAbsent(drawable.getZIndex(), new ArrayList<>());
             this.drawables.get(drawable.getZIndex()).add(drawable);
         }

@@ -1,36 +1,32 @@
 package todo.menu;
 
-import java.io.IOException;
 import java.util.Objects;
 
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Graphics.DisplayMode;
 
-import todo.controller.ControllerImpl;
-import todo.controller.clipboard.SystemClipboard;
+import todo.controller.Controller;
 import todo.drawables.screens.ResolutionManagerImpl;
 import todo.level.Level;
 import todo.rooms.RoomControllerImpl;
 
 public class MenuObserverImpl implements MenuObserver {
-    private final MenuScreen menu;
+    private final Controller gameController;
     private final SettingsScreen settings;
+    private final MenuScreen menu;
     private final Game game;
 
-    public MenuObserverImpl(final Game game) {
+    public MenuObserverImpl(final Game game, final Controller gameController) {
         this.game = Objects.requireNonNull(game);
+        this.gameController = Objects.requireNonNull(gameController);
         this.settings = new SettingsScreen(this);
-        try {
-            this.menu = new MenuScreen(this, new ControllerImpl(SystemClipboard.getInstance()).getAvailableLevels());
-        } catch (final IOException e) {
-            throw new IllegalStateException("There was an error uploading the levels");
-        }
+        this.menu = new MenuScreen(this, gameController.getAvailableLevels());
     }
 
     @Override
     public void openLevelScreen(final Level level) {
-        this.game.setScreen(new RoomControllerImpl().getRoomScreen());
+        this.game.setScreen(new RoomControllerImpl(this.gameController.loadLevel(level.getTitle())).getRoomScreen());
     }
 
     @Override
@@ -48,6 +44,7 @@ public class MenuObserverImpl implements MenuObserver {
     @Override
     public void changeDisplayMode(final DisplayMode mode) {
         ResolutionManagerImpl.getInstance().update().setDisplayMode(mode).apply();
+
     }
 
     @Override

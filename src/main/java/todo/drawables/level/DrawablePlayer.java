@@ -44,8 +44,8 @@ public final class DrawablePlayer extends BaseDrawable<Player> {
 
     @Override
     public void onDraw(final SpriteBatch batch, final float deltaTime) {
-        super.draw(batch, this.playerShadowTexture, new Vector2(0f, -getEntity().getHeight()));
-        super.draw(batch, this.playerTexture);
+        super.draw(batch, this.playerShadowTexture);
+        super.draw(batch, this.playerTexture, new Vector2(0f, getEntity().getHeight()));
     }
 
     @Override
