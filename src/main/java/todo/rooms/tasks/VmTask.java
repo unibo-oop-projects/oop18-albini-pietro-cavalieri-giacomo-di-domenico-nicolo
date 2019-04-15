@@ -1,11 +1,11 @@
 package todo.rooms.tasks;
 
 import todo.controller.ExecutionController;
-import todo.rooms.Room;
+import todo.rooms.RoomController;
 
 public class VmTask extends AbstractRoomTask {
-    public VmTask(final Room room, final ExecutionController execution) {
-        super(room, execution);
+    public VmTask(final RoomController roomController, final ExecutionController execution) {
+        super(roomController, execution);
     }
 
     @Override
@@ -14,7 +14,11 @@ public class VmTask extends AbstractRoomTask {
     }
 
     @Override
-    public boolean canGo() {
+    protected boolean canGo() {
         return areAllPendingTasksDone();
+    }
+
+    @Override
+    protected void onAfterTick() {
     }
 }

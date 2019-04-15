@@ -30,7 +30,7 @@ public final class OutputBeltImpl extends BaseBelt implements OutputBelt {
     public void enqueue(final ValueBox valueBox) {
         super.getModifiableCollection().add(valueBox);
         valueBox.setParent(this);
-        valueBox.setPosition(getEndPosition());
+        valueBox.setPosition(getEndPosition().cpy().add(getHorizontalBoxMargin(), 0f));
         // Move every value box forward
         final List<Vector2> from = super.getModifiableCollection().stream()
                                                                   .map(vb -> vb.getRelativePosition())

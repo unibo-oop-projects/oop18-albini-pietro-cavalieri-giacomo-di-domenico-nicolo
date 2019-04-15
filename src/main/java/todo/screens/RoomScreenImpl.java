@@ -119,6 +119,7 @@ public class RoomScreenImpl implements RoomScreen {
         for (final Entity e : entities) {
             this.entities.add(e);
             final Drawable<? extends Entity> drawable = this.drawableFactory.fromEntity(e);
+            this.entitiesToDrawables.put(e, drawable);
             this.drawables.putIfAbsent(drawable.getZIndex(), new ArrayList<>());
             this.drawables.get(drawable.getZIndex()).add(drawable);
         }

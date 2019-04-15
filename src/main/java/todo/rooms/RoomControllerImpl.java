@@ -11,6 +11,7 @@ import todo.entities.level.ValueBox;
 import todo.entities.level.ValueBoxImpl;
 import todo.entities.tasks.LoopableTaskManager;
 import todo.entities.tasks.QueuedLoopableTaskManager;
+import todo.rooms.tasks.StepTask;
 import todo.rooms.tasks.VmTask;
 import todo.screens.RoomScreen;
 import todo.screens.RoomScreenImpl;
@@ -21,7 +22,7 @@ public class RoomControllerImpl implements RoomController {
     private final LoopableTaskManager taskManager;
     private final LevelController levelController;
     private final RoomScreen roomScreen;
-    private final Room room;
+    private Room room;
     private Optional<ExecutionController> execution;
     private boolean isPlaying;
 
@@ -30,16 +31,7 @@ public class RoomControllerImpl implements RoomController {
         this.taskManager = new QueuedLoopableTaskManager();
         this.execution = Optional.empty();
         this.isPlaying = false;
-        final List<ValueBox> initialInput = this.levelController.getCurrentInput()
-                                                                .stream()
-                                                                .filter(val -> val.isPresent())
-                                                                .map(val -> new ValueBoxImpl.Builder().value(val)
-                                                                                                      .build())
-                                                                .collect(Collectors.toList());
-        this.room = new RoomImpl.Builder().initialInput(initialInput)
-                                          .memoryArea(this.levelController.getLevelMemoryAreaWidth(),
-                                                  this.levelController.getLevelMemoryAreaHeight())
-                                          .build();
+        refreshRoom();
         this.roomScreen = new RoomScreenImpl(this);
         refreshScreen();
     }
@@ -70,7 +62,7 @@ public class RoomControllerImpl implements RoomController {
         Checks.require(!isPlaying(), IllegalStateException.class, "The game is already playing.");
         startExecution();
         this.isPlaying = true;
-        this.taskManager.add(new VmTask(this.room, this.execution.get()));
+        this.taskManager.add(new VmTask(this, this.execution.get()));
         refreshScreen();
     }
 
@@ -78,7 +70,7 @@ public class RoomControllerImpl implements RoomController {
     public void onStep() {
         Checks.require(canStep(), IllegalStateException.class, "The game can not be stepped.");
         startExecution();
-        this.taskManager.add(null); // Aggiungo lo stepTask che dopo uno step si interrompe
+        this.taskManager.add(new StepTask(this, this.execution.get()));
         refreshScreen();
     }
 
@@ -88,6 +80,8 @@ public class RoomControllerImpl implements RoomController {
             this.execution.get().stop();
             this.isPlaying = false;
         }
+        this.taskManager.removeAll();
+        refreshRoom();
         refreshScreen();
     }
 
@@ -139,6 +133,7 @@ public class RoomControllerImpl implements RoomController {
     }
 
     private void refreshScreen() {
+        this.roomScreen.reloadRoom();
         this.roomScreen.getProgramUI().refresh(this.levelController.getProgram().getInstructions());
         this.roomScreen.getPlaybackControls().refresh();
     }
@@ -179,5 +174,25 @@ public class RoomControllerImpl implements RoomController {
     @Override
     public void onUpdate(final float deltaTime) {
         this.taskManager.tick(deltaTime);
+        getRoomScreen().getPlaybackControls().refresh();
+    }
+
+    private void refreshRoom() {
+        final List<ValueBox> initialInput = this.levelController.getCurrentInput()
+                                                                .stream()
+                                                                .filter(val -> val.isPresent())
+                                                                .map(val -> new ValueBoxImpl.Builder().value(val)
+                                                                                                      .build())
+                                                                .collect(Collectors.toList());
+        final List<ValueBox> initialMemory = this.levelController.getLevelMemoryAddresses()
+                                                                 .stream()
+                                                                 .filter(val -> val.isPresent())
+                                                                 .map(val -> new ValueBoxImpl.Builder().value(val)
+                                                                                                       .build())
+                                                                 .collect(Collectors.toList());
+        this.room = new RoomImpl.Builder().initialInput(initialInput)
+                                          .memoryArea(this.levelController.getLevelMemoryAreaWidth(),
+                                                  this.levelController.getLevelMemoryAreaHeight(), initialMemory)
+                                          .build();
     }
 }
