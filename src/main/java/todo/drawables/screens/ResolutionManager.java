@@ -3,6 +3,7 @@ package todo.drawables.screens;
 import java.util.List;
 
 import com.badlogic.gdx.Graphics.DisplayMode;
+import com.badlogic.gdx.utils.viewport.Viewport;
 
 /**
  * This interface models a resolution manager. There can be only one instance at
@@ -24,6 +25,11 @@ public interface ResolutionManager {
      * @return the current aspect ratio
      */
     AspectRatio getCurrentAspectRatio();
+
+    /**
+     * @return the current viewport
+     */
+    Viewport getCurrentViewport();
 
     /**
      * @return true if the display mode is fullscreen

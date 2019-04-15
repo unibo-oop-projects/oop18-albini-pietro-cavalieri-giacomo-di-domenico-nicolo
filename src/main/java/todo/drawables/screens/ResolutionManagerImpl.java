@@ -7,12 +7,14 @@ import java.util.stream.Collectors;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Graphics.DisplayMode;
+import com.badlogic.gdx.utils.viewport.FitViewport;
+import com.badlogic.gdx.utils.viewport.Viewport;
 
 import todo.utils.Checks;
 
 public class ResolutionManagerImpl implements ResolutionManager {
 
-    private static final float EPSILON = 0.001f;
+    private static final float EPSILON = 0.1f;
     private static ResolutionManager INSTANCE = null;
 
     public static ResolutionManager getInstance() {
@@ -60,6 +62,13 @@ public class ResolutionManagerImpl implements ResolutionManager {
     }
 
     @Override
+    public Viewport getCurrentViewport() {
+        final float scale = getScaleFactor();
+        return new FitViewport(this.currentAspectRatio.getManifest().getOriginalWidth() * scale,
+                this.currentAspectRatio.getManifest().getOriginalHeight() * scale);
+    }
+
+    @Override
     public boolean isFullscreen() {
         return this.state.fullscreen;
     }
@@ -81,8 +90,8 @@ public class ResolutionManagerImpl implements ResolutionManager {
         final float modeAspectRatio = (float) mode.width / mode.height;
         return Arrays.asList(AspectRatio.values())
                      .stream()
-                     .filter(ar -> Math.abs(ar.getManifest().getAspectRatio() - modeAspectRatio) < EPSILON)
-                     .findFirst()
+                     .min((ar1, ar2) -> Float.compare(Math.abs(ar1.getManifest().getAspectRatio() - modeAspectRatio),
+                             Math.abs(ar2.getManifest().getAspectRatio() - modeAspectRatio)))
                      .get();
     }
 
