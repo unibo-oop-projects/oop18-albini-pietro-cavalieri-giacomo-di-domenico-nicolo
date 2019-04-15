@@ -1,9 +1,12 @@
 package todo.rooms.tasks;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Consumer;
 
 import com.badlogic.gdx.math.Interpolation;
 import com.badlogic.gdx.math.Vector2;
@@ -11,36 +14,50 @@ import com.badlogic.gdx.math.Vector2;
 import todo.controller.ExecutionController;
 import todo.drawables.screens.ResolutionManagerImpl;
 import todo.entities.level.InputBelt;
-import todo.entities.level.MemoryArea;
 import todo.entities.level.OutputBelt;
 import todo.entities.level.Player;
 import todo.entities.level.ValueBox;
-import todo.entities.level.ValueBoxImpl;
 import todo.entities.tasks.LoopableTask;
 import todo.entities.tasks.LoopableTaskManager;
+import todo.entities.tasks.common.FloatInterpolateTask;
 import todo.entities.tasks.common.RunAfterTask;
 import todo.entities.tasks.common.Vector2InterpolateTask;
 import todo.rooms.Room;
 import todo.rooms.RoomController;
 import todo.vm.Action;
+import todo.vm.ActionKind;
 
 public abstract class AbstractRoomTask implements LoopableTask {
-    private static final float HEIGHT_MOVEMENT_DURATION = 0.25f;
+    private static final float BASE_MOVEMENT_DURATION = 1f;
+    private static final float HEIGHT_MOVEMENT_DURATION_MULTIPLIER = 0.25f;
     protected final List<LoopableTaskManager> executingTasks;
     protected final ExecutionController execution;
+    private Optional<LoopableTask> playerTask;
     private final RoomController roomController;
     private final Room room;
+    private final Player player;
     private final float valueBoxSize;
+    private final Map<ActionKind, Consumer<Action>> animations;
 
     public AbstractRoomTask(final RoomController roomController, final ExecutionController execution) {
+        this.playerTask = Optional.empty();
         this.executingTasks = new ArrayList<>();
         this.execution = Objects.requireNonNull(execution);
         this.roomController = Objects.requireNonNull(roomController);
         this.room = this.roomController.getRoom();
+        this.player = this.room.getPlayer();
         this.valueBoxSize = ResolutionManagerImpl.getInstance()
                                                  .getCurrentAspectRatio()
                                                  .getManifest()
                                                  .getScaledValueBoxSize();
+        // Define all the supported animations
+        this.animations = new EnumMap<>(ActionKind.class);
+        this.animations.put(ActionKind.DROP_MAIN_HAND, this::animateDropMainHand);
+        this.animations.put(ActionKind.PICK_INPUT, this::animatePickInput);
+        this.animations.put(ActionKind.DROP_OUTPUT, this::animateDropOutput);
+        this.animations.put(ActionKind.LOCATE_MEMORY_ADDRESS, this::animateLocateMemoryAddress);
+        this.animations.put(ActionKind.COPY_FROM, this::animateCopyFrom);
+        this.animations.put(ActionKind.COPY_TO, this::animateCopyTo);
     }
 
     @Override
@@ -51,88 +68,110 @@ public abstract class AbstractRoomTask implements LoopableTask {
     public void onTick(final float deltaTime) {
         if (canGo() && !this.execution.hasFinished()) {
             final Action action = this.execution.step();
-            // Utility variables for shorter, more readable code
-            final Player player = this.room.getPlayer();
-            final Optional<Vector2> handRelativePosition = player.getHand().map(h -> h.getRelativePosition());
-            final InputBelt inputBelt = this.room.getInputBelt();
-            final OutputBelt outputBelt = this.room.getOutputBelt();
-            final Optional<MemoryArea> memoryArea = this.room.getMemoryArea();
-            System.out.println(action.getKind());
-            switch (action.getKind()) {
-                case DROP_MAIN_HAND:
-                    player.getHand().ifPresent(hand -> this.roomController.getRoomScreen().removeEntity(hand));
-                    player.discardHand();
-                    break;
-                case PICK_INPUT:
-                    this.executingTasks.add(player.getLoopableTaskManager());
-                    // this.executingTasks.add(inputBelt.getLoopableTaskManager());
-                    player.setHeight(this.valueBoxSize, HEIGHT_MOVEMENT_DURATION);
-                    player.getLoopableTaskManager()
-                          .add(new RunAfterTask(new Vector2InterpolateTask(player.getPosition(),
-                                  inputBelt.getEndPosition(), pos -> player.setPosition(pos), /* CALCOLO VELOCITA */ 1,
-                                  Interpolation.linear), () -> {
-                                      final ValueBox value = inputBelt.poll().get();
-                                      player.setHand(value);
-                                  }));
-                    break;
-                case DROP_OUTPUT:
-                    this.executingTasks.add(player.getLoopableTaskManager());
-                    // this.executingTasks.add(outputBelt.getLoopableTaskManager());
-                    player.setHeight(this.valueBoxSize, HEIGHT_MOVEMENT_DURATION);
-                    player.getLoopableTaskManager()
-                          .add(new RunAfterTask(
-                                  new Vector2InterpolateTask(player.getPosition(), outputBelt.getEndPosition(), pos -> {
-                                      player.getHand().get().setRelativePosition(handRelativePosition.get());
-                                      player.setPosition(pos);
-                                  }, /* CALCOLO VELOCITA */ 1, Interpolation.linear), () -> {
-                                      outputBelt.enqueue(player.getHand().get());
-                                      player.discardHand();
-                                  }));
-                    break;
-                case LOCATE_MEMORY_ADDRESS: {
-                    this.executingTasks.add(player.getLoopableTaskManager());
-                    player.getLoopableTaskManager()
-                          .add(new RunAfterTask(new Vector2InterpolateTask(player.getPosition(),
-                                  memoryArea.get().getCellPosition(action.getMemoryAddress()), pos -> {
-                                      player.getHand()
-                                            .ifPresent(h -> h.setRelativePosition(handRelativePosition.get()));
-                                      player.setPosition(pos);
-                                  }, /* CALCOLO VELOCITA */ 1, Interpolation.linear),
-                                  () -> player.setHeight(this.valueBoxSize, HEIGHT_MOVEMENT_DURATION)));
-                    break;
-                }
-                case COPY_FROM:
-                    this.executingTasks.add(player.getLoopableTaskManager());
-                    // Make the new value box
-                    final ValueBox originalMemoryCell = memoryArea.get().getValueBox(action.getMemoryAddress()).get();
-                    final ValueBox memoryCopy = new ValueBoxImpl.Builder().position(originalMemoryCell.getPosition())
-                                                                          .rotation(originalMemoryCell.getRotation())
-                                                                          .scale(originalMemoryCell.getScale())
-                                                                          .value(originalMemoryCell.getValue())
-                                                                          .build();
-                    this.roomController.getRoomScreen().addEntities(memoryCopy);
-                    player.setHand(memoryCopy);
-                    break;
-                case COPY_TO:
-                    this.executingTasks.add(player.getLoopableTaskManager());
-                    player.getLoopableTaskManager()
-                          .add(new Vector2InterpolateTask(player.getPosition(),
-                                  this.room.getMemoryArea().get().getCellPosition(action.getMemoryAddress()), pos -> {
-                                      player.setPosition(pos);
-                                      player.getHand()
-                                            .get()
-                                            .setRelativePosition(player.getHand().get().getRelativePosition());
-                                  }, /* CALCOLO VELOCITA */ 1, Interpolation.linear));
-                    break;
-                default:
-                    break;
+            if (this.animations.containsKey(action.getKind())) {
+                this.animations.get(action.getKind()).accept(action);
             }
+            pushFinishedTask();
             onAfterTick();
         }
     }
 
     @Override
     public void onDestroy() {
+    }
+
+    private void animateDropMainHand(final Action action) {
+        call(() -> {
+            this.player.getHand().ifPresent(hand -> this.roomController.getRoomScreen().removeEntity(hand));
+            this.player.discardHand();
+        });
+    }
+
+    private void animateDropOutput(final Action action) {
+        final OutputBelt belt = this.room.getOutputBelt();
+        interpolate(this.player.getPosition(), belt.getEndPosition(), anchorHand(this.player::setPosition));
+        interpolatePlayerDownUpAndCall(() -> {
+            belt.enqueue(this.player.getHand().get());
+            this.player.discardHand();
+        });
+    }
+
+    private void animatePickInput(final Action action) {
+        final InputBelt belt = this.room.getInputBelt();
+        interpolate(this.player.getPosition(), belt.getEndPosition(), this.player::setPosition);
+        interpolatePlayerDownUpAndCall(() -> {
+            final ValueBox value = belt.poll().get();
+            this.player.setHand(value);
+        });
+    }
+
+    private void animateLocateMemoryAddress(final Action action) {
+        interpolate(this.player.getPosition(),
+                this.room.getMemoryArea().get().getCellPosition(action.getMemoryAddress()),
+                anchorHand(this.player::setPosition));
+    }
+
+    private void animateCopyFrom(final Action action) {
+        interpolatePlayerDownUpAndCall(() -> {
+            final ValueBox copy = this.room.getMemoryArea().get().getValueBox(action.getMemoryAddress()).get().cpy();
+            this.roomController.getRoomScreen().addEntities(copy);
+            this.player.setHand(copy);
+        });
+    }
+
+    private void animateCopyTo(final Action action) {
+        interpolatePlayerDownUpAndCall(() -> {
+            final ValueBox copy = this.player.getHand().get().cpy();
+            this.roomController.getRoomScreen().addEntities(copy);
+            this.room.getMemoryArea().get().setValueBox(action.getMemoryAddress(), copy);
+        });
+    }
+
+    private void interpolate(final Vector2 start, final Vector2 end, final Consumer<Vector2> updatePosition) {
+        pushFinishedTask();
+        this.playerTask = Optional.of(
+                new Vector2InterpolateTask(start, end, updatePosition, BASE_MOVEMENT_DURATION, Interpolation.linear));
+    }
+
+    private void interpolatePlayerHeight(final float start, final float end) {
+        pushFinishedTask();
+        this.playerTask = Optional.of(new FloatInterpolateTask(start, end, anchorHand(this.player::setHeight),
+                BASE_MOVEMENT_DURATION * HEIGHT_MOVEMENT_DURATION_MULTIPLIER, Interpolation.linear));
+    }
+
+    private void interpolatePlayerDownUpAndCall(final Runnable runnable) {
+        interpolatePlayerHeight(this.player.getHeight(), this.valueBoxSize);
+        call(runnable);
+        interpolatePlayerHeight(this.valueBoxSize, this.player.getHeight());
+    }
+
+    private void call(final Runnable runnable) {
+        if (this.playerTask.isPresent()) {
+            this.playerTask = Optional.of(new RunAfterTask(this.playerTask.get(), runnable));
+        } else {
+            // There is no point in scheduling this after a task if no task has been set.
+            runnable.run();
+        }
+    }
+
+    private <T> Consumer<T> anchorHand(final Consumer<T> toDecorate) {
+        return pos -> {
+            this.player.getHand()
+                       .ifPresent(hand -> hand.setRelativePosition(
+                               new Vector2(0, this.player.getHeight() - this.valueBoxSize)));
+            toDecorate.accept(pos);
+        };
+    }
+
+    private void pushFinishedTask() {
+        if (this.playerTask.isPresent()) {
+            final LoopableTaskManager manager = this.player.getLoopableTaskManager();
+            manager.add(this.playerTask.get());
+            if (!this.executingTasks.contains(manager)) {
+                this.executingTasks.add(manager);
+            }
+            this.playerTask = Optional.empty();
+        }
     }
 
     @Override

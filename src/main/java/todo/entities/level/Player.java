@@ -46,11 +46,9 @@ public interface Player extends TaskAcceptingEntity<SequentialLoopableTaskManage
 
     /**
      * Set the player's height above ground. The player's shadow will remain still,
-     * while the player will go up and down. This method will add a task to the
-     * player's manager.
+     * while the player will go up and down.
      *
-     * @param height   is the new height of the player
-     * @param duration is the duration of the animation in seconds
+     * @param height is the new height of the player
      */
-    void setHeight(float height, float duration);
+    void setHeight(float height);
 }

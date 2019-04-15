@@ -11,4 +11,10 @@ public interface ValueBox extends Entity {
      * @return the value represented by the box
      */
     Value getValue();
+
+    /**
+     * @param other the box to copy
+     * @return a copy of this box
+     */
+    ValueBox cpy();
 }

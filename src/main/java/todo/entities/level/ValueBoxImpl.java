@@ -28,6 +28,15 @@ public final class ValueBoxImpl extends BaseEntity implements ValueBox {
         return this.value;
     }
 
+    @Override
+    public ValueBox cpy() {
+        return new Builder().position(getPosition())
+                            .rotation(getRotation())
+                            .scale(getScale())
+                            .value(this.value)
+                            .build();
+    }
+
     /**
      * This class is responsible for building the value box.
      */
