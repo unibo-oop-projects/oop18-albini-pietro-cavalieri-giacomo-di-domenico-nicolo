@@ -81,6 +81,11 @@ public interface RoomController {
     boolean canStep();
 
     /**
+     * Called when the user wants to exit the room and go back to the main menu.
+     */
+    void onExit();
+
+    /**
      * Add an instruction to the program and refresh the UI.
      *
      * @param instruction is the instruction to be added
