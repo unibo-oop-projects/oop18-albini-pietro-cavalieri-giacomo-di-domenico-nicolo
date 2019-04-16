@@ -2,6 +2,7 @@ package todo.rooms;
 
 import todo.controller.OptimizationGoal;
 import todo.events.EventManager;
+import todo.events.ExecutionErrorEvent;
 import todo.events.SuccessfulExecutionEvent;
 import todo.events.WrongOutputEvent;
 
@@ -16,6 +17,7 @@ class RoomEventListener {
 
     public void listen(final EventManager manager) {
         manager.listen(WrongOutputEvent.class, this::handleWrongOutput);
+        manager.listen(ExecutionErrorEvent.class, this::handleExecutionError);
         manager.listen(SuccessfulExecutionEvent.class, this::handleSuccessfulExecution);
     }
 
@@ -23,6 +25,13 @@ class RoomEventListener {
         this.roomController.getRoomScreen().showDialog("The output you provided is not the one expected.", r -> {
             this.roomController.onStop();
         });
+    }
+
+    private void handleExecutionError(final ExecutionErrorEvent event) {
+        this.roomController.getRoomScreen()
+                           .showDialog("An error occured during your program execution:\n" + event.getMessage(), r -> {
+                               this.roomController.onStop();
+                           });
     }
 
     private void handleSuccessfulExecution(final SuccessfulExecutionEvent event) {
