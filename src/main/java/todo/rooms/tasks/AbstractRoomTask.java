@@ -15,6 +15,7 @@ import todo.controller.ExecutionController;
 import todo.drawables.screens.ResolutionManagerImpl;
 import todo.entities.Entity;
 import todo.entities.level.InputBelt;
+import todo.entities.level.MemoryArea;
 import todo.entities.level.MemoryAreaImpl;
 import todo.entities.level.OutputBelt;
 import todo.entities.level.Player;
@@ -141,9 +142,12 @@ public abstract class AbstractRoomTask implements LoopableTask {
     }
 
     private void animateCopyTo(final Action action) {
+        final MemoryArea memoryArea = this.room.getMemoryArea().get();
         interpolatePlayerDownUpAndCall(() -> {
+            final Optional<ValueBox> old = memoryArea.getValueBox(action.getMemoryAddress());
             final ValueBox copy = this.player.getHand().get().cpy();
-            this.room.getMemoryArea().get().setValueBox(action.getMemoryAddress(), registerEntity(copy));
+            memoryArea.setValueBox(action.getMemoryAddress(), registerEntity(copy));
+            old.ifPresent(box -> this.roomController.getRoomScreen().removeEntity(box));
         });
     }
 
