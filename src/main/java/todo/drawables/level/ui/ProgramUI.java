@@ -22,16 +22,4 @@ public interface ProgramUI extends Disposable {
      * @param instructions is the list of instructions in the program
      */
     void refresh(List<Instruction> instructions);
-
-    /**
-     * @return true if the UI is locked and the user cannot interact with it
-     */
-    boolean isLocked();
-
-    /**
-     * Set whether the user can interact with the UI.
-     * 
-     * @param lock is the lock state of the UI
-     */
-    void setLocked(boolean lock);
 }

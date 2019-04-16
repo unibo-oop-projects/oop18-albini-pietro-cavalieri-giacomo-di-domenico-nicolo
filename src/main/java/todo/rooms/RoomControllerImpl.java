@@ -25,12 +25,14 @@ public class RoomControllerImpl implements RoomController {
     private Room room;
     private Optional<ExecutionController> execution;
     private boolean isPlaying;
+    private boolean uiLocked;
 
     public RoomControllerImpl(final LevelController levelController) {
         this.levelController = Objects.requireNonNull(levelController);
         this.taskManager = new QueuedLoopableTaskManager();
         this.execution = Optional.empty();
         this.isPlaying = false;
+        this.uiLocked = false;
         refreshRoom();
         this.roomScreen = new RoomScreenImpl(this);
         refreshScreen();
@@ -61,7 +63,7 @@ public class RoomControllerImpl implements RoomController {
         Checks.require(!isPlaying(), IllegalStateException.class, "The game is already playing.");
         startExecution();
         this.isPlaying = true;
-        this.roomScreen.getProgramUI().setLocked(true);
+        this.uiLocked = true;
         this.taskManager.add(new VmTask(this, this.execution.get()));
         refreshScreen();
     }
@@ -80,7 +82,7 @@ public class RoomControllerImpl implements RoomController {
             this.execution.get().stop();
             this.isPlaying = false;
         }
-        this.roomScreen.getProgramUI().setLocked(false);
+        this.uiLocked = false;
         this.taskManager.removeAll();
         refreshRoom();
         this.roomScreen.reloadRoom();
@@ -155,6 +157,11 @@ public class RoomControllerImpl implements RoomController {
             this.isPlaying = false;
         }
         return this.isPlaying;
+    }
+
+    @Override
+    public boolean isUiLocked() {
+        return this.uiLocked;
     }
 
     @Override

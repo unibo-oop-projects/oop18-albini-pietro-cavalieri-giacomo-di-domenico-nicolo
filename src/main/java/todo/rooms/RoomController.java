@@ -86,6 +86,11 @@ public interface RoomController {
     boolean isPlaying();
 
     /**
+     * @return true if the UI is locked
+     */
+    boolean isUiLocked();
+
+    /**
      * @return true if the program can be stepped (i.e. only when play has not yet
      *         been pressed)
      */

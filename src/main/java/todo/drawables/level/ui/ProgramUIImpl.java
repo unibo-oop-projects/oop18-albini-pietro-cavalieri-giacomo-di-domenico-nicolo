@@ -25,6 +25,7 @@ public class ProgramUIImpl implements ProgramUI {
     private static final float BOUNDS_DROP_ZONE_HEIGHT = Gdx.graphics.getHeight() / 2;
     private static final int DRAG_TIME = 50;
 
+    private final RoomController roomController;
     private final VerticalGroup commandsGroup;
     private final VerticalGroup programGroup;
     private final DragAndDrop dragAndDrop;
@@ -36,9 +37,9 @@ public class ProgramUIImpl implements ProgramUI {
     private final Skin skin;
     private final List<ProgramInstructionActor> programActors;
     private final List<InstructionActor> commandActors;
-    private boolean locked;
 
     public ProgramUIImpl(final RoomController roomController, final Stage stage) {
+        this.roomController = roomController;
         // Get the UI width and create the buttons styling and factories
         final float uiWidth = Gdx.graphics.getWidth() * UI_TO_SCREEN_WIDTH;
         final InstructionActorStyling instructionStyling = new InstructionActorStylingImpl();
@@ -53,7 +54,6 @@ public class ProgramUIImpl implements ProgramUI {
                 addressSpace, () -> this.labelsGenerator.next());
         this.programActors = new ArrayList<>();
         this.commandActors = new ArrayList<>();
-        this.locked = false;
         // Make the skin for some trivial textures
         this.skin = new Skin();
         this.skin.add("ui-bg", new Texture(Gdx.files.internal("assets/ui-bg.png")));
@@ -119,7 +119,8 @@ public class ProgramUIImpl implements ProgramUI {
     @Override
     public void refresh(final List<Instruction> instructions) {
         this.commandActors.forEach(
-                a -> a.getActor().setTouchable(this.locked ? Touchable.disabled : Touchable.enabled));
+                a -> a.getActor()
+                      .setTouchable(this.roomController.isUiLocked() ? Touchable.disabled : Touchable.enabled));
         // Clear the actors
         this.programActors.clear();
         // Refresh the internal tables to keep track of the labels
@@ -135,7 +136,7 @@ public class ProgramUIImpl implements ProgramUI {
         this.programGroup.clear();
         this.programGroup.addActor(this.firstDropZone.getActor());
         this.programActors.forEach(a -> {
-            a.getActor().setTouchable(this.locked ? Touchable.disabled : Touchable.enabled);
+            a.getActor().setTouchable(this.roomController.isUiLocked() ? Touchable.disabled : Touchable.enabled);
             this.programGroup.addActor(a.getActor());
         });
         this.programGroup.addActor(this.lastDropZone.getActor());
@@ -144,15 +145,5 @@ public class ProgramUIImpl implements ProgramUI {
     @Override
     public void dispose() {
         this.skin.dispose();
-    }
-
-    @Override
-    public boolean isLocked() {
-        return this.locked;
-    }
-
-    @Override
-    public void setLocked(final boolean lock) {
-        this.locked = lock;
     }
 }
