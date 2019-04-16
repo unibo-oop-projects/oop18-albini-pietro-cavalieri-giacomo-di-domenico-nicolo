@@ -14,6 +14,7 @@ import com.badlogic.gdx.math.Vector2;
 import todo.controller.ExecutionController;
 import todo.drawables.screens.ResolutionManagerImpl;
 import todo.entities.level.InputBelt;
+import todo.entities.level.MemoryAreaImpl;
 import todo.entities.level.OutputBelt;
 import todo.entities.level.Player;
 import todo.entities.level.ValueBox;
@@ -37,6 +38,7 @@ public abstract class AbstractRoomTask implements LoopableTask {
     private final Room room;
     private final Player player;
     private final float valueBoxSize;
+    private final float playerWidth;
     private final Map<ActionKind, Consumer<Action>> animations;
 
     public AbstractRoomTask(final RoomController roomController, final ExecutionController execution) {
@@ -50,6 +52,7 @@ public abstract class AbstractRoomTask implements LoopableTask {
                                                  .getCurrentAspectRatio()
                                                  .getManifest()
                                                  .getScaledValueBoxSize();
+        this.playerWidth = this.roomController.getRoomScreen().getDrawableOf(this.player).getWidth();
         // Define all the supported animations
         this.animations = new EnumMap<>(ActionKind.class);
         this.animations.put(ActionKind.DROP_MAIN_HAND, this::animateDropMainHand);
@@ -89,7 +92,8 @@ public abstract class AbstractRoomTask implements LoopableTask {
 
     private void animateDropOutput(final Action action) {
         final OutputBelt belt = this.room.getOutputBelt();
-        interpolate(this.player.getPosition(), belt.getEndPosition(), anchorHand(this.player::setPosition));
+        interpolate(this.player.getPosition(), belt.getEndPosition().cpy().add(-this.valueBoxSize / 2, 0),
+                anchorHand(this.player::setPosition));
         interpolatePlayerDownUpAndCall(() -> {
             belt.enqueue(this.player.getHand().get());
             this.player.discardHand();
@@ -98,16 +102,22 @@ public abstract class AbstractRoomTask implements LoopableTask {
 
     private void animatePickInput(final Action action) {
         final InputBelt belt = this.room.getInputBelt();
-        interpolate(this.player.getPosition(), belt.getEndPosition(), this.player::setPosition);
+        interpolate(this.player.getPosition(), belt.getEndPosition().cpy().add(-this.valueBoxSize / 2, 0),
+                this.player::setPosition);
         interpolatePlayerDownUpAndCall(() -> {
             final ValueBox value = belt.poll().get();
             this.player.setHand(value);
+            repositionHand();
         });
     }
 
     private void animateLocateMemoryAddress(final Action action) {
         interpolate(this.player.getPosition(),
-                this.room.getMemoryArea().get().getCellPosition(action.getMemoryAddress()),
+                this.room.getMemoryArea()
+                         .get()
+                         .getCellPosition(action.getMemoryAddress())
+                         .cpy()
+                         .add(-this.valueBoxSize + MemoryAreaImpl.TILE_BOX_OFFSET, 0),
                 anchorHand(this.player::setPosition));
     }
 
@@ -116,6 +126,7 @@ public abstract class AbstractRoomTask implements LoopableTask {
             final ValueBox copy = this.room.getMemoryArea().get().getValueBox(action.getMemoryAddress()).get().cpy();
             this.roomController.getRoomScreen().addEntities(copy);
             this.player.setHand(copy);
+            repositionHand();
         });
     }
 
@@ -156,11 +167,16 @@ public abstract class AbstractRoomTask implements LoopableTask {
 
     private <T> Consumer<T> anchorHand(final Consumer<T> toDecorate) {
         return pos -> {
-            this.player.getHand()
-                       .ifPresent(hand -> hand.setRelativePosition(
-                               new Vector2(0, this.player.getHeight() - this.valueBoxSize)));
             toDecorate.accept(pos);
+            repositionHand();
         };
+    }
+
+    private void repositionHand() {
+        this.player.getHand().ifPresent(hand -> {
+            hand.setRelativePosition(new Vector2((this.playerWidth - this.valueBoxSize) / 2,
+                    this.player.getHeight() - this.valueBoxSize));
+        });
     }
 
     private void pushFinishedTask() {

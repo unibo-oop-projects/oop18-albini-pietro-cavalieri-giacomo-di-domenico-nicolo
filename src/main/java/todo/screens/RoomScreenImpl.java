@@ -119,6 +119,11 @@ public class RoomScreenImpl implements RoomScreen {
     }
 
     @Override
+    public Drawable<? extends Entity> getDrawableOf(final Entity entity) {
+        return this.entitiesToDrawables.get(entity);
+    }
+
+    @Override
     public void reloadRoom() {
         // Clear everything
         this.entities.clear();
