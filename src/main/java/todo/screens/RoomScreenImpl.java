@@ -29,6 +29,7 @@ public class RoomScreenImpl implements RoomScreen {
     private final RoomController roomController;
     private final List<Entity> entities;
     private final List<Entity> newEntities;
+    private final List<Entity> entitiesToRemove;
     private final SortedMap<Integer, List<Drawable<? extends Entity>>> drawables;
     private final Map<Entity, Drawable<? extends Entity>> entitiesToDrawables;
     private final SpriteBatch batch;
@@ -41,6 +42,7 @@ public class RoomScreenImpl implements RoomScreen {
         this.roomController = Objects.requireNonNull(roomController);
         this.entities = new ArrayList<>();
         this.newEntities = new ArrayList<>();
+        this.entitiesToRemove = new ArrayList<>();
         this.drawables = new TreeMap<>();
         this.entitiesToDrawables = new HashMap<>();
         // Create the UI
@@ -63,7 +65,7 @@ public class RoomScreenImpl implements RoomScreen {
     public void render(final float delta) {
         Gdx.gl.glClear(GL30.GL_COLOR_BUFFER_BIT);
         this.roomController.onUpdate(delta);
-        loadNewEntities();
+        updateEntitiesList();
         this.entities.forEach(e -> e.update(delta));
         this.batch.begin();
         this.drawables.forEach((z, dl) -> dl.forEach(d -> d.onDraw(this.batch, delta)));
@@ -72,7 +74,7 @@ public class RoomScreenImpl implements RoomScreen {
         this.stage.draw();
     }
 
-    private void loadNewEntities() {
+    private void updateEntitiesList() {
         this.newEntities.forEach(e -> {
             this.entities.add(e);
             final Drawable<? extends Entity> drawable = this.drawableFactory.fromEntity(e);
@@ -80,7 +82,13 @@ public class RoomScreenImpl implements RoomScreen {
             this.drawables.putIfAbsent(drawable.getZIndex(), new ArrayList<>());
             this.drawables.get(drawable.getZIndex()).add(drawable);
         });
+        this.entitiesToRemove.forEach(e -> {
+            this.entities.remove(e);
+            final Drawable<? extends Entity> drawable = this.entitiesToDrawables.get(e);
+            this.drawables.get(drawable.getZIndex()).remove(drawable);
+        });
         this.newEntities.clear();
+        this.entitiesToRemove.clear();
     }
 
     @Override
@@ -144,8 +152,6 @@ public class RoomScreenImpl implements RoomScreen {
 
     @Override
     public void removeEntity(final Entity entity) {
-        this.entities.remove(entity);
-        final Drawable<? extends Entity> drawable = this.entitiesToDrawables.get(entity);
-        this.drawables.get(drawable.getZIndex()).remove(drawable);
+        this.entitiesToRemove.add(entity);
     }
 }
