@@ -132,7 +132,7 @@ public final class MemoryAreaImpl extends BaseEntity implements MemoryArea {
 
         private int rows = DEFAULT_ROWS;
         private int cols = DEFAULT_COLS;
-        private Optional<List<ValueBox>> initialValues = Optional.empty();
+        private Optional<List<Optional<ValueBox>>> initialValues = Optional.empty();
 
         @Override
         public Builder size(final int rows, final int columns) {
@@ -142,8 +142,8 @@ public final class MemoryAreaImpl extends BaseEntity implements MemoryArea {
         }
 
         @Override
-        public Builder initialValues(final List<ValueBox> values) {
-            this.initialValues = Optional.of(values);
+        public Builder initialValues(final List<Optional<ValueBox>> list) {
+            this.initialValues = Optional.of(list);
             return this;
         }
 
@@ -161,15 +161,18 @@ public final class MemoryAreaImpl extends BaseEntity implements MemoryArea {
             if (this.initialValues.isPresent()) {
                 // Fill in the list of lists with all empty Optionals or with the specified
                 // initial values
-                final Optional<Iterator<ValueBox>> initialValuesIterator = this.initialValues.map(i -> i.iterator());
+                final Optional<Iterator<Optional<ValueBox>>> initialValuesIterator = this.initialValues.map(
+                        i -> i.iterator());
                 for (int y = 0; y < this.rows; y++) {
                     areaImpl.matrix.add(new ArrayList<>());
                     for (int x = 0; x < this.cols; x++) {
                         if (initialValuesIterator.isPresent() && initialValuesIterator.get().hasNext()) {
-                            final ValueBox box = initialValuesIterator.get().next();
-                            areaImpl.matrix.get(y).add(Optional.of(box));
-                            box.setParent(areaImpl);
-                            box.setRelativePosition(areaImpl.getCellRelativePosition(x, y));
+                            final Optional<ValueBox> box = initialValuesIterator.get().next();
+                            areaImpl.matrix.get(y).add(box);
+                            if (box.isPresent()) {
+                                box.get().setParent(areaImpl);
+                                box.get().setRelativePosition(areaImpl.getCellRelativePosition(x, y));
+                            }
                         } else {
                             areaImpl.matrix.get(y).add(Optional.empty());
                         }

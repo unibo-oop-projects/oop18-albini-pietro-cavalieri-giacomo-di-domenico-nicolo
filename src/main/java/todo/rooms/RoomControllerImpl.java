@@ -185,12 +185,20 @@ public class RoomControllerImpl implements RoomController {
                                                                 .map(val -> new ValueBoxImpl.Builder().value(val)
                                                                                                       .build())
                                                                 .collect(Collectors.toList());
-        final List<ValueBox> initialMemory = this.levelController.getLevelMemoryAddresses()
-                                                                 .stream()
-                                                                 .filter(val -> val.isPresent())
-                                                                 .map(val -> new ValueBoxImpl.Builder().value(val)
-                                                                                                       .build())
-                                                                 .collect(Collectors.toList());
+        final List<Optional<ValueBox>> initialMemory = this.levelController.getLevelMemoryAddresses()
+                                                                           .stream()
+                                                                           .map(val -> {
+                                                                               if (val.isPresent()) {
+                                                                                   return new ValueBoxImpl.Builder().value(
+                                                                                           val).build();
+                                                                               } else {
+                                                                                   return null;
+                                                                               }
+                                                                           })
+                                                                           // This is done in two steps otherwise Java's
+                                                                           // type inference screws up
+                                                                           .map(val -> Optional.ofNullable(val))
+                                                                           .collect(Collectors.toList());
         this.room = new RoomImpl.Builder().initialInput(initialInput)
                                           .memoryArea(this.levelController.getLevelMemoryAreaWidth(),
                                                   this.levelController.getLevelMemoryAreaHeight(), initialMemory)

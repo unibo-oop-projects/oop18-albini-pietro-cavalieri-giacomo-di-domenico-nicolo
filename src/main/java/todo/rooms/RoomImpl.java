@@ -34,7 +34,7 @@ public final class RoomImpl implements Room {
     private final Player player;
 
     private RoomImpl(final List<ValueBox> input, final int memoryAreaWidth, final int memoryAreaHeight,
-            final List<ValueBox> values) {
+            final List<Optional<ValueBox>> values) {
         final ResolutionManager res = ResolutionManagerImpl.getInstance();
         final Textures textures = res.getCurrentAspectRatio().getTextures();
         final Texture floor = textures.getTexture(Textures.FLOOR).scaled();
@@ -96,7 +96,7 @@ public final class RoomImpl implements Room {
         private int memoryAreaWidth;
         private int memoryAreaHeight;
         private final List<ValueBox> initialInput;
-        private final List<ValueBox> memoryAreaValues;
+        private final List<Optional<ValueBox>> memoryAreaValues;
 
         public Builder() {
             this.memoryAreaWidth = 0;
@@ -125,7 +125,7 @@ public final class RoomImpl implements Room {
         }
 
         @Override
-        public RoomBuilder memoryArea(final int width, final int height, final List<ValueBox> values) {
+        public RoomBuilder memoryArea(final int width, final int height, final List<Optional<ValueBox>> values) {
             memoryArea(width, height);
             this.memoryAreaValues.addAll(values);
             return this;

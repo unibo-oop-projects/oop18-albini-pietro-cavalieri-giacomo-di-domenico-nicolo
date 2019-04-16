@@ -1,6 +1,7 @@
 package todo.entities.level.builders;
 
 import java.util.List;
+import java.util.Optional;
 
 import todo.entities.EntityBuilder;
 import todo.entities.level.MemoryArea;
@@ -28,5 +29,5 @@ public interface MemoryAreaBuilder<S extends MemoryAreaBuilder<? extends S>> ext
      *            elements will be taken
      * @return the builder
      */
-    S initialValues(List<ValueBox> values);
+    S initialValues(List<Optional<ValueBox>> values);
 }
