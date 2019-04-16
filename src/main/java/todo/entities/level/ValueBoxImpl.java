@@ -34,7 +34,7 @@ public final class ValueBoxImpl extends BaseEntity implements ValueBox {
     }
 
     @Override
-    public ValueBox cpy() {
+    public ValueBox copy() {
         return new Builder().position(getPosition())
                             .rotation(getRotation())
                             .scale(getScale())

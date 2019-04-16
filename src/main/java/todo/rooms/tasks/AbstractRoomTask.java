@@ -135,7 +135,7 @@ public abstract class AbstractRoomTask implements LoopableTask {
 
     private void animateCopyFrom(final Action action) {
         interpolatePlayerDownUpAndCall(() -> {
-            final ValueBox copy = this.room.getMemoryArea().get().getValueBox(action.getMemoryAddress()).get().cpy();
+            final ValueBox copy = this.room.getMemoryArea().get().getValueBox(action.getMemoryAddress()).get().copy();
             this.player.setHand(registerEntity(copy));
             repositionHand();
         });
@@ -145,7 +145,7 @@ public abstract class AbstractRoomTask implements LoopableTask {
         final MemoryArea memoryArea = this.room.getMemoryArea().get();
         interpolatePlayerDownUpAndCall(() -> {
             final Optional<ValueBox> old = memoryArea.getValueBox(action.getMemoryAddress());
-            final ValueBox copy = this.player.getHand().get().cpy();
+            final ValueBox copy = this.player.getHand().get().copy();
             memoryArea.setValueBox(action.getMemoryAddress(), registerEntity(copy));
             old.ifPresent(box -> this.roomController.getRoomScreen().removeEntity(box));
         });
@@ -158,7 +158,7 @@ public abstract class AbstractRoomTask implements LoopableTask {
         call(() -> {
             final Value newValue = this.roomController.getExecutionController().get().getMainHandContent();
             final ValueBox newBox = new ValueBoxImpl.Builder().value(newValue).build();
-            this.player.setHand(registerEntity(newBox.cpy()));
+            this.player.setHand(registerEntity(newBox.copy()));
             repositionHand();
         });
         interpolatePlayerHeight(this.valueBoxSize, this.player.getHeight());
