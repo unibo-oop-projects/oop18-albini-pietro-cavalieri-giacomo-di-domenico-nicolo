@@ -28,6 +28,7 @@ import todo.entities.tasks.common.RunAfterTask;
 import todo.entities.tasks.common.Vector2InterpolateTask;
 import todo.rooms.Room;
 import todo.rooms.RoomController;
+import todo.rooms.RoomEventListener;
 import todo.vm.Action;
 import todo.vm.ActionKind;
 import todo.vm.Value;
@@ -39,6 +40,7 @@ public abstract class AbstractRoomTask implements LoopableTask {
     protected final List<LoopableTaskManager> executingTasks;
     protected final ExecutionController execution;
     private Optional<LoopableTask> playerTask;
+    protected final RoomEventListener roomEventListener;
     private final RoomController roomController;
     private final Room room;
     private final Player player;
@@ -46,10 +48,12 @@ public abstract class AbstractRoomTask implements LoopableTask {
     private final float playerWidth;
     private final Map<ActionKind, Consumer<Action>> animations;
 
-    public AbstractRoomTask(final RoomController roomController, final ExecutionController execution) {
+    public AbstractRoomTask(final RoomController roomController, final ExecutionController execution,
+            final RoomEventListener roomEventListener) {
         this.playerTask = Optional.empty();
         this.executingTasks = new ArrayList<>();
         this.execution = Objects.requireNonNull(execution);
+        this.roomEventListener = Objects.requireNonNull(roomEventListener);
         this.roomController = Objects.requireNonNull(roomController);
         this.room = this.roomController.getRoom();
         this.player = this.room.getPlayer();
@@ -258,6 +262,7 @@ public abstract class AbstractRoomTask implements LoopableTask {
     protected boolean areAllPendingTasksDone() {
         if (this.executingTasks.stream().allMatch(task -> task.getTasksCount() == 0)) {
             this.executingTasks.clear();
+            this.roomEventListener.animationsCompleted();
             return true;
         }
         return false;

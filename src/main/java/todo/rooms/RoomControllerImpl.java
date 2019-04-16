@@ -32,8 +32,7 @@ public class RoomControllerImpl implements RoomController {
         this.levelController = Objects.requireNonNull(levelController);
         this.taskManager = new QueuedLoopableTaskManager();
         this.execution = Optional.empty();
-        this.eventListener = new RoomEventListener(this);
-        this.eventListener.listen(levelController.getEventManager());
+        this.eventListener = new RoomEventListenerImpl(this, levelController.getEventManager());
         this.isPlaying = false;
         this.uiLocked = false;
         refreshRoom();
@@ -67,7 +66,7 @@ public class RoomControllerImpl implements RoomController {
         startExecution();
         this.isPlaying = true;
         this.uiLocked = true;
-        this.taskManager.add(new VmTask(this, this.execution.get()));
+        this.taskManager.add(new VmTask(this, this.execution.get(), this.eventListener));
         refreshScreen();
     }
 
@@ -75,7 +74,7 @@ public class RoomControllerImpl implements RoomController {
     public void onStep() {
         Checks.require(canStep(), IllegalStateException.class, "The game can not be stepped.");
         startExecution();
-        this.taskManager.add(new StepTask(this, this.execution.get()));
+        this.taskManager.add(new StepTask(this, this.execution.get(), this.eventListener));
         refreshScreen();
     }
 
