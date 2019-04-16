@@ -57,7 +57,7 @@ public final class RoomImpl implements Room {
                                                       .valueBoxBoundaries(beltHorizontalMargin, beltVerticalMargin)
                                                       .build();
         if (memoryAreaWidth > 0 && memoryAreaHeight > 0) {
-            final Vector2 memoryAreaPosition = floor.getFrom().add(floor.getWidth() / 2, floor.getWidth() / 2);
+            final Vector2 memoryAreaPosition = floor.getFrom().add(floor.getWidth() / 2, floor.getHeight() / 2);
             this.memoryArea = Optional.of(new MemoryAreaImpl.Builder().position(memoryAreaPosition)
                                                                       .size(memoryAreaHeight, memoryAreaWidth)
                                                                       .initialValues(Objects.requireNonNull(values))
