@@ -1,6 +1,7 @@
 package todo.vm;
 
 import java.util.List;
+import java.util.NoSuchElementException;
 
 import todo.utils.UniqueId;
 import todo.vm.exceptions.VmRuntimeException;
@@ -45,4 +46,15 @@ public interface Vm {
      * @return the number of executed instructions
      */
     public int getExecutedInstructionsCount();
+
+    /**
+     * @return the content of the provided memory address
+     * @throws NoSuchElementException if the memory address does not exist
+     */
+    public Value getMemoryAddressContent(int memoryAddress);
+
+    /**
+     * @return the content of the main hand
+     */
+    public Value getMainHandContent();
 }

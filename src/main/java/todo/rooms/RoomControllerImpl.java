@@ -52,6 +52,11 @@ public class RoomControllerImpl implements RoomController {
     }
 
     @Override
+    public Optional<ExecutionController> getExecutionController() {
+        return this.execution;
+    }
+
+    @Override
     public void onPlay() {
         Checks.require(!isPlaying(), IllegalStateException.class, "The game is already playing.");
         startExecution();

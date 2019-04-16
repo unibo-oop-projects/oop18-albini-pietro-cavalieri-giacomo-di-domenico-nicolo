@@ -1,6 +1,7 @@
 package todo.controller;
 
 import java.util.List;
+import java.util.NoSuchElementException;
 
 import todo.vm.Action;
 import todo.vm.Value;
@@ -34,6 +35,17 @@ public interface ExecutionController {
      * @return the list of values stored on the output
      */
     public List<Value> getOutput();
+
+    /**
+     * @return the content of the provided memory address
+     * @throws NoSuchElementException if the memory address does not exist
+     */
+    public Value getMemoryAddressContent(int memoryAddress);
+
+    /**
+     * @return the content of the main hand
+     */
+    public Value getMainHandContent();
 
     /**
      * @return true if the execution of the program has finished

@@ -13,11 +13,13 @@ import com.badlogic.gdx.math.Vector2;
 
 import todo.controller.ExecutionController;
 import todo.drawables.screens.ResolutionManagerImpl;
+import todo.entities.Entity;
 import todo.entities.level.InputBelt;
 import todo.entities.level.MemoryAreaImpl;
 import todo.entities.level.OutputBelt;
 import todo.entities.level.Player;
 import todo.entities.level.ValueBox;
+import todo.entities.level.ValueBoxImpl;
 import todo.entities.tasks.LoopableTask;
 import todo.entities.tasks.LoopableTaskManager;
 import todo.entities.tasks.common.FloatInterpolateTask;
@@ -27,6 +29,7 @@ import todo.rooms.Room;
 import todo.rooms.RoomController;
 import todo.vm.Action;
 import todo.vm.ActionKind;
+import todo.vm.Value;
 
 public abstract class AbstractRoomTask implements LoopableTask {
     private static final float BASE_MOVEMENT_DURATION = 1f;
@@ -61,6 +64,8 @@ public abstract class AbstractRoomTask implements LoopableTask {
         this.animations.put(ActionKind.LOCATE_MEMORY_ADDRESS, this::animateLocateMemoryAddress);
         this.animations.put(ActionKind.COPY_FROM, this::animateCopyFrom);
         this.animations.put(ActionKind.COPY_TO, this::animateCopyTo);
+        this.animations.put(ActionKind.ADD, this::animateMath);
+        this.animations.put(ActionKind.SUB, this::animateMath);
     }
 
     @Override
@@ -124,8 +129,7 @@ public abstract class AbstractRoomTask implements LoopableTask {
     private void animateCopyFrom(final Action action) {
         interpolatePlayerDownUpAndCall(() -> {
             final ValueBox copy = this.room.getMemoryArea().get().getValueBox(action.getMemoryAddress()).get().cpy();
-            this.roomController.getRoomScreen().addEntities(copy);
-            this.player.setHand(copy);
+            this.player.setHand(registerEntity(copy));
             repositionHand();
         });
     }
@@ -133,9 +137,21 @@ public abstract class AbstractRoomTask implements LoopableTask {
     private void animateCopyTo(final Action action) {
         interpolatePlayerDownUpAndCall(() -> {
             final ValueBox copy = this.player.getHand().get().cpy();
-            this.roomController.getRoomScreen().addEntities(copy);
-            this.room.getMemoryArea().get().setValueBox(action.getMemoryAddress(), copy);
+            this.room.getMemoryArea().get().setValueBox(action.getMemoryAddress(), registerEntity(copy));
         });
+    }
+
+    private void animateMath(final Action action) {
+        final float high = this.player.getHeight() + this.valueBoxSize;
+        interpolatePlayerHeight(this.player.getHeight(), high);
+        interpolatePlayerHeight(high, this.valueBoxSize);
+        call(() -> {
+            final Value newValue = this.roomController.getExecutionController().get().getMainHandContent();
+            final ValueBox newBox = new ValueBoxImpl.Builder().value(newValue).build();
+            this.player.setHand(registerEntity(newBox.cpy()));
+            repositionHand();
+        });
+        interpolatePlayerHeight(this.valueBoxSize, this.player.getHeight());
     }
 
     private void interpolate(final Vector2 start, final Vector2 end, final Consumer<Vector2> updatePosition) {
@@ -177,6 +193,11 @@ public abstract class AbstractRoomTask implements LoopableTask {
             hand.setRelativePosition(new Vector2((this.playerWidth - this.valueBoxSize) / 2,
                     this.player.getHeight() - this.valueBoxSize));
         });
+    }
+
+    private <T extends Entity> T registerEntity(final T entity) {
+        this.roomController.getRoomScreen().addEntities(entity);
+        return entity;
     }
 
     private void pushFinishedTask() {

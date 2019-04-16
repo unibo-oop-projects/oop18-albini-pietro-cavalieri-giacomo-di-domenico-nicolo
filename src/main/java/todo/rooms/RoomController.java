@@ -1,5 +1,8 @@
 package todo.rooms;
 
+import java.util.Optional;
+
+import todo.controller.ExecutionController;
 import todo.controller.LevelController;
 import todo.screens.RoomScreen;
 import todo.vm.instructions.Instruction;
@@ -23,6 +26,14 @@ public interface RoomController {
      * @return the room screen
      */
     RoomScreen getRoomScreen();
+
+    /**
+     * This method returns the execution controller only if the program is currently
+     * being executed.
+     *
+     * @return the execution controller
+     */
+    Optional<ExecutionController> getExecutionController();
 
     /**
      * Called when the user wants to play the program.
@@ -131,7 +142,7 @@ public interface RoomController {
 
     /**
      * TODO
-     * 
+     *
      * @param deltaTime
      */
     void onUpdate(float deltaTime);
