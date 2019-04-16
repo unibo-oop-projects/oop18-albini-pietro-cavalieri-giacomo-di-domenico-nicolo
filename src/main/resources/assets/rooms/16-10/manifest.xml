@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest>
     <properties>
-        <floorTileSize>121</floorTileSize>
+        <floorTileSize>140</floorTileSize>
         <originalWidth>3840</originalWidth>
         <originalHeight>2400</originalHeight>
     </properties>
     <textures>
         <walls x="0" y="0"/>
-        <floor x="466" y="231"/>
-        <beltInput x="432" fromY="208" toY="1076"/>
-        <beltOutput x="2292" fromY="208" toY="1076"/>
+        <floor x="236" y="0"/>
+        <beltInput x="190" fromY="0" toY="1038"/>
+        <beltOutput x="2341" fromY="0" toY="1038"/>
     </textures>
 </manifest>
