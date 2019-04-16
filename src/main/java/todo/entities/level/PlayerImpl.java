@@ -12,7 +12,7 @@ import todo.entities.EntityVisitor;
 import todo.entities.level.builders.PlayerBuilder;
 import todo.entities.tasks.QueuedLoopableTaskManager;
 import todo.entities.tasks.SequentialLoopableTaskManager;
-import todo.entities.tasks.common.InterpolateTask;
+import todo.entities.tasks.common.FloatInterpolateTask;
 import todo.entities.tasks.common.Vector2InterpolateTask;
 
 /**
@@ -77,8 +77,11 @@ public final class PlayerImpl extends BaseTaskAcceptingEntity<SequentialLoopable
 
     @Override
     public void setHeight(final float height, final float duration) {
-        getLoopableTaskManager().add(new InterpolateTask<Float>((f, t, a, i) -> i.apply(f, t, a), this.height, height,
-                h -> this.height = h, duration, Interpolation.linear));
+        final Optional<Vector2> handRelativePosition = this.hand.map(h -> h.getRelativePosition());
+        getLoopableTaskManager().add(new FloatInterpolateTask(this.height, height, h -> {
+            this.height = h;
+            this.hand.ifPresent(hand -> hand.setRelativePosition(handRelativePosition.get()));
+        }, duration, Interpolation.linear));
     }
 
     @Override

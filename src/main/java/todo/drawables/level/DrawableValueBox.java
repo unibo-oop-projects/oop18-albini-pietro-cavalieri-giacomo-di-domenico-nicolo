@@ -1,52 +1,49 @@
 package todo.drawables.level;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
-import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator.FreeTypeFontParameter;
 import com.badlogic.gdx.math.Vector2;
 
 import todo.drawables.BaseDrawable;
 import todo.drawables.screens.ResolutionManagerImpl;
 import todo.entities.level.ValueBox;
+import todo.utils.UIConstants;
 
 /**
  * This clas represents a drawable value box.
  */
 public final class DrawableValueBox extends BaseDrawable<ValueBox> {
-    private static final float BOX_SIZE = ResolutionManagerImpl.getInstance()
-                                                               .getCurrentAspectRatio()
-                                                               .getManifest()
-                                                               .getScaledValueBoxSize();
-
+    private static final float FONT_TO_SIZE_RATIO = 0.5f;
     private final Texture numberTexture;
     private final Texture letterTexture;
     private final BitmapFont boxFont;
+    private final float boxSize;
 
     public DrawableValueBox(final ValueBox valueBox) {
         super(valueBox);
+        this.boxSize = ResolutionManagerImpl.getInstance()
+                                            .getCurrentAspectRatio()
+                                            .getManifest()
+                                            .getScaledValueBoxSize();
         this.numberTexture = new Texture(Gdx.files.internal("assets/number-box.png"));
         this.letterTexture = new Texture(Gdx.files.internal("assets/letter-box.png"));
         // Generate the font
-        final FreeTypeFontGenerator fontGenerator = new FreeTypeFontGenerator(
-                Gdx.files.internal("assets/fonts/arial.ttf"));
-        final FreeTypeFontParameter fontParams = new FreeTypeFontParameter();
-        fontParams.size = 32;
-        this.boxFont = fontGenerator.generateFont(fontParams);
-        fontGenerator.dispose();
+        this.boxFont = UIConstants.generateFont(UIConstants.ARIAL_FILE, Color.WHITE,
+                Math.round(this.boxSize * FONT_TO_SIZE_RATIO));
     }
 
     @Override
     public float getUnscaledWidth() {
-        return BOX_SIZE;
+        return this.boxSize;
     }
 
     @Override
     public float getUnscaledHeight() {
-        return BOX_SIZE;
+        return this.boxSize;
     }
 
     @Override
