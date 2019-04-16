@@ -1,6 +1,7 @@
 package todo.rooms;
 
 import java.util.List;
+import java.util.Optional;
 
 import todo.entities.level.ValueBox;
 
@@ -42,7 +43,7 @@ public interface RoomBuilder {
      * @param values is the list of values in the memory area
      * @return the builder
      */
-    RoomBuilder memoryArea(int width, int height, List<ValueBox> values);
+    RoomBuilder memoryArea(int width, int height, List<Optional<ValueBox>> values);
 
     /**
      * Build the room.

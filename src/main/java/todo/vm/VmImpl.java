@@ -6,6 +6,7 @@ import java.util.Collections;
 import java.util.Deque;
 import java.util.EnumMap;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Objects;
 
 import todo.utils.Checks;
@@ -71,6 +72,18 @@ public class VmImpl implements Vm {
     @Override
     public int getExecutedInstructionsCount() {
         return this.state.executedInstructionsCount;
+    }
+
+    @Override
+    public Value getMemoryAddressContent(final int memoryAddress) {
+        Checks.require(memoryAddress < this.state.memoryAddresses.size(), NoSuchElementException.class);
+        Checks.require(memoryAddress >= 0, NoSuchElementException.class);
+        return this.state.memoryAddresses.get(memoryAddress);
+    }
+
+    @Override
+    public Value getMainHandContent() {
+        return this.state.getRegister(Register.MAIN_HAND);
     }
 
     private int programCounter() {

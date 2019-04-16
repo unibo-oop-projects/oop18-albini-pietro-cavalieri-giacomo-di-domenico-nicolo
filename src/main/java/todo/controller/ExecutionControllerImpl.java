@@ -125,6 +125,16 @@ public class ExecutionControllerImpl implements ExecutionController {
     }
 
     @Override
+    public Value getMemoryAddressContent(final int memoryAddress) {
+        return this.userVm.getMemoryAddressContent(memoryAddress);
+    }
+
+    @Override
+    public Value getMainHandContent() {
+        return this.userVm.getMainHandContent();
+    }
+
+    @Override
     public boolean hasFinished() {
         return this.userVm.hasFinished() || this.stopped;
     }

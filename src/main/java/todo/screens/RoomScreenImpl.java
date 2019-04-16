@@ -1,6 +1,7 @@
 package todo.screens;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -27,6 +28,8 @@ import todo.rooms.RoomController;
 public class RoomScreenImpl implements RoomScreen {
     private final RoomController roomController;
     private final List<Entity> entities;
+    private final List<Entity> newEntities;
+    private final List<Entity> entitiesToRemove;
     private final SortedMap<Integer, List<Drawable<? extends Entity>>> drawables;
     private final Map<Entity, Drawable<? extends Entity>> entitiesToDrawables;
     private final SpriteBatch batch;
@@ -38,6 +41,8 @@ public class RoomScreenImpl implements RoomScreen {
     public RoomScreenImpl(final RoomController roomController) {
         this.roomController = Objects.requireNonNull(roomController);
         this.entities = new ArrayList<>();
+        this.newEntities = new ArrayList<>();
+        this.entitiesToRemove = new ArrayList<>();
         this.drawables = new TreeMap<>();
         this.entitiesToDrawables = new HashMap<>();
         // Create the UI
@@ -60,12 +65,30 @@ public class RoomScreenImpl implements RoomScreen {
     public void render(final float delta) {
         Gdx.gl.glClear(GL30.GL_COLOR_BUFFER_BIT);
         this.roomController.onUpdate(delta);
+        updateEntitiesList();
         this.entities.forEach(e -> e.update(delta));
         this.batch.begin();
         this.drawables.forEach((z, dl) -> dl.forEach(d -> d.onDraw(this.batch, delta)));
         this.batch.end();
         this.stage.act(delta);
         this.stage.draw();
+    }
+
+    private void updateEntitiesList() {
+        this.newEntities.forEach(e -> {
+            this.entities.add(e);
+            final Drawable<? extends Entity> drawable = this.drawableFactory.fromEntity(e);
+            this.entitiesToDrawables.put(e, drawable);
+            this.drawables.putIfAbsent(drawable.getZIndex(), new ArrayList<>());
+            this.drawables.get(drawable.getZIndex()).add(drawable);
+        });
+        this.entitiesToRemove.forEach(e -> {
+            this.entities.remove(e);
+            final Drawable<? extends Entity> drawable = this.entitiesToDrawables.get(e);
+            this.drawables.get(drawable.getZIndex()).remove(drawable);
+        });
+        this.newEntities.clear();
+        this.entitiesToRemove.clear();
     }
 
     @Override
@@ -104,6 +127,11 @@ public class RoomScreenImpl implements RoomScreen {
     }
 
     @Override
+    public Drawable<? extends Entity> getDrawableOf(final Entity entity) {
+        return this.entitiesToDrawables.get(entity);
+    }
+
+    @Override
     public void reloadRoom() {
         // Clear everything
         this.entities.clear();
@@ -119,19 +147,11 @@ public class RoomScreenImpl implements RoomScreen {
 
     @Override
     public void addEntities(final Entity... entities) {
-        for (final Entity e : entities) {
-            this.entities.add(e);
-            final Drawable<? extends Entity> drawable = this.drawableFactory.fromEntity(e);
-            this.entitiesToDrawables.put(e, drawable);
-            this.drawables.putIfAbsent(drawable.getZIndex(), new ArrayList<>());
-            this.drawables.get(drawable.getZIndex()).add(drawable);
-        }
+        this.newEntities.addAll(Arrays.asList(entities));
     }
 
     @Override
     public void removeEntity(final Entity entity) {
-        this.entities.remove(entity);
-        final Drawable<? extends Entity> drawable = this.entitiesToDrawables.get(entity);
-        this.drawables.get(drawable.getZIndex()).remove(drawable);
+        this.entitiesToRemove.add(entity);
     }
 }

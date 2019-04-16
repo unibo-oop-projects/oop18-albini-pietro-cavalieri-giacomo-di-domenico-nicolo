@@ -16,6 +16,7 @@ public class Incr extends BaseInstruction implements AddressableInstruction {
 
     @Override
     public void buildMicrocode(final MicrocodeBuilder builder) {
+        builder.add(new MicroDropMainHand());
         builder.add(new MicroResolveMemoryAddress(this.memoryAddress));
         builder.add(new MicroIncr());
         builder.add(new MicroCopyFrom());

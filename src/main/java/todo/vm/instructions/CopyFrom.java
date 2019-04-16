@@ -16,6 +16,7 @@ public class CopyFrom extends BaseInstruction implements AddressableInstruction 
 
     @Override
     public void buildMicrocode(final MicrocodeBuilder builder) {
+        builder.add(new MicroDropMainHand());
         builder.add(new MicroResolveMemoryAddress(this.memoryAddress));
         builder.add(new MicroCopyFrom());
     }
