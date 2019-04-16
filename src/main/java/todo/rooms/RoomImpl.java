@@ -26,7 +26,7 @@ import todo.entities.level.ValueBox;
 import todo.utils.Checks;
 
 public final class RoomImpl implements Room {
-
+    private static final float BELT_BOX_MARGIN = 16f;
     private final Floor floor;
     private final InputBelt inputBelt;
     private final OutputBelt outputBelt;
@@ -41,8 +41,9 @@ public final class RoomImpl implements Room {
         final Texture beltInput = textures.getTexture(Textures.BELT_INPUT).scaled();
         final Texture beltOutput = textures.getTexture(Textures.BELT_OUTPUT).scaled();
         final Vector2 playerStartingPosition = beltInput.getFrom().add(beltOutput.getTo()).scl(0.5f);
-        final float beltHorizontalMargin = 16f;
-        final float beltVerticalMargin = res.getCurrentAspectRatio().getManifest().getScaledValueBoxSize() + 16f;
+        final float beltHorizontalMargin = BELT_BOX_MARGIN;
+        final float beltVerticalMargin = res.getCurrentAspectRatio().getManifest().getScaledValueBoxSize()
+                + BELT_BOX_MARGIN;
         this.player = new PlayerImpl.Builder().position(playerStartingPosition).build();
         this.floor = new FloorImpl.Builder().position(floor.getFrom())
                                             .size(floor.getWidth(), floor.getHeight())
@@ -57,7 +58,11 @@ public final class RoomImpl implements Room {
                                                       .valueBoxBoundaries(beltHorizontalMargin, beltVerticalMargin)
                                                       .build();
         if (memoryAreaWidth > 0 && memoryAreaHeight > 0) {
-            final Vector2 memoryAreaPosition = floor.getFrom().add(floor.getWidth() / 2, floor.getHeight() / 2);
+            final Vector2 memoryAreaPosition = floor.getFrom()
+                                                    .add(floor.getWidth() / 2,
+                                                            floor.getHeight() / 2 + res.getCurrentAspectRatio()
+                                                                                       .getManifest()
+                                                                                       .getFirstTileY());
             this.memoryArea = Optional.of(new MemoryAreaImpl.Builder().position(memoryAreaPosition)
                                                                       .size(memoryAreaHeight, memoryAreaWidth)
                                                                       .initialValues(Objects.requireNonNull(values))

@@ -40,6 +40,11 @@ public interface ResolutionManifest {
     float getScaledValueBoxSize();
 
     /**
+     * @return the Y coordinate of the first full floor tile
+     */
+    float getFirstTileY();
+
+    /**
      * Get a representation of the manifest queryable with XPath.
      *
      * @return a {@link XPathDocument} containing the manifest data

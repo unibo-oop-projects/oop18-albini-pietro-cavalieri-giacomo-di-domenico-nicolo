@@ -4,6 +4,7 @@
         <floorTileSize>140</floorTileSize>
         <originalWidth>3840</originalWidth>
         <originalHeight>2400</originalHeight>
+        <firstTileY>76</firstTileY>
     </properties>
     <textures>
         <walls x="0" y="0"/>
