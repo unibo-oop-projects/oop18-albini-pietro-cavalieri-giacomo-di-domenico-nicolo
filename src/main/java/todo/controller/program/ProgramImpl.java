@@ -145,7 +145,7 @@ public class ProgramImpl implements Program {
             try {
                 toPaste.addAll(new ParserImpl().parse(clipboardContent.get()));
             } catch (final ParserException e) {
-                this.eventManager.dispatch(new ParsingErrorEvent());
+                this.eventManager.dispatch(new ParsingErrorEvent(e));
             }
             if (!toPaste.isEmpty() && areAllInstructionsAllowed(toPaste) && !this.instructions.equals(toPaste)) {
                 addNewCommand(new ReplaceAllCommand(this.instructions, toPaste));

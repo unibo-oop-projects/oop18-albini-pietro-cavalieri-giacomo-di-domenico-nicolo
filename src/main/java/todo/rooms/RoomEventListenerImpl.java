@@ -7,9 +7,12 @@ import java.util.function.Consumer;
 import todo.controller.OptimizationGoal;
 import todo.events.EventManager;
 import todo.events.ExecutionErrorEvent;
+import todo.events.ParsingErrorEvent;
 import todo.events.PathologicalInputEvent;
 import todo.events.SuccessfulExecutionEvent;
 import todo.events.WrongOutputEvent;
+import todo.vm.parser.ParserException;
+import todo.vm.parser.Span;
 
 class RoomEventListenerImpl implements RoomEventListener {
     private final static String RED = "#CC0404";
@@ -24,6 +27,7 @@ class RoomEventListenerImpl implements RoomEventListener {
         manager.listen(ExecutionErrorEvent.class, deferred(this::handleExecutionError));
         manager.listen(SuccessfulExecutionEvent.class, deferred(this::handleSuccessfulExecution));
         manager.listen(PathologicalInputEvent.class, deferred(this::handlePathologicalInput));
+        manager.listen(ParsingErrorEvent.class, this::handleParsingError);
     }
 
     @Override
@@ -63,6 +67,26 @@ class RoomEventListenerImpl implements RoomEventListener {
         this.roomController.getRoomScreen().showDialog("Your program works!\n\n" + instructions + "\n" + steps, r -> {
             this.roomController.onStop();
         });
+    }
+
+    private void handleParsingError(final ParsingErrorEvent event) {
+        final ParserException exc = event.getException();
+        // Build the source code with the error spans highlighted
+        final String source = exc.getSource();
+        final StringBuilder annotatedSource = new StringBuilder();
+        int lastIndex = 0;
+        for (final Span span : exc.getSpans()) {
+            annotatedSource.append(source.substring(lastIndex, span.getStart()));
+            annotatedSource.append("[" + RED + "]" + source.substring(span.getStart(), span.getEnd()) + "[]");
+            lastIndex = span.getEnd();
+        }
+        annotatedSource.append(source.substring(lastIndex));
+        // Show the dialog
+        this.roomController.getRoomScreen()
+                           .showDialog("There is an error in the program you're trying to copy:\n" + exc.getMessage()
+                                   + "\n\n" + annotatedSource, r -> {
+                                       // Do nothing.
+                                   });
     }
 
     private <T> Consumer<T> deferred(final Consumer<T> toDecorate) {
