@@ -11,6 +11,7 @@ import todo.entities.level.ValueBox;
 import todo.entities.level.ValueBoxImpl;
 import todo.entities.tasks.LoopableTaskManager;
 import todo.entities.tasks.QueuedLoopableTaskManager;
+import todo.menu.MenuObserver;
 import todo.rooms.tasks.StepTask;
 import todo.rooms.tasks.VmTask;
 import todo.screens.RoomScreen;
@@ -21,6 +22,7 @@ import todo.vm.instructions.Instruction;
 public class RoomControllerImpl implements RoomController {
     private final LoopableTaskManager taskManager;
     private final LevelController levelController;
+    private final MenuObserver menuObserver;
     private final RoomScreen roomScreen;
     private final RoomEventListener eventListener;
     private Room room;
@@ -28,8 +30,9 @@ public class RoomControllerImpl implements RoomController {
     private boolean isPlaying;
     private boolean uiLocked;
 
-    public RoomControllerImpl(final LevelController levelController) {
+    public RoomControllerImpl(final LevelController levelController, final MenuObserver menuObserver) {
         this.levelController = Objects.requireNonNull(levelController);
+        this.menuObserver = Objects.requireNonNull(menuObserver);
         this.taskManager = new QueuedLoopableTaskManager();
         this.execution = Optional.empty();
         this.eventListener = new RoomEventListenerImpl(this, levelController.getEventManager());
@@ -140,7 +143,7 @@ public class RoomControllerImpl implements RoomController {
 
     @Override
     public void onExit() {
-        // TODO Auto-generated method stub
+        this.menuObserver.openMenuScreen();
     }
 
     @Override
