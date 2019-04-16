@@ -2,9 +2,11 @@ package todo.vm.parser;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.Function;
 
 import org.jooq.lambda.tuple.Tuple2;
@@ -40,6 +42,7 @@ import todo.vm.printer.PrinterState;
  */
 public class ParserImpl implements Parser {
     private static final Map<String, Function<State, Instruction>> INSTRUCTIONS_TABLE;
+    private final Set<Class<? extends Instruction>> whitelistedInstructions;
 
     static {
         INSTRUCTIONS_TABLE = new HashMap<>();
@@ -59,7 +62,8 @@ public class ParserImpl implements Parser {
     /**
      * Create a new instance of the parser.
      */
-    public ParserImpl() {
+    public ParserImpl(final Set<Class<? extends Instruction>> whitelistedInstructions) {
+        this.whitelistedInstructions = Objects.requireNonNull(new HashSet<>((whitelistedInstructions)));
     }
 
     @Override
@@ -100,7 +104,11 @@ public class ParserImpl implements Parser {
             if (eat(Symbol.class, SymbolKind.COLON)) {
                 return new DummyTarget(name, span.to(this.currentSpan));
             } else if (ParserImpl.INSTRUCTIONS_TABLE.containsKey(name)) {
-                return ParserImpl.INSTRUCTIONS_TABLE.get(name).apply(this);
+                final Instruction parsed = ParserImpl.INSTRUCTIONS_TABLE.get(name).apply(this);
+                if (!(parsed.isDummy() || ParserImpl.this.whitelistedInstructions.contains(parsed.getClass()))) {
+                    throw new ParserException(this.input, "instruction not allowed: " + name).withSpan(span);
+                }
+                return parsed;
             } else {
                 throw new ParserException(this.input, "unknown instruction: " + name).withSpan(span);
             }

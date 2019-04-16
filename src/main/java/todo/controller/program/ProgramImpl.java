@@ -143,11 +143,11 @@ public class ProgramImpl implements Program {
         final Optional<String> clipboardContent = this.clipboard.get();
         if (clipboardContent.isPresent()) {
             try {
-                toPaste.addAll(new ParserImpl().parse(clipboardContent.get()));
+                toPaste.addAll(new ParserImpl(this.allowedInstructions).parse(clipboardContent.get()));
             } catch (final ParserException e) {
                 this.eventManager.dispatch(new ParsingErrorEvent(e));
             }
-            if (!toPaste.isEmpty() && areAllInstructionsAllowed(toPaste) && !this.instructions.equals(toPaste)) {
+            if (!toPaste.isEmpty() && !this.instructions.equals(toPaste)) {
                 addNewCommand(new ReplaceAllCommand(this.instructions, toPaste));
             }
         }
