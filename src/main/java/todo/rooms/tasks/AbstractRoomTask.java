@@ -92,8 +92,11 @@ public abstract class AbstractRoomTask implements LoopableTask {
     }
 
     private void animateDropMainHand(final Action action) {
+        final ValueBox hand = this.player.getHand().get();
+        interpolate(hand.getPosition(), this.player.getPosition().cpy().add(hand.getRelativePosition().x, 0),
+                hand::setPosition, 1f, Interpolation.bounce);
         call(() -> {
-            this.player.getHand().ifPresent(hand -> this.roomController.getRoomScreen().removeEntity(hand));
+            this.roomController.getRoomScreen().removeEntity(hand);
             this.player.discardHand();
         });
     }
@@ -171,18 +174,23 @@ public abstract class AbstractRoomTask implements LoopableTask {
     }
 
     private void interpolate(final Vector2 start, final Vector2 end, final Consumer<Vector2> updatePosition) {
-        interpolate(start, end, updatePosition, 1f);
+        interpolate(start, end, updatePosition, 1f, Interpolation.linear);
     }
 
     private void interpolate(final Vector2 start, final Vector2 end, final Consumer<Vector2> updatePosition,
             final float speedMultiplier) {
+        interpolate(start, end, updatePosition, speedMultiplier, Interpolation.linear);
+    }
+
+    private void interpolate(final Vector2 start, final Vector2 end, final Consumer<Vector2> updatePosition,
+            final float speedMultiplier, final Interpolation interpolation) {
         if (start.equals(end)) {
             // Avoid animating an interpolation to the same coordinates
             return;
         }
         pushFinishedTask();
         this.playerTask = Optional.of(new Vector2InterpolateTask(start, end, updatePosition,
-                BASE_MOVEMENT_DURATION * speedMultiplier, Interpolation.linear));
+                BASE_MOVEMENT_DURATION * speedMultiplier, interpolation));
     }
 
     private void interpolatePlayerHeight(final float start, final float end) {
