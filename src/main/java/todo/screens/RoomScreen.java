@@ -7,6 +7,7 @@ import com.badlogic.gdx.Screen;
 import todo.drawables.Drawable;
 import todo.drawables.level.ui.ProgramUI;
 import todo.drawables.level.ui.dialogs.DialogResponse;
+import todo.drawables.level.ui.dialogs.OkDialog;
 import todo.drawables.level.ui.playback.PlaybackControls;
 import todo.entities.Entity;
 
@@ -23,5 +24,5 @@ public interface RoomScreen extends Screen {
 
     void removeEntity(Entity entity);
 
-    void showDialog(String text, Consumer<DialogResponse> onButtonPress);
+    void showDialog(String text, Consumer<DialogResponse> onButtonPress, OkDialog.ButtonColor color);
 }

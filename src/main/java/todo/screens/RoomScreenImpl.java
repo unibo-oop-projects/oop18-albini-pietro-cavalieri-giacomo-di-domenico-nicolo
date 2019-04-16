@@ -159,7 +159,8 @@ public class RoomScreenImpl implements RoomScreen {
     }
 
     @Override
-    public void showDialog(final String text, final Consumer<DialogResponse> onButtonPress) {
-        new OkDialog(this.stage, text, onButtonPress).show();
+    public void showDialog(final String text, final Consumer<DialogResponse> onButtonPress,
+            final OkDialog.ButtonColor color) {
+        new OkDialog(this.stage, text, onButtonPress, color).show();
     }
 }
