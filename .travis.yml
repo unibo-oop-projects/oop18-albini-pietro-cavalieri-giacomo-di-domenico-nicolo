@@ -1,3 +1,7 @@
+# We need a full clone otherwise ci/time-tracking.py could fail
+git:
+  depth: false
+
 matrix:
   include:
 
