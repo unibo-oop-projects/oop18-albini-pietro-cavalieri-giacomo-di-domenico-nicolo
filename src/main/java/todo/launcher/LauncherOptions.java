@@ -7,11 +7,16 @@ import java.util.Map;
  * passed to the game. It's supposed to be used by the game.
  */
 public class LauncherOptions {
+    static final String VAR_DEBUG = "TODO_DEBUG";
     private final boolean debugModeEnabled;
 
     private LauncherOptions() {
         final Map<String, String> env = System.getenv();
-        this.debugModeEnabled = env.containsKey("TODO_DEBUG") && env.get("TODO_DEBUG").equals("1");
+        this.debugModeEnabled = getEnv(env, VAR_DEBUG);
+    }
+
+    private boolean getEnv(final Map<String, String> env, final String variable) {
+        return env.containsKey(variable) && env.get(variable).equals("1");
     }
 
     /**

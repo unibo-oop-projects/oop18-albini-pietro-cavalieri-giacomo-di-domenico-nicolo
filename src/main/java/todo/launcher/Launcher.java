@@ -46,13 +46,26 @@ public class Launcher {
         args.add(TO_LAUNCH);
         final ProcessBuilder builder = new ProcessBuilder(args);
         final Map<String, String> env = builder.environment();
-        if (!env.containsKey("TODO_DEBUG") && isDebugModeEnabled()) {
-            env.put("TODO_DEBUG", "1");
-        }
+        developmentFlag(env, LauncherOptions.VAR_DEBUG, DEBUG_FILE_NAME, "debug mode");
         return builder.inheritIO();
     }
 
-    private static boolean isDebugModeEnabled() {
-        return new File(DEBUG_FILE_NAME).exists();
+    private static void developmentFlag(final Map<String, String> env, final String var, final String file,
+            final String name) {
+        final boolean enabled;
+        if (!env.containsKey(var) && new File(file).exists()) {
+            env.put(var, "1");
+            enabled = true;
+        } else {
+            enabled = env.containsKey(var) && env.get(var) == "1";
+        }
+        if (enabled) {
+            final ConfirmDialog alert = new ConfirmDialog("You're trying to start the game with " + name + " enabled.\n"
+                    + "Please remember this mode is intended to be used during development only.\n\n"
+                    + "Do you want to continue?", ConfirmDialog.Style.WARNING);
+            if (!alert.getAnswer()) {
+                System.exit(0);
+            }
+        }
     }
 }
