@@ -3,6 +3,7 @@ package todo.rooms;
 import todo.controller.OptimizationGoal;
 import todo.events.EventManager;
 import todo.events.SuccessfulExecutionEvent;
+import todo.events.WrongOutputEvent;
 
 class RoomEventListener {
     private final static String RED = "#CC0404";
@@ -14,7 +15,14 @@ class RoomEventListener {
     }
 
     public void listen(final EventManager manager) {
+        manager.listen(WrongOutputEvent.class, this::handleWrongOutput);
         manager.listen(SuccessfulExecutionEvent.class, this::handleSuccessfulExecution);
+    }
+
+    private void handleWrongOutput(final WrongOutputEvent event) {
+        this.roomController.getRoomScreen().showDialog("The output you provided is not the one expected.", r -> {
+            this.roomController.onStop();
+        });
     }
 
     private void handleSuccessfulExecution(final SuccessfulExecutionEvent event) {

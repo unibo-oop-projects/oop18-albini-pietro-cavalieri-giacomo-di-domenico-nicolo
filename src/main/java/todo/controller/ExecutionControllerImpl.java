@@ -22,6 +22,7 @@ public class ExecutionControllerImpl implements ExecutionController {
     private final Level referenceLevel;
     private final Vm userVm;
     private final Vm correctVm;
+    private boolean wrongOutputEventDispatched;
     private boolean stopped;
 
     ExecutionControllerImpl(final LevelController outerController, final Level referenceLevel) {
@@ -36,6 +37,7 @@ public class ExecutionControllerImpl implements ExecutionController {
         } catch (final VmRuntimeException e) {
             throw new IllegalStateException("There is a bug in the level " + referenceLevel.getTitle());
         }
+        this.wrongOutputEventDispatched = false;
         this.stopped = false;
     }
 
@@ -64,6 +66,7 @@ public class ExecutionControllerImpl implements ExecutionController {
     private final void checkOutput() {
         if (!this.correctVm.getOutput().subList(0, this.userVm.getOutput().size()).equals(this.userVm.getOutput())) {
             this.levelController.getEventManager().dispatch(new WrongOutputEvent());
+            this.wrongOutputEventDispatched = true;
             stop();
         }
     }
@@ -72,7 +75,10 @@ public class ExecutionControllerImpl implements ExecutionController {
         // If the program has ended but the outputs have different sizes the program
         // must be wrong
         if (this.correctVm.getOutput().size() != this.userVm.getOutput().size()) {
-            this.levelController.getEventManager().dispatch(new WrongOutputEvent());
+            if (!this.wrongOutputEventDispatched) {
+                this.wrongOutputEventDispatched = true;
+                this.levelController.getEventManager().dispatch(new WrongOutputEvent());
+            }
             stop();
             return;
         }
