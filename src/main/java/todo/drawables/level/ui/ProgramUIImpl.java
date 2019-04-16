@@ -9,6 +9,7 @@ import java.util.stream.Stream;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
@@ -24,6 +25,7 @@ public class ProgramUIImpl implements ProgramUI {
     private static final float BOUNDS_DROP_ZONE_HEIGHT = Gdx.graphics.getHeight() / 2;
     private static final int DRAG_TIME = 50;
 
+    private final VerticalGroup commandsGroup;
     private final VerticalGroup programGroup;
     private final DragAndDrop dragAndDrop;
     private final InstructionActorFactory templateFactory;
@@ -33,6 +35,8 @@ public class ProgramUIImpl implements ProgramUI {
     private final LabelsGenerator labelsGenerator;
     private final Skin skin;
     private final List<ProgramInstructionActor> programActors;
+    private final List<InstructionActor> commandActors;
+    private boolean locked;
 
     public ProgramUIImpl(final RoomController roomController, final Stage stage) {
         // Get the UI width and create the buttons styling and factories
@@ -48,6 +52,8 @@ public class ProgramUIImpl implements ProgramUI {
         this.programFactory = new ProgramInstructionActorFactoryImpl(instructionStyling, roomController, uiWidth / 2,
                 addressSpace, () -> this.labelsGenerator.next());
         this.programActors = new ArrayList<>();
+        this.commandActors = new ArrayList<>();
+        this.locked = false;
         // Make the skin for some trivial textures
         this.skin = new Skin();
         this.skin.add("ui-bg", new Texture(Gdx.files.internal("assets/ui-bg.png")));
@@ -73,8 +79,8 @@ public class ProgramUIImpl implements ProgramUI {
         table.add(innerTable).width(uiWidth).height(Gdx.graphics.getHeight()).right().expand();
         innerTable.setBackground(this.skin.getDrawable("ui-bg"));
         // Create the commands group, where all the possible instructions are present
-        final VerticalGroup commandsGroup = new VerticalGroup();
-        commandsGroup.setWidth(uiWidth / 2);
+        this.commandsGroup = new VerticalGroup();
+        this.commandsGroup.setWidth(uiWidth / 2);
         final List<Class<? extends Instruction>> instructionsOrder = instructionStyling.getInstructionActorOrder()
                                                                                        .stream()
                                                                                        .filter(c -> roomController.getLevelController()
@@ -84,9 +90,11 @@ public class ProgramUIImpl implements ProgramUI {
                                                                                        .collect(Collectors.toList());
         for (final Class<? extends Instruction> instruction : instructionsOrder) {
             final InstructionActor commandsButton = this.templateFactory.fromInstructionClass(instruction);
-            commandsGroup.addActor(commandsButton.getActor());
+            this.commandsGroup.addActor(commandsButton.getActor());
+            this.commandActors.add(commandsButton);
         }
-        innerTable.add(commandsGroup).width(uiWidth / 2).expand();
+        final ScrollPane commandsPane = new ScrollPane(this.commandsGroup);
+        innerTable.add(commandsPane).width(innerTable.getWidth() / 2).expand();
         // Create the program group, where the user will drop the instructions to build
         // the program
         this.programGroup = new VerticalGroup();
@@ -110,6 +118,8 @@ public class ProgramUIImpl implements ProgramUI {
 
     @Override
     public void refresh(final List<Instruction> instructions) {
+        this.commandActors.forEach(
+                a -> a.getActor().setTouchable(this.locked ? Touchable.disabled : Touchable.enabled));
         // Clear the actors
         this.programActors.clear();
         // Refresh the internal tables to keep track of the labels
@@ -124,12 +134,25 @@ public class ProgramUIImpl implements ProgramUI {
         // Add the actors from the container to the program group
         this.programGroup.clear();
         this.programGroup.addActor(this.firstDropZone.getActor());
-        this.programActors.forEach(a -> this.programGroup.addActor(a.getActor()));
+        this.programActors.forEach(a -> {
+            a.getActor().setTouchable(this.locked ? Touchable.disabled : Touchable.enabled);
+            this.programGroup.addActor(a.getActor());
+        });
         this.programGroup.addActor(this.lastDropZone.getActor());
     }
 
     @Override
     public void dispose() {
         this.skin.dispose();
+    }
+
+    @Override
+    public boolean isLocked() {
+        return this.locked;
+    }
+
+    @Override
+    public void setLocked(final boolean lock) {
+        this.locked = lock;
     }
 }

@@ -34,6 +34,8 @@ public class PlaybackControlsImpl implements PlaybackControls {
     private final ImageButton redoButton;
     private final ImageButton playStopButton;
     private final ImageButton stepButton;
+    private final ImageButton copyButton;
+    private final ImageButton pasteButton;
 
     public PlaybackControlsImpl(final RoomController roomController, final Stage stage) {
         this.roomController = Objects.requireNonNull(roomController);
@@ -48,6 +50,7 @@ public class PlaybackControlsImpl implements PlaybackControls {
         this.skin.add("redo", new Texture(Gdx.files.internal("assets/buttons/redo.png")));
         this.skin.add("copy", new Texture(Gdx.files.internal("assets/buttons/copy.png")));
         this.skin.add("paste", new Texture(Gdx.files.internal("assets/buttons/paste.png")));
+        this.skin.add("exit", new Texture(Gdx.files.internal("assets/buttons/exit.png")));
         // Make the step button style
         final Drawable stepDrawable = this.skin.getDrawable("step");
         final ImageButtonStyle stepStyle = makeButtonStyle(stepDrawable, UIConstants.BROWN_BUTTON_PATCH);
@@ -66,6 +69,9 @@ public class PlaybackControlsImpl implements PlaybackControls {
         final Drawable pasteDrawable = this.skin.getDrawable("paste");
         final ImageButtonStyle copyStyle = makeButtonStyle(copyDrawable, UIConstants.BROWN_BUTTON_PATCH);
         final ImageButtonStyle pasteStyle = makeButtonStyle(pasteDrawable, UIConstants.BROWN_BUTTON_PATCH);
+        // Make the exit bytton style
+        final Drawable exitDrawable = this.skin.getDrawable("exit");
+        final ImageButtonStyle exitStyle = makeButtonStyle(exitDrawable, UIConstants.BROWN_BUTTON_PATCH);
         // Make the step button
         this.stepButton = makeButton(stepStyle, e -> roomController.onStep());
         // Make the play/stop button
@@ -80,10 +86,13 @@ public class PlaybackControlsImpl implements PlaybackControls {
         this.undoButton = makeButton(undoStyle, SMALL_BUTTON_PAD, e -> roomController.onUndo());
         this.redoButton = makeButton(redoStyle, SMALL_BUTTON_PAD, e -> roomController.onRedo());
         // Make the copy/paste buttons
-        final ImageButton copyButton = makeButton(copyStyle, SMALL_BUTTON_PAD, e -> roomController.onCopy());
-        final ImageButton pasteButton = makeButton(pasteStyle, SMALL_BUTTON_PAD, e -> roomController.onPaste());
-        table.add(copyButton).expand().top().right().width(SMALL_BUTTON_SIZE).height(SMALL_BUTTON_SIZE);
-        table.add(pasteButton).top().right().width(SMALL_BUTTON_SIZE).height(SMALL_BUTTON_SIZE);
+        this.copyButton = makeButton(copyStyle, SMALL_BUTTON_PAD, e -> roomController.onCopy());
+        this.pasteButton = makeButton(pasteStyle, SMALL_BUTTON_PAD, e -> roomController.onPaste());
+        // Make the exit button
+        final ImageButton exitButton = makeButton(exitStyle, SMALL_BUTTON_PAD, e -> roomController.onExit());
+        table.add(exitButton).expand().top().right().width(SMALL_BUTTON_SIZE).height(SMALL_BUTTON_SIZE);
+        table.add(this.copyButton).top().right().width(SMALL_BUTTON_SIZE).height(SMALL_BUTTON_SIZE);
+        table.add(this.pasteButton).top().right().width(SMALL_BUTTON_SIZE).height(SMALL_BUTTON_SIZE);
         table.add(this.undoButton).top().right().width(SMALL_BUTTON_SIZE).height(SMALL_BUTTON_SIZE);
         table.add(this.redoButton).top().right().width(SMALL_BUTTON_SIZE).height(SMALL_BUTTON_SIZE);
         table.add(this.playStopButton).top().right();
@@ -115,10 +124,18 @@ public class PlaybackControlsImpl implements PlaybackControls {
         // Switch between play and stop buttons
         if (this.roomController.isPlaying()) {
             this.playStopButton.setStyle(this.stopStyle);
-            this.playStopButton.setChecked(false);
+            this.playStopButton.setChecked(true);
+            this.undoButton.setVisible(false);
+            this.redoButton.setVisible(false);
+            this.copyButton.setVisible(false);
+            this.pasteButton.setVisible(false);
         } else {
             this.playStopButton.setStyle(this.playStyle);
             this.playStopButton.setChecked(false);
+            this.undoButton.setVisible(true);
+            this.redoButton.setVisible(true);
+            this.copyButton.setVisible(true);
+            this.pasteButton.setVisible(true);
         }
         // Disable the step button if necessary
         if (this.roomController.canStep()) {

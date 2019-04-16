@@ -71,7 +71,7 @@ public class RoomScreenImpl implements RoomScreen {
     @Override
     public void resize(final int width, final int height) {
         this.stage.setViewport(ResolutionManagerImpl.getInstance().getCurrentViewport());
-        this.stage.getViewport().update(width, height);
+        this.stage.getViewport().update(width, height, true);
     }
 
     @Override
@@ -107,6 +107,7 @@ public class RoomScreenImpl implements RoomScreen {
     public void reloadRoom() {
         // Clear everything
         this.entities.clear();
+        this.entitiesToDrawables.clear();
         this.drawables.clear();
         // Add the new entities for the new room
         addEntities(this.roomController.getRoom().getFloor(), this.roomController.getRoom().getInputBelt(),

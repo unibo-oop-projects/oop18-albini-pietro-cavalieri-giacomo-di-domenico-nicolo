@@ -51,17 +51,12 @@ public class RoomControllerImpl implements RoomController {
         return this.roomScreen;
     }
 
-    private void startExecution() {
-        if (!this.execution.isPresent() || this.execution.get().hasFinished()) {
-            this.execution = Optional.of(this.levelController.start());
-        }
-    }
-
     @Override
     public void onPlay() {
         Checks.require(!isPlaying(), IllegalStateException.class, "The game is already playing.");
         startExecution();
         this.isPlaying = true;
+        this.roomScreen.getProgramUI().setLocked(true);
         this.taskManager.add(new VmTask(this, this.execution.get()));
         refreshScreen();
     }
@@ -80,8 +75,10 @@ public class RoomControllerImpl implements RoomController {
             this.execution.get().stop();
             this.isPlaying = false;
         }
+        this.roomScreen.getProgramUI().setLocked(false);
         this.taskManager.removeAll();
         refreshRoom();
+        this.roomScreen.reloadRoom();
         refreshScreen();
     }
 
@@ -132,10 +129,9 @@ public class RoomControllerImpl implements RoomController {
         refreshScreen();
     }
 
-    private void refreshScreen() {
-        this.roomScreen.reloadRoom();
-        this.roomScreen.getProgramUI().refresh(this.levelController.getProgram().getInstructions());
-        this.roomScreen.getPlaybackControls().refresh();
+    @Override
+    public void onExit() {
+        // TODO Auto-generated method stub
     }
 
     @Override
@@ -194,5 +190,16 @@ public class RoomControllerImpl implements RoomController {
                                           .memoryArea(this.levelController.getLevelMemoryAreaWidth(),
                                                   this.levelController.getLevelMemoryAreaHeight(), initialMemory)
                                           .build();
+    }
+
+    private void refreshScreen() {
+        this.roomScreen.getProgramUI().refresh(this.levelController.getProgram().getInstructions());
+        this.roomScreen.getPlaybackControls().refresh();
+    }
+
+    private void startExecution() {
+        if (!this.execution.isPresent() || this.execution.get().hasFinished()) {
+            this.execution = Optional.of(this.levelController.start());
+        }
     }
 }
