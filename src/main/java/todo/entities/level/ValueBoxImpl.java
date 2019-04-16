@@ -12,7 +12,7 @@ import todo.vm.Value;
  */
 public final class ValueBoxImpl extends BaseEntity implements ValueBox {
 
-    private final Value value;
+    private Value value;
 
     private ValueBoxImpl(final Value value) {
         this.value = value;
@@ -26,6 +26,11 @@ public final class ValueBoxImpl extends BaseEntity implements ValueBox {
     @Override
     public Value getValue() {
         return this.value;
+    }
+
+    @Override
+    public void setValue(final Value value) {
+        this.value = value;
     }
 
     @Override

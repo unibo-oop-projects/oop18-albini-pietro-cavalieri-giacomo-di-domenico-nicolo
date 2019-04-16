@@ -34,6 +34,7 @@ import todo.vm.Value;
 public abstract class AbstractRoomTask implements LoopableTask {
     private static final float BASE_MOVEMENT_DURATION = 1f;
     private static final float HEIGHT_MOVEMENT_DURATION_MULTIPLIER = 0.25f;
+    private static final float UNARY_ANIMATION_JUMP = 32f;
     protected final List<LoopableTaskManager> executingTasks;
     protected final ExecutionController execution;
     private Optional<LoopableTask> playerTask;
@@ -66,6 +67,8 @@ public abstract class AbstractRoomTask implements LoopableTask {
         this.animations.put(ActionKind.COPY_TO, this::animateCopyTo);
         this.animations.put(ActionKind.ADD, this::animateMath);
         this.animations.put(ActionKind.SUB, this::animateMath);
+        this.animations.put(ActionKind.INCR, this::animateUnary);
+        this.animations.put(ActionKind.DECR, this::animateUnary);
     }
 
     @Override
@@ -154,10 +157,28 @@ public abstract class AbstractRoomTask implements LoopableTask {
         interpolatePlayerHeight(this.valueBoxSize, this.player.getHeight());
     }
 
+    private void animateUnary(final Action action) {
+        final ValueBox box = this.room.getMemoryArea().get().getValueBox(action.getMemoryAddress()).get();
+        final Vector2 high = box.getPosition().cpy().add(0, UNARY_ANIMATION_JUMP);
+        interpolate(box.getPosition(), high, box::setPosition, HEIGHT_MOVEMENT_DURATION_MULTIPLIER);
+        call(() -> {
+            final Value newValue = this.roomController.getExecutionController()
+                                                      .get()
+                                                      .getMemoryAddressContent(action.getMemoryAddress());
+            box.setValue(newValue);
+        });
+        interpolate(high, box.getPosition(), box::setPosition, HEIGHT_MOVEMENT_DURATION_MULTIPLIER);
+    }
+
     private void interpolate(final Vector2 start, final Vector2 end, final Consumer<Vector2> updatePosition) {
+        interpolate(start, end, updatePosition, 1f);
+    }
+
+    private void interpolate(final Vector2 start, final Vector2 end, final Consumer<Vector2> updatePosition,
+            final float speedMultiplier) {
         pushFinishedTask();
-        this.playerTask = Optional.of(
-                new Vector2InterpolateTask(start, end, updatePosition, BASE_MOVEMENT_DURATION, Interpolation.linear));
+        this.playerTask = Optional.of(new Vector2InterpolateTask(start, end, updatePosition,
+                BASE_MOVEMENT_DURATION * speedMultiplier, Interpolation.linear));
     }
 
     private void interpolatePlayerHeight(final float start, final float end) {

@@ -13,6 +13,13 @@ public interface ValueBox extends Entity {
     Value getValue();
 
     /**
+     * Update the content of this box.
+     *
+     * @param value the new value of this box
+     */
+    void setValue(Value value);
+
+    /**
      * @param other the box to copy
      * @return a copy of this box
      */
