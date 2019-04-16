@@ -22,6 +22,7 @@ public class RoomControllerImpl implements RoomController {
     private final LoopableTaskManager taskManager;
     private final LevelController levelController;
     private final RoomScreen roomScreen;
+    private final RoomEventListener eventListener;
     private Room room;
     private Optional<ExecutionController> execution;
     private boolean isPlaying;
@@ -31,6 +32,8 @@ public class RoomControllerImpl implements RoomController {
         this.levelController = Objects.requireNonNull(levelController);
         this.taskManager = new QueuedLoopableTaskManager();
         this.execution = Optional.empty();
+        this.eventListener = new RoomEventListener(this);
+        this.eventListener.listen(levelController.getEventManager());
         this.isPlaying = false;
         this.uiLocked = false;
         refreshRoom();

@@ -23,8 +23,6 @@ public class ExecutionControllerImpl implements ExecutionController {
     private final Vm userVm;
     private final Vm correctVm;
     private boolean stopped;
-    private boolean minimumInstructionReached;
-    private boolean minimumStepsReached;
 
     ExecutionControllerImpl(final LevelController outerController, final Level referenceLevel) {
         this.levelController = Objects.requireNonNull(outerController);
@@ -39,8 +37,6 @@ public class ExecutionControllerImpl implements ExecutionController {
             throw new IllegalStateException("There is a bug in the level " + referenceLevel.getTitle());
         }
         this.stopped = false;
-        this.minimumInstructionReached = false;
-        this.minimumStepsReached = false;
     }
 
     @Override
@@ -103,14 +99,15 @@ public class ExecutionControllerImpl implements ExecutionController {
             }
         }
         // Now checks whether the user reached the optimization goals
-        if (this.userVm.getExecutedInstructionsCount() <= this.correctVm.getExecutedInstructionsCount()) {
-            this.minimumStepsReached = true;
-        }
-        if (this.levelController.getProgram().getInstructions().size() <= this.referenceLevel.getSolution().size()) {
-            this.minimumInstructionReached = true;
-        }
+        final int targetSteps = this.correctVm.getExecutedInstructionsCount();
+        final int actualSteps = this.userVm.getExecutedInstructionsCount();
+        final OptimizationGoal steps = new OptimizationGoal(targetSteps, actualSteps);
+        final int targetInstructions = this.referenceLevel.getSolution().size();
+        final int actualInstructions = this.levelController.getProgram().getInstructions().size();
+        final OptimizationGoal instructions = new OptimizationGoal(targetInstructions, actualInstructions);
+
         // At this point the program must be correct
-        this.levelController.getEventManager().dispatch(new SuccessfulExecutionEvent());
+        this.levelController.getEventManager().dispatch(new SuccessfulExecutionEvent(instructions, steps));
         stop();
     }
 
@@ -138,15 +135,4 @@ public class ExecutionControllerImpl implements ExecutionController {
     public boolean hasFinished() {
         return this.userVm.hasFinished() || this.stopped;
     }
-
-    @Override
-    public boolean hasReachedMinimumInstructionCount() {
-        return this.minimumInstructionReached;
-    }
-
-    @Override
-    public boolean hasReachedMinimumStepsCount() {
-        return this.minimumStepsReached;
-    }
-
 }

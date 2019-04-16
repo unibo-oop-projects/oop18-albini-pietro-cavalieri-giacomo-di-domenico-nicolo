@@ -122,7 +122,7 @@ public class PlaybackControlsImpl implements PlaybackControls {
             this.redoButton.setColor(Color.RED);
         }
         // Switch between play and stop buttons
-        if (this.roomController.isPlaying()) {
+        if (this.roomController.isUiLocked()) {
             this.playStopButton.setStyle(this.stopStyle);
             this.playStopButton.setChecked(true);
             this.undoButton.setVisible(false);
@@ -138,7 +138,7 @@ public class PlaybackControlsImpl implements PlaybackControls {
             this.pasteButton.setVisible(true);
         }
         // Disable the step button if necessary
-        if (this.roomController.canStep()) {
+        if (this.roomController.canStep() && !this.roomController.isUiLocked()) {
             this.stepButton.setColor(Color.WHITE);
             this.stepButton.setTouchable(Touchable.enabled);
         } else {

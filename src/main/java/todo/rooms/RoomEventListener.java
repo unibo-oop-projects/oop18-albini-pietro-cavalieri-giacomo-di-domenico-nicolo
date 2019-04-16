@@ -1,0 +1,32 @@
+package todo.rooms;
+
+import todo.controller.OptimizationGoal;
+import todo.events.EventManager;
+import todo.events.SuccessfulExecutionEvent;
+
+class RoomEventListener {
+    private final static String RED = "#CC0404";
+    private final static String GREEN = "#157115";
+    private final RoomController roomController;
+
+    public RoomEventListener(final RoomController roomController) {
+        this.roomController = roomController;
+    }
+
+    public void listen(final EventManager manager) {
+        manager.listen(SuccessfulExecutionEvent.class, this::handleSuccessfulExecution);
+    }
+
+    private void handleSuccessfulExecution(final SuccessfulExecutionEvent event) {
+        final String instructions = "Instructions challenge: " + formatOptimizationGoal(event.getInstructionsGoal());
+        final String steps = "Steps challenge: " + formatOptimizationGoal(event.getStepsGoal());
+        this.roomController.getRoomScreen().showDialog("Your program works!\n\n" + instructions + "\n" + steps, r -> {
+            this.roomController.onStop();
+        });
+    }
+
+    private String formatOptimizationGoal(final OptimizationGoal goal) {
+        return (goal.isReached() ? "[" + GREEN + "]completed!" : "[" + RED + "]failed") + "[] (" + goal.getResult()
+                + "/" + goal.getTarget() + ")";
+    }
+}
