@@ -176,6 +176,10 @@ public abstract class AbstractRoomTask implements LoopableTask {
 
     private void interpolate(final Vector2 start, final Vector2 end, final Consumer<Vector2> updatePosition,
             final float speedMultiplier) {
+        if (start.equals(end)) {
+            // Avoid animating an interpolation to the same coordinates
+            return;
+        }
         pushFinishedTask();
         this.playerTask = Optional.of(new Vector2InterpolateTask(start, end, updatePosition,
                 BASE_MOVEMENT_DURATION * speedMultiplier, Interpolation.linear));
