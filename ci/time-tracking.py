@@ -31,6 +31,7 @@ SKIP_COMMITS = [
     "58fa8f0a65b4935046e28fbe6a435dde95c6551f",
     "53ceccf2c4bd025f02e6c051c1fa0e833baf5093",
     "8f26b24828996ae26dfd2018701c98056319a131",
+    "6b051fa850b8ef86ad9b29b70765e72d6b89453b",
 ]
 TRACK_EMAILS = [
     "pietro@pietroalbini.org",
