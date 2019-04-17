@@ -103,6 +103,12 @@ public class ParserTest {
         assertEquals(l(new Span(0, 3)), e.getSpans());
     }
 
+    @Test
+    public void testLabelsNamedAsInstructions() throws VmRuntimeException {
+        final Jump jmp = new Jump();
+        assertEquals(l(jmp.getTarget(), new Input(), jmp), parse("input:\ninput\njump input"));
+    }
+
     @SafeVarargs
     private static final <T> List<T> l(final T... items) {
         // Just a shorthand to avoid writing Arrays.asList everywhere

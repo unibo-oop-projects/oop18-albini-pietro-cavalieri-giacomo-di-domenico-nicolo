@@ -58,6 +58,10 @@ public class RoomScreenImpl implements RoomScreen {
         this.drawableFactory = new DrawableFactoryImpl();
         // Make the room
         reloadRoom();
+        // Show the level description
+        new OkDialog(this.stage, roomController.getLevelController().getLevelDescription(), p -> {
+            // Do nothing on button press.
+        }, OkDialog.ButtonColor.GREEN).show();
     }
 
     @Override

@@ -54,6 +54,11 @@ public class LevelControllerImpl implements LevelController {
     }
 
     @Override
+    public String getLevelDescription() {
+        return this.level.getDescription();
+    }
+
+    @Override
     public Set<Class<? extends Instruction>> getLevelAllowedInstructions() {
         return this.level.getAllowedInstructions();
     }
