@@ -150,8 +150,7 @@ public class RoomControllerImpl implements RoomController {
 
     @Override
     public void onInfo() {
-        // TODO Auto-generated method stub
-
+        this.roomScreen.showLevelDescription();
     }
 
     @Override

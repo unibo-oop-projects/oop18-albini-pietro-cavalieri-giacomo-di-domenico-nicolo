@@ -25,4 +25,6 @@ public interface RoomScreen extends Screen {
     void removeEntity(Entity entity);
 
     void showDialog(String text, Consumer<DialogResponse> onButtonPress, OkDialog.ButtonColor color);
+
+    void showLevelDescription();
 }
