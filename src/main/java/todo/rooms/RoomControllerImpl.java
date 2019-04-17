@@ -11,6 +11,7 @@ import todo.entities.level.ValueBox;
 import todo.entities.level.ValueBoxImpl;
 import todo.entities.tasks.LoopableTaskManager;
 import todo.entities.tasks.QueuedLoopableTaskManager;
+import todo.menu.MenuObserver;
 import todo.rooms.tasks.StepTask;
 import todo.rooms.tasks.VmTask;
 import todo.screens.RoomScreen;
@@ -21,19 +22,21 @@ import todo.vm.instructions.Instruction;
 public class RoomControllerImpl implements RoomController {
     private final LoopableTaskManager taskManager;
     private final LevelController levelController;
+    private final MenuObserver menuObserver;
     private final RoomScreen roomScreen;
     private final RoomEventListener eventListener;
     private Room room;
     private Optional<ExecutionController> execution;
-    private boolean isPlaying;
+    private PlayState playState;
     private boolean uiLocked;
 
-    public RoomControllerImpl(final LevelController levelController) {
+    public RoomControllerImpl(final LevelController levelController, final MenuObserver menuObserver) {
         this.levelController = Objects.requireNonNull(levelController);
+        this.menuObserver = Objects.requireNonNull(menuObserver);
         this.taskManager = new QueuedLoopableTaskManager();
         this.execution = Optional.empty();
         this.eventListener = new RoomEventListenerImpl(this, levelController.getEventManager());
-        this.isPlaying = false;
+        this.playState = PlayState.NONE;
         this.uiLocked = false;
         refreshRoom();
         this.roomScreen = new RoomScreenImpl(this);
@@ -64,7 +67,7 @@ public class RoomControllerImpl implements RoomController {
     public void onPlay() {
         Checks.require(!isPlaying(), IllegalStateException.class, "The game is already playing.");
         startExecution();
-        this.isPlaying = true;
+        this.playState = PlayState.FULLY;
         this.uiLocked = true;
         this.taskManager.add(new VmTask(this, this.execution.get(), this.eventListener));
         refreshScreen();
@@ -74,6 +77,8 @@ public class RoomControllerImpl implements RoomController {
     public void onStep() {
         Checks.require(canStep(), IllegalStateException.class, "The game can not be stepped.");
         startExecution();
+        this.playState = PlayState.STEP;
+        this.uiLocked = true;
         this.taskManager.add(new StepTask(this, this.execution.get(), this.eventListener));
         refreshScreen();
     }
@@ -82,7 +87,7 @@ public class RoomControllerImpl implements RoomController {
     public void onStop() {
         if (this.execution.isPresent()) {
             this.execution.get().stop();
-            this.isPlaying = false;
+            this.playState = PlayState.NONE;
         }
         this.uiLocked = false;
         this.taskManager.removeAll();
@@ -140,7 +145,7 @@ public class RoomControllerImpl implements RoomController {
 
     @Override
     public void onExit() {
-        // TODO Auto-generated method stub
+        this.menuObserver.openMenuScreen();
     }
 
     @Override
@@ -156,9 +161,9 @@ public class RoomControllerImpl implements RoomController {
     @Override
     public boolean isPlaying() {
         if (this.execution.isPresent() && this.execution.get().hasFinished()) {
-            this.isPlaying = false;
+            this.playState = PlayState.NONE;
         }
-        return this.isPlaying;
+        return this.playState != PlayState.NONE;
     }
 
     @Override
@@ -168,7 +173,8 @@ public class RoomControllerImpl implements RoomController {
 
     @Override
     public boolean canStep() {
-        return !isPlaying();
+        isPlaying(); // Update the state
+        return this.playState != PlayState.FULLY;
     }
 
     @Override
@@ -223,5 +229,9 @@ public class RoomControllerImpl implements RoomController {
         if (!this.execution.isPresent() || this.execution.get().hasFinished()) {
             this.execution = Optional.of(this.levelController.start());
         }
+    }
+
+    private static enum PlayState {
+        FULLY, STEP, NONE;
     }
 }

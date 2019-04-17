@@ -26,7 +26,8 @@ public class MenuObserverImpl implements MenuObserver {
 
     @Override
     public void openLevelScreen(final Level level) {
-        this.game.setScreen(new RoomControllerImpl(this.gameController.loadLevel(level.getTitle())).getRoomScreen());
+        this.game.setScreen(
+                new RoomControllerImpl(this.gameController.loadLevel(level.getTitle()), this).getRoomScreen());
     }
 
     @Override

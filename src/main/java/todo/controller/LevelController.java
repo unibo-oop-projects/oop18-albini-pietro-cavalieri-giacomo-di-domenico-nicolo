@@ -34,6 +34,11 @@ public interface LevelController {
     int getLevelMemoryAreaHeight();
 
     /**
+     * @return the level description
+     */
+    String getLevelDescription();
+
+    /**
      * @return the level's allowed instructions
      */
     Set<Class<? extends Instruction>> getLevelAllowedInstructions();

@@ -39,7 +39,7 @@ public class ZeroTerminatedSumTest extends BaseParserTest {
         this.iterateSum = new Jump();
         super.builtLevel = new LevelImpl.LevelBuilder().setTitle("Zero Terminated Sum")
                                                        .setDescription(
-                                                               "The INPUT is filled with zero terminated strings! Add together all the numbers in each string. When you reach the end of a string (marked by a ZERO), put your sum in the OUTPUT. Reset and repeat for each string.")
+                                                               "The INPUT is filled with zero terminated strings!\nAdd together all the numbers in each string. When you reach the end of a string (marked by a ZERO), put your sum in the OUTPUT.\nReset and repeat for each string.")
                                                        .setInputGenerator(
                                                                new ZeroTerminatedNumbersGenerator().setMax(10)
                                                                                                    .setMin(10)
