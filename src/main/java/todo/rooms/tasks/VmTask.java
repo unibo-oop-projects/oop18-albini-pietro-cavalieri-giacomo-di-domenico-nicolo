@@ -2,10 +2,12 @@ package todo.rooms.tasks;
 
 import todo.controller.ExecutionController;
 import todo.rooms.RoomController;
+import todo.rooms.RoomEventListener;
 
 public class VmTask extends AbstractRoomTask {
-    public VmTask(final RoomController roomController, final ExecutionController execution) {
-        super(roomController, execution);
+    public VmTask(final RoomController roomController, final ExecutionController execution,
+            final RoomEventListener roomEventLister) {
+        super(roomController, execution, roomEventLister);
     }
 
     @Override

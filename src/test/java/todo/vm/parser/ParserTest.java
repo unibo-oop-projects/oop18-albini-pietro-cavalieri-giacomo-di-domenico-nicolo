@@ -5,7 +5,9 @@ import static org.junit.Assert.fail;
 
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.junit.Test;
 
@@ -13,12 +15,20 @@ import todo.vm.Value;
 import todo.vm.Vm;
 import todo.vm.VmImpl;
 import todo.vm.exceptions.VmRuntimeException;
+import todo.vm.instructions.Add;
+import todo.vm.instructions.CopyFrom;
+import todo.vm.instructions.CopyTo;
 import todo.vm.instructions.Input;
 import todo.vm.instructions.Instruction;
 import todo.vm.instructions.Jump;
+import todo.vm.instructions.JumpNegative;
+import todo.vm.instructions.JumpZero;
 import todo.vm.instructions.Output;
 
 public class ParserTest {
+    private static final Set<Class<? extends Instruction>> INSTRUCTIONS_WHITELIST = new HashSet<>(l(Input.class,
+            Output.class, Jump.class, JumpZero.class, JumpNegative.class, CopyFrom.class, CopyTo.class, Add.class));
+
     @Test
     public void testEmptyInput() {
         assertEquals(Collections.emptyList(), parse(""));
@@ -86,8 +96,15 @@ public class ParserTest {
         assertEquals(l(Value.number(2), Value.number(1), Value.number(4), Value.number(3)), vm.getOutput());
     }
 
+    @Test
+    public void testParseNotWhitelistedInstructions() throws VmRuntimeException {
+        final ParserException e = assertParseError("sub 1");
+        assertEquals("instruction not allowed: sub", e.getMessage());
+        assertEquals(l(new Span(0, 3)), e.getSpans());
+    }
+
     @SafeVarargs
-    final private <T> List<T> l(final T... items) {
+    private static final <T> List<T> l(final T... items) {
         // Just a shorthand to avoid writing Arrays.asList everywhere
         // @SafeVarargs is "safe" because it's also present in Arrays.asList, and this
         // just wraps that method
@@ -108,6 +125,6 @@ public class ParserTest {
     }
 
     private List<Instruction> parse(final String input) {
-        return new ParserImpl().parse(input);
+        return new ParserImpl(INSTRUCTIONS_WHITELIST).parse(input);
     }
 }
