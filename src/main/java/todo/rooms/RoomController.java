@@ -97,6 +97,31 @@ public interface RoomController {
     void onExit();
 
     /**
+     * Called when the user wants to get the details about this level.
+     */
+    void onInfo();
+
+    /**
+     * Called when the user wants to speed up the simulation.
+     */
+    void onIncreaseSpeed();
+
+    /**
+     * @return true if the user can go faster
+     */
+    boolean canIncreaseSpeed();
+
+    /**
+     * Called when the user wants to slow down the simulation.
+     */
+    void onDecreaseSpeed();
+
+    /**
+     * @return true if the user can go slower
+     */
+    boolean canDecreaseSpeed();
+
+    /**
      * Add an instruction to the program and refresh the UI.
      *
      * @param instruction is the instruction to be added

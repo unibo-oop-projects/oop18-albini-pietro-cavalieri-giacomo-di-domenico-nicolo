@@ -140,6 +140,36 @@ public class RoomControllerImpl implements RoomController {
     }
 
     @Override
+    public void onInfo() {
+        // TODO Auto-generated method stub
+
+    }
+
+    @Override
+    public void onIncreaseSpeed() {
+        // TODO Auto-generated method stub
+
+    }
+
+    @Override
+    public boolean canIncreaseSpeed() {
+        // TODO Auto-generated method stub
+        return false;
+    }
+
+    @Override
+    public void onDecreaseSpeed() {
+        // TODO Auto-generated method stub
+
+    }
+
+    @Override
+    public boolean canDecreaseSpeed() {
+        // TODO Auto-generated method stub
+        return false;
+    }
+
+    @Override
     public boolean canUndo() {
         return this.levelController.getProgram().canUndo();
     }

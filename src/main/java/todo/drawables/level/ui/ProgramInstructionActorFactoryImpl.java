@@ -29,7 +29,6 @@ import todo.vm.instructions.Sub;
 public class ProgramInstructionActorFactoryImpl implements ProgramInstructionActorFactory {
     private static final Map<Class<? extends Instruction>, Function<Integer, AddressableInstruction>> ADDRESSABLE_SUPPLIERS;
     private static final Set<Class<? extends Instruction>> SIMPLE_INSTRUCTIONS;
-    private static final Set<Class<? extends Instruction>> JUMP_TARGET_INSTRUCTIONS;
     private final InstructionActorStyling styling;
     private final RoomController roomController;
     private final float width;
@@ -48,8 +47,6 @@ public class ProgramInstructionActorFactoryImpl implements ProgramInstructionAct
         SIMPLE_INSTRUCTIONS = new HashSet<>();
         SIMPLE_INSTRUCTIONS.add(Input.class);
         SIMPLE_INSTRUCTIONS.add(Output.class);
-        JUMP_TARGET_INSTRUCTIONS = new HashSet<>();
-        JUMP_TARGET_INSTRUCTIONS.add(JumpTargetInstruction.class);
     }
 
     public ProgramInstructionActorFactoryImpl(final InstructionActorStyling styling,
