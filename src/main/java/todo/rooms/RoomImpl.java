@@ -59,10 +59,9 @@ public final class RoomImpl implements Room {
                                                       .build();
         if (memoryAreaWidth > 0 && memoryAreaHeight > 0) {
             final Vector2 memoryAreaPosition = floor.getFrom()
-                                                    .add(floor.getWidth() / 2,
-                                                            floor.getHeight() / 2 + res.getCurrentAspectRatio()
-                                                                                       .getManifest()
-                                                                                       .getFirstTileY());
+                                                    .add(floor.getWidth() / 2, (floor.getHeight()
+                                                            - res.getCurrentAspectRatio().getManifest().getFirstTileY())
+                                                            / 2);
             this.memoryArea = Optional.of(new MemoryAreaImpl.Builder().position(memoryAreaPosition)
                                                                       .size(memoryAreaHeight, memoryAreaWidth)
                                                                       .initialValues(Objects.requireNonNull(values))
