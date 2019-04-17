@@ -147,4 +147,9 @@ public class ExecutionControllerImpl implements ExecutionController {
     public boolean hasFinished() {
         return this.userVm.hasFinished() || this.stopped;
     }
+
+    @Override
+    public boolean isVmAtInstructionBoundary() {
+        return this.userVm.isAtInstructionBoundary();
+    }
 }

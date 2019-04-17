@@ -95,6 +95,11 @@ public class VmImpl implements Vm {
         return this.state.getRegister(Register.MAIN_HAND);
     }
 
+    @Override
+    public boolean isAtInstructionBoundary() {
+        return hasFinished() || this.code.getInstructionId(programCounter()) != this.state.lastExecutedInstruction;
+    }
+
     private int programCounter() {
         final Value register = this.state.getRegister(Register.PROGRAM_COUNTER);
         return register.isPresent() ? register.asNumber() : 0;

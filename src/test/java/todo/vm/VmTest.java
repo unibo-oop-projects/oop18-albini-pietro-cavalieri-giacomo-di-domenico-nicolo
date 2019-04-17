@@ -188,6 +188,23 @@ public class VmTest {
         vm.execute();
     }
 
+    @Test
+    public void testInstructionBoundary() throws VmRuntimeException {
+        final MicroInstruction micro = (s, c) -> Action.dropMainHand();
+        final Vm vm = new VmImpl(Arrays.asList(new DummyInstruction(micro, micro), new DummyInstruction(micro),
+                new DummyInstruction(micro, micro)), Collections.emptyList(), Collections.emptyList());
+        assertEquals(Action.dropMainHand(), vm.step());
+        assertFalse(vm.isAtInstructionBoundary());
+        assertEquals(Action.dropMainHand(), vm.step());
+        assertTrue(vm.isAtInstructionBoundary());
+        assertEquals(Action.dropMainHand(), vm.step());
+        assertTrue(vm.isAtInstructionBoundary());
+        assertEquals(Action.dropMainHand(), vm.step());
+        assertFalse(vm.isAtInstructionBoundary());
+        assertEquals(Action.dropMainHand(), vm.step());
+        assertTrue(vm.isAtInstructionBoundary());
+    }
+
     private Vm presetSimpleIO() {
         return new VmImpl(Arrays.asList(new Input(), new Output()), Arrays.asList(Value.number(1)),
                 Collections.emptyList());
