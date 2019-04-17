@@ -162,7 +162,9 @@ public abstract class AbstractRoomTask implements LoopableTask {
         call(() -> {
             final Value newValue = this.roomController.getExecutionController().get().getMainHandContent();
             final ValueBox newBox = new ValueBoxImpl.Builder().value(newValue).build();
+            final Optional<ValueBox> old = this.player.getHand();
             this.player.setHand(registerEntity(newBox.copy()));
+            old.ifPresent(box -> this.roomController.getRoomScreen().removeEntity(box));
             repositionHand();
         });
         interpolatePlayerHeight(this.valueBoxSize, this.player.getHeight());
