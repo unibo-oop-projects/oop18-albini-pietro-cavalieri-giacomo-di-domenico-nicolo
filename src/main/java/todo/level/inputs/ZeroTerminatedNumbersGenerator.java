@@ -29,7 +29,7 @@ public class ZeroTerminatedNumbersGenerator extends RandomIntegersGenerator impl
                                           })
                                           .mapToObj(Value::number)
                                           .collect(Collectors.toList());
-        list.add(Value.number(0));
+        list.set(this.size - 1, Value.number(0));
         return list;
     }
 }
