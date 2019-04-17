@@ -40,7 +40,7 @@ public class PlaybackControlsImpl implements PlaybackControls {
     public PlaybackControlsImpl(final RoomController roomController, final Stage stage) {
         this.roomController = Objects.requireNonNull(roomController);
         final Table table = new Table();
-        table.setBounds(0, 0, Gdx.graphics.getWidth() * 0.67f, Gdx.graphics.getHeight());
+        table.setBounds(0, 0, stage.getWidth() * 0.67f, stage.getHeight());
         // Create the skin
         this.skin = new Skin();
         this.skin.add("play", new Texture(Gdx.files.internal("assets/buttons/play.png")));
