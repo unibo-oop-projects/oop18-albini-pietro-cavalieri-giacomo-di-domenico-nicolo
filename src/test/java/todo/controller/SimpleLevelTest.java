@@ -7,6 +7,7 @@ import static org.junit.Assert.assertTrue;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import org.junit.Test;
 
@@ -27,18 +28,22 @@ public class SimpleLevelTest extends AbstractFileSavingTest {
     private final LevelController controller;
     private final List<String> errorsLog;
     private final List<String> successLog;
+    private Optional<SuccessfulExecutionEvent> lastSuccessfulEvent;
     private ExecutionController exec;
 
     public SimpleLevelTest() throws IOException {
         super(LEVEL_TITLE);
         this.errorsLog = new ArrayList<>();
         this.successLog = new ArrayList<>();
+        this.lastSuccessfulEvent = Optional.empty();
         this.controller = new ControllerImpl(new DummyClipboard()).loadLevel(LEVEL_TITLE);
         this.controller.getEventManager().listen(ExecutionErrorEvent.class, e -> this.errorsLog.add(e.getMessage()));
         this.controller.getEventManager().listen(PathologicalInputEvent.class, e -> this.errorsLog.add(e.getMessage()));
         this.controller.getEventManager().listen(WrongOutputEvent.class, e -> this.errorsLog.add(e.getMessage()));
-        this.controller.getEventManager()
-                       .listen(SuccessfulExecutionEvent.class, e -> this.successLog.add(e.getMessage()));
+        this.controller.getEventManager().listen(SuccessfulExecutionEvent.class, e -> {
+            this.successLog.add(e.getMessage());
+            this.lastSuccessfulEvent = Optional.of(e);
+        });
     }
 
     @Override
@@ -61,8 +66,8 @@ public class SimpleLevelTest extends AbstractFileSavingTest {
         program.add(1, new Input());
         program.add(2, new Output());
         runProgram();
-        assertTrue(this.exec.hasReachedMinimumInstructionCount());
-        assertTrue(this.exec.hasReachedMinimumStepsCount());
+        assertTrue(this.lastSuccessfulEvent.get().getInstructionsGoal().isReached());
+        assertTrue(this.lastSuccessfulEvent.get().getStepsGoal().isReached());
         assertTrue(this.errorsLog.isEmpty());
         assertEquals(1, this.successLog.size());
     }
@@ -73,8 +78,8 @@ public class SimpleLevelTest extends AbstractFileSavingTest {
                 new Output(), new Input(), new Output(), new Input(), new Output(), new Input(), new Output(),
                 new Input(), new Output(), new Input(), new Output(), new Input(), new Output(), new Input(),
                 new Output(), new Input(), new Output());
-        assertFalse(this.exec.hasReachedMinimumInstructionCount());
-        assertTrue(this.exec.hasReachedMinimumStepsCount());
+        assertFalse(this.lastSuccessfulEvent.get().getInstructionsGoal().isReached());
+        assertTrue(this.lastSuccessfulEvent.get().getStepsGoal().isReached());
         assertTrue(this.errorsLog.isEmpty());
         assertEquals(1, this.successLog.size());
     }

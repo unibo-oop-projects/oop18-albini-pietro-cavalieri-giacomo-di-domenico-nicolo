@@ -14,6 +14,7 @@ import todo.controller.program.Program;
 import todo.controller.program.ProgramImpl;
 import todo.level.Level;
 import todo.vm.instructions.Instruction;
+import todo.vm.parser.ParserException;
 import todo.vm.parser.ParserImpl;
 import todo.vm.printer.PrintableInstruction;
 import todo.vm.printer.Printer;
@@ -84,14 +85,19 @@ public class SaveManager {
             new ProgramImpl(levelController.getLevelAllowedInstructions(), clipboard,
                     levelController.getEventManager());
         }
-        final List<Instruction> instructions = new ParserImpl().parse(lines.stream().collect(Collectors.joining("\n")));
-        // If the program contains any instruction that is not allowed by the level it
-        // will not be loaded
-        return areAllInstructionsAllowed(instructions, levelController)
-                ? new ProgramImpl(instructions, levelController.getLevelAllowedInstructions(), clipboard,
-                        levelController.getEventManager())
-                : new ProgramImpl(levelController.getLevelAllowedInstructions(), clipboard,
-                        levelController.getEventManager());
+        try {
+            final List<Instruction> instructions = new ParserImpl(levelController.getLevelAllowedInstructions()).parse(
+                    lines.stream().collect(Collectors.joining("\n")));
+            return new ProgramImpl(instructions, levelController.getLevelAllowedInstructions(), clipboard,
+                    levelController.getEventManager());
+        } catch (final ParserException e) {
+            // If loading the saved program fails silently ignore the failure and just show
+            // the error message on the console, since it means the user tampered with the
+            // save file. The game will start correctly with an empty program.
+            System.out.println("Failed to load saved program: " + e.getMessage());
+            return new ProgramImpl(levelController.getLevelAllowedInstructions(), clipboard,
+                    levelController.getEventManager());
+        }
     }
 
     private static boolean areAllInstructionsAllowed(final List<Instruction> instructions,

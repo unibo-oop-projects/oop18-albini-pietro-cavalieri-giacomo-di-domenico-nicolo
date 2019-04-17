@@ -5,6 +5,7 @@ import java.util.function.Consumer;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.NinePatch;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Dialog;
 import com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle;
@@ -26,13 +27,14 @@ public class OkDialog implements GameDialog {
 
     /**
      * Create a dialog with an OK button.
-     * 
+     *
      * @param stage is the stage that will be used by the dialog to draw itself
      * @param text is the color-formattable text of the dialog
      * @param onButtonPress is a consumer of {@link DialogResponse} that contains
      *            the user's response to the dialog
      */
-    public OkDialog(final Stage stage, final String text, final Consumer<DialogResponse> onButtonPress) {
+    public OkDialog(final Stage stage, final String text, final Consumer<DialogResponse> onButtonPress,
+            final ButtonColor buttonColor) {
         this.stage = Objects.requireNonNull(stage);
         this.lastResponse = DialogResponse.NONE;
         // Generate the font and allow for formatting
@@ -40,7 +42,7 @@ public class OkDialog implements GameDialog {
         font.getData().markupEnabled = true;
         // Generate the styling
         final Drawable dialogBackground = new NinePatchDrawable(UIConstants.BROWN_BUTTON_PATCH);
-        final NinePatchDrawable buttonDrawable = new NinePatchDrawable(UIConstants.GREEN_BUTTON_PATCH);
+        final NinePatchDrawable buttonDrawable = new NinePatchDrawable(buttonColor.color);
         final WindowStyle windowStyle = new WindowStyle(font, Color.WHITE, dialogBackground);
         final LabelStyle textStyle = new LabelStyle(font, Color.WHITE);
         final TextButtonStyle okButtonStyle = new TextButtonStyle(buttonDrawable, buttonDrawable.tint(Color.LIGHT_GRAY),
@@ -66,5 +68,15 @@ public class OkDialog implements GameDialog {
     @Override
     public void show() {
         this.dialog.show(this.stage);
+    }
+
+    public enum ButtonColor {
+        GREEN(UIConstants.GREEN_BUTTON_PATCH), RED(UIConstants.RED_BUTTON_PATCH);
+
+        private final NinePatch color;
+
+        private ButtonColor(final NinePatch color) {
+            this.color = color;
+        }
     }
 }

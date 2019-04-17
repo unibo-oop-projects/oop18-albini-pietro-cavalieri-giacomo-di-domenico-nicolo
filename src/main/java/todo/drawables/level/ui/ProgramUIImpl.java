@@ -22,9 +22,10 @@ import todo.vm.instructions.Instruction;
 
 public class ProgramUIImpl implements ProgramUI {
     private static final float UI_TO_SCREEN_WIDTH = 0.33f;
-    private static final float BOUNDS_DROP_ZONE_HEIGHT = Gdx.graphics.getHeight() / 2;
+    private static final float BOUNDS_DROP_ZONE_HEIGHT = 0.5f;
     private static final int DRAG_TIME = 50;
 
+    private final RoomController roomController;
     private final VerticalGroup commandsGroup;
     private final VerticalGroup programGroup;
     private final DragAndDrop dragAndDrop;
@@ -36,11 +37,11 @@ public class ProgramUIImpl implements ProgramUI {
     private final Skin skin;
     private final List<ProgramInstructionActor> programActors;
     private final List<InstructionActor> commandActors;
-    private boolean locked;
 
     public ProgramUIImpl(final RoomController roomController, final Stage stage) {
+        this.roomController = roomController;
         // Get the UI width and create the buttons styling and factories
-        final float uiWidth = Gdx.graphics.getWidth() * UI_TO_SCREEN_WIDTH;
+        final float uiWidth = stage.getWidth() * UI_TO_SCREEN_WIDTH;
         final InstructionActorStyling instructionStyling = new InstructionActorStylingImpl();
         this.labelsGenerator = new LabelsGeneratorImpl();
         this.templateFactory = new DraggableTemplateInstructionActorFactory(instructionStyling, this, uiWidth / 2);
@@ -53,7 +54,6 @@ public class ProgramUIImpl implements ProgramUI {
                 addressSpace, () -> this.labelsGenerator.next());
         this.programActors = new ArrayList<>();
         this.commandActors = new ArrayList<>();
-        this.locked = false;
         // Make the skin for some trivial textures
         this.skin = new Skin();
         this.skin.add("ui-bg", new Texture(Gdx.files.internal("assets/ui-bg.png")));
@@ -66,17 +66,13 @@ public class ProgramUIImpl implements ProgramUI {
         // Create the main layout table that takes the whole window;
         // the program UI takes the final third of the window
         final Table table = new Table();
-        table.setBounds(0f, 0f, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
-        table.add(deleteDropZone.getActor())
-             .width(Gdx.graphics.getWidth() - uiWidth)
-             .height(Gdx.graphics.getHeight())
-             .left()
-             .grow();
+        table.setBounds(0f, 0f, stage.getWidth(), stage.getHeight());
+        table.add(deleteDropZone.getActor()).width(stage.getWidth() - uiWidth).height(stage.getHeight()).left().grow();
         // Divide the program UI in two
         final Table innerTable = new Table();
         innerTable.setWidth(uiWidth);
-        innerTable.setHeight(Gdx.graphics.getHeight());
-        table.add(innerTable).width(uiWidth).height(Gdx.graphics.getHeight()).right().expand();
+        innerTable.setHeight(stage.getHeight());
+        table.add(innerTable).width(uiWidth).height(stage.getHeight()).right().expand();
         innerTable.setBackground(this.skin.getDrawable("ui-bg"));
         // Create the commands group, where all the possible instructions are present
         this.commandsGroup = new VerticalGroup();
@@ -98,8 +94,10 @@ public class ProgramUIImpl implements ProgramUI {
         // Create the program group, where the user will drop the instructions to build
         // the program
         this.programGroup = new VerticalGroup();
-        this.firstDropZone = new FirstBoundsDropZone(roomController, this, uiWidth / 2, BOUNDS_DROP_ZONE_HEIGHT);
-        this.lastDropZone = new LastBoundsDropZone(roomController, this, uiWidth / 2, BOUNDS_DROP_ZONE_HEIGHT);
+        this.firstDropZone = new FirstBoundsDropZone(roomController, this, uiWidth / 2,
+                stage.getHeight() * BOUNDS_DROP_ZONE_HEIGHT);
+        this.lastDropZone = new LastBoundsDropZone(roomController, this, uiWidth / 2,
+                stage.getHeight() * BOUNDS_DROP_ZONE_HEIGHT);
         this.programGroup.addActor(this.firstDropZone.getActor());
         this.programGroup.addActor(this.lastDropZone.getActor());
         final ScrollPane programPane = new ScrollPane(this.programGroup);
@@ -119,7 +117,8 @@ public class ProgramUIImpl implements ProgramUI {
     @Override
     public void refresh(final List<Instruction> instructions) {
         this.commandActors.forEach(
-                a -> a.getActor().setTouchable(this.locked ? Touchable.disabled : Touchable.enabled));
+                a -> a.getActor()
+                      .setTouchable(this.roomController.isUiLocked() ? Touchable.disabled : Touchable.enabled));
         // Clear the actors
         this.programActors.clear();
         // Refresh the internal tables to keep track of the labels
@@ -135,7 +134,7 @@ public class ProgramUIImpl implements ProgramUI {
         this.programGroup.clear();
         this.programGroup.addActor(this.firstDropZone.getActor());
         this.programActors.forEach(a -> {
-            a.getActor().setTouchable(this.locked ? Touchable.disabled : Touchable.enabled);
+            a.getActor().setTouchable(this.roomController.isUiLocked() ? Touchable.disabled : Touchable.enabled);
             this.programGroup.addActor(a.getActor());
         });
         this.programGroup.addActor(this.lastDropZone.getActor());
@@ -144,15 +143,5 @@ public class ProgramUIImpl implements ProgramUI {
     @Override
     public void dispose() {
         this.skin.dispose();
-    }
-
-    @Override
-    public boolean isLocked() {
-        return this.locked;
-    }
-
-    @Override
-    public void setLocked(final boolean lock) {
-        this.locked = lock;
     }
 }

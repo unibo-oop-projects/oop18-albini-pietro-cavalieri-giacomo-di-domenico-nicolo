@@ -16,10 +16,12 @@ public class ParserException extends RuntimeException {
     private static final long serialVersionUID = 420732563113112073L;
 
     private final List<Span> spans;
+    private final String source;
 
-    public ParserException(final String message) {
+    public ParserException(final String source, final String message) {
         super(message);
         this.spans = new ArrayList<>();
+        this.source = source;
     }
 
     /**
@@ -41,5 +43,12 @@ public class ParserException extends RuntimeException {
      */
     public List<Span> getSpans() {
         return Collections.unmodifiableList(this.spans);
+    }
+
+    /**
+     * @return the source code that caused this exception
+     */
+    public String getSource() {
+        return this.source;
     }
 }

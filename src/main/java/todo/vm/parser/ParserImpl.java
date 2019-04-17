@@ -2,9 +2,11 @@ package todo.vm.parser;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.Function;
 
 import org.jooq.lambda.tuple.Tuple2;
@@ -40,6 +42,7 @@ import todo.vm.printer.PrinterState;
  */
 public class ParserImpl implements Parser {
     private static final Map<String, Function<State, Instruction>> INSTRUCTIONS_TABLE;
+    private final Set<Class<? extends Instruction>> whitelistedInstructions;
 
     static {
         INSTRUCTIONS_TABLE = new HashMap<>();
@@ -59,7 +62,8 @@ public class ParserImpl implements Parser {
     /**
      * Create a new instance of the parser.
      */
-    public ParserImpl() {
+    public ParserImpl(final Set<Class<? extends Instruction>> whitelistedInstructions) {
+        this.whitelistedInstructions = Objects.requireNonNull(new HashSet<>((whitelistedInstructions)));
     }
 
     @Override
@@ -68,11 +72,13 @@ public class ParserImpl implements Parser {
     }
 
     private class State {
+        private final String input;
         private final PeekableIterator<Token<?>> tokens;
         private final Map<String, Tuple2<Instruction, Span>> jumpTargets;
         private Span currentSpan;
 
         private State(final String input) {
+            this.input = input;
             this.tokens = new PeekableIteratorImpl<>(new Tokenizer(input));
             this.jumpTargets = new HashMap<>();
             this.currentSpan = Span.DUMMY;
@@ -98,9 +104,13 @@ public class ParserImpl implements Parser {
             if (eat(Symbol.class, SymbolKind.COLON)) {
                 return new DummyTarget(name, span.to(this.currentSpan));
             } else if (ParserImpl.INSTRUCTIONS_TABLE.containsKey(name)) {
-                return ParserImpl.INSTRUCTIONS_TABLE.get(name).apply(this);
+                final Instruction parsed = ParserImpl.INSTRUCTIONS_TABLE.get(name).apply(this);
+                if (!(parsed.isDummy() || ParserImpl.this.whitelistedInstructions.contains(parsed.getClass()))) {
+                    throw new ParserException(this.input, "instruction not allowed: " + name).withSpan(span);
+                }
+                return parsed;
             } else {
-                throw new ParserException("unknown instruction: " + name).withSpan(span);
+                throw new ParserException(this.input, "unknown instruction: " + name).withSpan(span);
             }
         }
 
@@ -111,9 +121,8 @@ public class ParserImpl implements Parser {
         private Instruction prepareJump(final JumpInstruction jump) {
             final String target = expect(Keyword.class);
             if (this.jumpTargets.containsKey(target)) {
-                throw new ParserException("duplicate jump target: " + target).withSpan(this.currentSpan)
-                                                                             .withSpan(
-                                                                                     this.jumpTargets.get(target).v2());
+                throw new ParserException(this.input, "duplicate jump target: " + target).withSpan(
+                        this.currentSpan).withSpan(this.jumpTargets.get(target).v2());
             }
             this.jumpTargets.put(target, new Tuple2<>(jump.getTarget(), this.currentSpan));
             return jump;
@@ -126,14 +135,15 @@ public class ParserImpl implements Parser {
                 if (instr instanceof DummyTarget) {
                     final DummyTarget dummy = (DummyTarget) instr;
                     if (!this.jumpTargets.containsKey(dummy.target)) {
-                        throw new ParserException("unused jump target: " + dummy.target).withSpan(dummy.span);
+                        throw new ParserException(this.input, "unused jump target: " + dummy.target).withSpan(
+                                dummy.span);
                     }
                     final Tuple2<Instruction, Span> targetTuple = this.jumpTargets.remove(dummy.target);
                     instructions.set(i, targetTuple.v1());
                 }
             }
             if (!this.jumpTargets.isEmpty()) {
-                ParserException e = new ParserException("some jumps point to nothing");
+                ParserException e = new ParserException(this.input, "some jumps point to nothing");
                 for (final Tuple2<Instruction, Span> tuple : this.jumpTargets.values()) {
                     e = e.withSpan(tuple.v2());
                 }
@@ -149,7 +159,7 @@ public class ParserImpl implements Parser {
                 // The cast is safe since the type was checked at runtime.
                 return ((Token<T>) next).getContent();
             } else {
-                throw new ParserException(
+                throw new ParserException(this.input,
                         "expected token " + type.getSimpleName() + ", found " + next.toString()).withSpan(
                                 next.getSpan());
             }
@@ -158,7 +168,7 @@ public class ParserImpl implements Parser {
         private <T> void expect(final Class<? extends Token<T>> type, final T content) {
             final T next = expect(type);
             if (!next.equals(content)) {
-                throw new ParserException("expected token " + type.getSimpleName() + " with content "
+                throw new ParserException(this.input, "expected token " + type.getSimpleName() + " with content "
                         + content.toString() + ", found content " + next.toString()).withSpan(this.currentSpan);
             }
         }

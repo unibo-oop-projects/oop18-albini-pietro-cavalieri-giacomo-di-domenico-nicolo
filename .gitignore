@@ -10,3 +10,6 @@
 
 # Game stuff
 /.todo-debug
+
+# Blender backups
+.blend1

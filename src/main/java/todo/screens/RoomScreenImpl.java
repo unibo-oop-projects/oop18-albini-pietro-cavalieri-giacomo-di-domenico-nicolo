@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.SortedMap;
 import java.util.TreeMap;
+import java.util.function.Consumer;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.GL30;
@@ -19,6 +20,8 @@ import todo.drawables.DrawableFactory;
 import todo.drawables.DrawableFactoryImpl;
 import todo.drawables.level.ui.ProgramUI;
 import todo.drawables.level.ui.ProgramUIImpl;
+import todo.drawables.level.ui.dialogs.DialogResponse;
+import todo.drawables.level.ui.dialogs.OkDialog;
 import todo.drawables.level.ui.playback.PlaybackControls;
 import todo.drawables.level.ui.playback.PlaybackControlsImpl;
 import todo.drawables.screens.ResolutionManagerImpl;
@@ -153,5 +156,11 @@ public class RoomScreenImpl implements RoomScreen {
     @Override
     public void removeEntity(final Entity entity) {
         this.entitiesToRemove.add(entity);
+    }
+
+    @Override
+    public void showDialog(final String text, final Consumer<DialogResponse> onButtonPress,
+            final OkDialog.ButtonColor color) {
+        new OkDialog(this.stage, text, onButtonPress, color).show();
     }
 }
