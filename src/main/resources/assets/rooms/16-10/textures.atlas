@@ -7,34 +7,34 @@ repeat: none
 beltInput
   rotate: false
   xy: 2, 2
-  size: 156, 993
-  orig: 156, 993
+  size: 187, 1200
+  orig: 187, 1200
   offset: 0, 0
   index: -1
 beltOutput
   rotate: false
-  xy: 2591, 2403
-  size: 134, 994
-  orig: 134, 994
+  xy: 2894, 2404
+  size: 156, 1200
+  orig: 156, 1200
   offset: 0, 0
   index: -1
 walls
   rotate: false
-  xy: 2, 997
-  size: 2587, 2400
-  orig: 2587, 2400
+  xy: 2, 1204
+  size: 2890, 2400
+  orig: 2890, 2400
   offset: 0, 0
   index: -1
 
 room2.png
-size: 2048,2048
+size: 4096,4096
 format: RGBA8888
 filter: Nearest,Nearest
 repeat: none
 floor
   rotate: false
   xy: 2, 2
-  size: 1940, 1940
-  orig: 1940, 1940
+  size: 2247, 2183
+  orig: 2247, 2183
   offset: 0, 0
   index: -1

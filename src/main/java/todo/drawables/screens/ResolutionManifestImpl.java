@@ -16,6 +16,7 @@ public class ResolutionManifestImpl implements ResolutionManifest {
     private final int originalWidth;
     private final int originalHeight;
     private final int floorTileSize;
+    private final int floorFirstTileY;
 
     public ResolutionManifestImpl(final String aspectRatioDirectory) {
         // Try and load the manifest: the exceptions are unchecked because they should
@@ -39,6 +40,7 @@ public class ResolutionManifestImpl implements ResolutionManifest {
         this.originalWidth = this.manifest.getIntegerFromXPath("/properties/originalWidth");
         this.originalHeight = this.manifest.getIntegerFromXPath("/properties/originalHeight");
         this.floorTileSize = this.manifest.getIntegerFromXPath("/properties/floorTileSize");
+        this.floorFirstTileY = this.manifest.getIntegerFromXPath("/properties/firstTileY");
     }
 
     @Override
@@ -69,6 +71,11 @@ public class ResolutionManifestImpl implements ResolutionManifest {
     @Override
     public float getScaledValueBoxSize() {
         return getScaledFloorTileSize() * VALUEBOX_TO_TILE_RATIO;
+    }
+
+    @Override
+    public float getFirstTileY() {
+        return this.floorFirstTileY;
     }
 
     @Override
