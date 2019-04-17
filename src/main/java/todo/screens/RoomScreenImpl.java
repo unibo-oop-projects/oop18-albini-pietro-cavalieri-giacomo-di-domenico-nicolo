@@ -88,8 +88,10 @@ public class RoomScreenImpl implements RoomScreen {
         });
         this.entitiesToRemove.forEach(e -> {
             this.entities.remove(e);
-            final Drawable<? extends Entity> drawable = this.entitiesToDrawables.get(e);
-            this.drawables.get(drawable.getZIndex()).remove(drawable);
+            final Drawable<? extends Entity> drawable = this.entitiesToDrawables.remove(e);
+            if (drawable != null) {
+                this.drawables.get(drawable.getZIndex()).remove(drawable);
+            }
         });
         this.newEntities.clear();
         this.entitiesToRemove.clear();
