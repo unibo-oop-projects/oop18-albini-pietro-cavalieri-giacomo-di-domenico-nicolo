@@ -12,11 +12,13 @@ import java.util.Objects;
 import todo.utils.Checks;
 import todo.utils.UniqueId;
 import todo.vm.exceptions.EmptyValueInOutputException;
+import todo.vm.exceptions.InfiniteLoopException;
 import todo.vm.exceptions.InvalidMemoryAddressException;
 import todo.vm.exceptions.VmRuntimeException;
 import todo.vm.instructions.Instruction;
 
 public class VmImpl implements Vm {
+    private static final int LOOP_DETECTION_TRESHOLD = 1000000;
     private final VmCode code;
     private final State state;
 
@@ -36,6 +38,7 @@ public class VmImpl implements Vm {
 
     @Override
     public Action step() throws VmRuntimeException {
+        int loopCount = 0;
         while (!hasFinished()) {
             final int idx = programCounter();
             final UniqueId instrId = this.code.getInstructionId(idx);
@@ -49,6 +52,12 @@ public class VmImpl implements Vm {
             final Action result = this.code.get(idx).execute(this.state, this.code);
             if (result.getKind() != ActionKind.NONE) {
                 return result;
+            }
+            // Detect infinite loops. This detection method is not perfect, but it should
+            // work perfectly fine for the programs executed in the game.
+            loopCount++;
+            if (loopCount > LOOP_DETECTION_TRESHOLD) {
+                throw new InfiniteLoopException();
             }
         }
         return Action.none();

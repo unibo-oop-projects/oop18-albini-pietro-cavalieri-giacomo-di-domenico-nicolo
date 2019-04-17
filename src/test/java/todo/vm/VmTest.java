@@ -13,6 +13,7 @@ import java.util.stream.IntStream;
 import org.junit.Test;
 
 import todo.vm.exceptions.EmptyValueInOutputException;
+import todo.vm.exceptions.InfiniteLoopException;
 import todo.vm.exceptions.InvalidMemoryAddressException;
 import todo.vm.exceptions.VmRuntimeException;
 import todo.vm.instructions.DummyInstruction;
@@ -177,6 +178,14 @@ public class VmTest {
         final Vm vm = presetLoop(Arrays.asList(Value.number(1), Value.number(2)));
         vm.execute();
         assertEquals(7, vm.getExecutedInstructionsCount());
+    }
+
+    @Test(expected = InfiniteLoopException.class)
+    public void testInfiniteLoop() throws VmRuntimeException {
+        final Jump jump = new Jump();
+        final Vm vm = new VmImpl(Arrays.asList(jump.getTarget(), jump), Collections.emptyList(),
+                Collections.emptyList());
+        vm.execute();
     }
 
     private Vm presetSimpleIO() {
