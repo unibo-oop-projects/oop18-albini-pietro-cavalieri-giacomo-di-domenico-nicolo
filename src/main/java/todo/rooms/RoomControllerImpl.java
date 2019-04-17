@@ -266,6 +266,7 @@ public class RoomControllerImpl implements RoomController {
     private void startExecution() {
         if (!this.execution.isPresent() || this.execution.get().hasFinished()) {
             this.execution = Optional.of(this.levelController.start());
+            this.eventListener.animationsCompleted();
         }
     }
 
