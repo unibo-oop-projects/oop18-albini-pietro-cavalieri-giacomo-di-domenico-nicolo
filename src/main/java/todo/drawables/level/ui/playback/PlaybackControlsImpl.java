@@ -138,7 +138,7 @@ public class PlaybackControlsImpl implements PlaybackControls {
             this.pasteButton.setVisible(true);
         }
         // Disable the step button if necessary
-        if (this.roomController.canStep() && !this.roomController.isUiLocked()) {
+        if (this.roomController.canStep()) {
             this.stepButton.setColor(Color.WHITE);
             this.stepButton.setTouchable(Touchable.enabled);
         } else {
