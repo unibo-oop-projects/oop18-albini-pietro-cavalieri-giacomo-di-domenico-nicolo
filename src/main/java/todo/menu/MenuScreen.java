@@ -23,11 +23,11 @@ import todo.launcher.LauncherOptions;
 import todo.level.Level;
 import todo.utils.UIConstants;
 
-public class MenuScreen implements StageScreen {
+public class MenuScreen implements ObservableScreen {
     private final Stage stage;
+    private MenuObserver observer;
 
-    public MenuScreen(final MenuObserver observer, final Set<Level> levels) {
-        Objects.requireNonNull(observer);
+    public MenuScreen(final Set<Level> levels) {
         this.stage = new Stage(ResolutionManagerImpl.getInstance().getCurrentViewport());
 
         final Table mainTable = new Table();
@@ -51,7 +51,7 @@ public class MenuScreen implements StageScreen {
                   btn.addListener(new ChangeListener() {
                       @Override
                       public void changed(final ChangeEvent event, final Actor actor) {
-                          observer.openLevelScreen(lev);
+                          MenuScreen.this.observer.openLevelScreen(lev);
                       }
                   });
                   levelsTable.add(btn).padRight(10);
@@ -71,9 +71,9 @@ public class MenuScreen implements StageScreen {
         final Label exitLabel = new Label("Exit",
                 UIConstants.labelStyleFromFont(UIConstants.JOYSTIX_FONT_FILE, Color.BLACK, 10));
         final ImageButton settingsButton = UIConstants.generateImageButton(UIConstants.SETTINGS_BUTTON_PATCH,
-                () -> observer.openSettingsScreen());
+                () -> this.observer.openSettingsScreen());
         final ImageButton exitButton = UIConstants.generateImageButton(UIConstants.EXIT_BUTTON_PATCH,
-                () -> observer.close());
+                () -> this.observer.close());
         bottomTable.add(settingsLabel).padRight(10);
         bottomTable.add(exitLabel);
         bottomTable.row();
@@ -126,6 +126,11 @@ public class MenuScreen implements StageScreen {
     @Override
     public Stage getStage() {
         return this.stage;
+    }
+
+    @Override
+    public void setObserver(final MenuObserver observer) {
+        this.observer = Objects.requireNonNull(observer);
     }
 
 }

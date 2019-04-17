@@ -20,8 +20,10 @@ public class MenuObserverImpl implements MenuObserver {
     public MenuObserverImpl(final Game game, final Controller gameController) {
         this.game = Objects.requireNonNull(game);
         this.gameController = Objects.requireNonNull(gameController);
-        this.settings = new SettingsScreen(this);
-        this.menu = new MenuScreen(this, gameController.getAvailableLevels());
+        this.settings = new SettingsScreen();
+        this.settings.setObserver(this);
+        this.menu = new MenuScreen(gameController.getAvailableLevels());
+        this.menu.setObserver(this);
     }
 
     @Override
