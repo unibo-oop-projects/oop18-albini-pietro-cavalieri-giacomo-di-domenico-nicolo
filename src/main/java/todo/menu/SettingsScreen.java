@@ -26,11 +26,11 @@ import todo.drawables.screens.ResolutionManagerImpl;
 import todo.launcher.LauncherOptions;
 import todo.utils.UIConstants;
 
-public class SettingsScreen implements StageScreen {
+public class SettingsScreen implements ObservableScreen {
     private final Stage stage;
+    private MenuObserver observer;
 
-    public SettingsScreen(final MenuObserver observer) {
-        Objects.requireNonNull(observer);
+    public SettingsScreen() {
         this.stage = new Stage(ResolutionManagerImpl.getInstance().getCurrentViewport());
 
         final Table mainTable = new Table();
@@ -76,7 +76,7 @@ public class SettingsScreen implements StageScreen {
         displayModes.addListener(new ChangeListener() {
             @Override
             public void changed(final ChangeEvent event, final Actor actor) {
-                observer.changeDisplayMode(displayModes.getSelected());
+                SettingsScreen.this.observer.changeDisplayMode(displayModes.getSelected());
             }
         });
 
@@ -88,7 +88,7 @@ public class SettingsScreen implements StageScreen {
         windowOnOff.addListener(new ChangeListener() {
             @Override
             public void changed(final ChangeEvent event, final Actor actor) {
-                observer.changeWindowOrFullscreen(!windowOnOff.isChecked());
+                SettingsScreen.this.observer.changeWindowOrFullscreen(!windowOnOff.isChecked());
             }
 
         });
@@ -104,7 +104,7 @@ public class SettingsScreen implements StageScreen {
                 new Label("Back", UIConstants.labelStyleFromFont(UIConstants.JOYSTIX_FONT_FILE, Color.BLACK, 10)));
         bottomTable.row();
         bottomTable.add(
-                UIConstants.generateImageButton(UIConstants.EXIT_BUTTON_PATCH, () -> observer.openMenuScreen()));
+                UIConstants.generateImageButton(UIConstants.EXIT_BUTTON_PATCH, () -> this.observer.openMenuScreen()));
 
         mainTable.add(title).fillX();
         mainTable.row();
@@ -153,6 +153,11 @@ public class SettingsScreen implements StageScreen {
     @Override
     public Stage getStage() {
         return this.stage;
+    }
+
+    @Override
+    public void setObserver(final MenuObserver observer) {
+        this.observer = Objects.requireNonNull(observer);
     }
 
 }
