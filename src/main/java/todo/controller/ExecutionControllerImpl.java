@@ -23,7 +23,6 @@ public class ExecutionControllerImpl implements ExecutionController {
     private final Level referenceLevel;
     private final Vm userVm;
     private final Vm correctVm;
-    private boolean wrongOutputEventDispatched;
     private boolean stopped;
 
     ExecutionControllerImpl(final LevelController outerController, final Level referenceLevel) {
@@ -39,7 +38,6 @@ public class ExecutionControllerImpl implements ExecutionController {
         } catch (final VmRuntimeException e) {
             throw new IllegalStateException("There is a bug in the level " + referenceLevel.getTitle());
         }
-        this.wrongOutputEventDispatched = false;
         this.stopped = false;
         // An empty program can't generate the correct output, so let's send the event
         // notifying the view about it.
@@ -61,7 +59,9 @@ public class ExecutionControllerImpl implements ExecutionController {
         }
         // As soon as a step is performed the controller checks whether the output is
         // correct or not
-        checkOutput();
+        if (!checkOutput()) {
+            return resultingAction;
+        }
         // If the vm has finished the execution, the controller checks the program with
         // other inputs
         if (hasFinished()) {
@@ -70,11 +70,13 @@ public class ExecutionControllerImpl implements ExecutionController {
         return resultingAction;
     }
 
-    private final void checkOutput() {
+    private final boolean checkOutput() {
         if (!this.correctVm.getOutput().subList(0, this.userVm.getOutput().size()).equals(this.userVm.getOutput())) {
             this.levelController.getEventManager().dispatch(new WrongOutputEvent());
-            this.wrongOutputEventDispatched = true;
             stop();
+            return false;
+        } else {
+            return true;
         }
     }
 
@@ -82,10 +84,7 @@ public class ExecutionControllerImpl implements ExecutionController {
         // If the program has ended but the outputs have different sizes the program
         // must be wrong
         if (this.correctVm.getOutput().size() != this.userVm.getOutput().size()) {
-            if (!this.wrongOutputEventDispatched) {
-                this.wrongOutputEventDispatched = true;
-                this.levelController.getEventManager().dispatch(new WrongOutputEvent());
-            }
+            this.levelController.getEventManager().dispatch(new WrongOutputEvent());
             stop();
             return;
         }

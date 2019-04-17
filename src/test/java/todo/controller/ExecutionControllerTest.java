@@ -14,59 +14,93 @@ import org.junit.Test;
 import todo.controller.program.DummyClipboard;
 import todo.controller.program.Program;
 import todo.events.ExecutionErrorEvent;
+import todo.events.WrongOutputEvent;
 import todo.vm.ActionKind;
+import todo.vm.instructions.CopyFrom;
 import todo.vm.instructions.Input;
+import todo.vm.instructions.Jump;
 import todo.vm.instructions.Output;
 
 public class ExecutionControllerTest extends AbstractFileSavingTest {
     private static final String LEVEL_TITLE = "Mail Room";
+    private static final String WRONG_OUTPUT_INFINITE_LOOP_LEVEL = "Copy Floor";
 
-    private final LevelController levelController;
+    private final Controller controller;
     private final List<String> errors;
-    private ExecutionController executionController;
+    private boolean wrongOutput;
 
     public ExecutionControllerTest() throws IOException {
         super(LEVEL_TITLE);
-        this.levelController = new ControllerImpl(new DummyClipboard()).loadLevel(LEVEL_TITLE);
+        this.controller = new ControllerImpl(new DummyClipboard());
         this.errors = new ArrayList<>();
-        this.levelController.getEventManager().listen(ExecutionErrorEvent.class, e -> this.errors.add(e.getMessage()));
+        this.wrongOutput = false;
     }
 
     @Override
     protected void onBefore() {
-        final Program program = this.levelController.getProgram();
+    }
+
+    @Test
+    public void testStep() {
+        final ExecutionController exec = startDefaultLevel();
+        assertFalse(exec.hasFinished());
+        assertTrue(exec.getOutput().isEmpty());
+        assertEquals(ActionKind.PICK_INPUT, exec.step().getKind());
+        assertEquals(ActionKind.DROP_OUTPUT, exec.step().getKind());
+        assertEquals(ActionKind.PICK_INPUT, exec.step().getKind());
+        assertEquals(ActionKind.DROP_OUTPUT, exec.step().getKind());
+        // Executes the wrong instruction
+        assertTrue(this.errors.isEmpty());
+        assertEquals(ActionKind.NONE, exec.step().getKind());
+        assertFalse(this.errors.isEmpty());
+        assertTrue(exec.hasFinished());
+    }
+
+    @Test(expected = IllegalStateException.class)
+    public void testWrongStep() {
+        final ExecutionController exec = startDefaultLevel();
+        exec.stop();
+        exec.step();
+    }
+
+    @Test(expected = IllegalStateException.class)
+    public void testWrongStepAfterError() {
+        final ExecutionController exec = startDefaultLevel();
+        IntStream.range(0, 5).forEach(i -> exec.step());
+        exec.step();
+    }
+
+    @Test
+    public void testWrongOutputInfiniteLoop() throws IOException {
+        final LevelController level = loadLevel(WRONG_OUTPUT_INFINITE_LOOP_LEVEL);
+        final Program program = level.getProgram();
+        // a JumpTarget is later moved here
+        program.add(0, new CopyFrom(4));
+        program.add(1, new Output());
+        program.add(2, new Jump());
+        program.move(3, 0); // Move the JumpTarget up
+        final ExecutionController exec = level.start();
+        while (!exec.hasFinished()) {
+            exec.step();
+        }
+        assertTrue(this.wrongOutput);
+    }
+
+    private LevelController loadLevel(final String name) {
+        final LevelController level = this.controller.loadLevel(name);
+        level.getEventManager().listen(ExecutionErrorEvent.class, e -> this.errors.add(e.getMessage()));
+        level.getEventManager().listen(WrongOutputEvent.class, e -> this.wrongOutput = true);
+        return level;
+    }
+
+    private ExecutionController startDefaultLevel() {
+        final LevelController level = loadLevel(LEVEL_TITLE);
+        final Program program = level.getProgram();
         program.add(0, new Input());
         program.add(1, new Output());
         program.add(2, new Input());
         program.add(3, new Output());
         program.add(4, new Output()); // Wrong Instruction to generate an error
-        this.executionController = this.levelController.start();
-    }
-
-    @Test
-    public void testStep() {
-        assertFalse(this.executionController.hasFinished());
-        assertTrue(this.executionController.getOutput().isEmpty());
-        assertEquals(ActionKind.PICK_INPUT, this.executionController.step().getKind());
-        assertEquals(ActionKind.DROP_OUTPUT, this.executionController.step().getKind());
-        assertEquals(ActionKind.PICK_INPUT, this.executionController.step().getKind());
-        assertEquals(ActionKind.DROP_OUTPUT, this.executionController.step().getKind());
-        // Executes the wrong instruction
-        assertTrue(this.errors.isEmpty());
-        assertEquals(ActionKind.NONE, this.executionController.step().getKind());
-        assertFalse(this.errors.isEmpty());
-        assertTrue(this.executionController.hasFinished());
-    }
-
-    @Test(expected = IllegalStateException.class)
-    public void testWrongStep() {
-        this.executionController.stop();
-        this.executionController.step();
-    }
-
-    @Test(expected = IllegalStateException.class)
-    public void testWrongStepAfterError() {
-        IntStream.range(0, 5).forEach(i -> this.executionController.step());
-        this.executionController.step();
+        return level.start();
     }
 }
