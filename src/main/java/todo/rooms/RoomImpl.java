@@ -34,7 +34,7 @@ public final class RoomImpl implements Room {
     private final Player player;
 
     private RoomImpl(final List<ValueBox> input, final int memoryAreaWidth, final int memoryAreaHeight,
-            final List<Optional<ValueBox>> values) {
+            final List<Optional<ValueBox>> values, final AnimationsSpeed animationsSpeed) {
         final ResolutionManager res = ResolutionManagerImpl.getInstance();
         final Textures textures = res.getCurrentAspectRatio().getTextures();
         final Texture floor = textures.getTexture(Textures.FLOOR).scaled();
@@ -52,10 +52,12 @@ public final class RoomImpl implements Room {
                                                     .endPosition(beltInput.getTo())
                                                     .valueBoxBoundaries(beltHorizontalMargin, beltVerticalMargin)
                                                     .valueBoxes(input)
+                                                    .animationsSpeed(animationsSpeed)
                                                     .build();
         this.outputBelt = new OutputBeltImpl.Builder().position(beltOutput.getFrom())
                                                       .endPosition(beltOutput.getTo())
                                                       .valueBoxBoundaries(beltHorizontalMargin, beltVerticalMargin)
+                                                      .animationsSpeed(animationsSpeed)
                                                       .build();
         if (memoryAreaWidth > 0 && memoryAreaHeight > 0) {
             final Vector2 memoryAreaPosition = floor.getFrom()
@@ -101,12 +103,14 @@ public final class RoomImpl implements Room {
         private int memoryAreaHeight;
         private final List<ValueBox> initialInput;
         private final List<Optional<ValueBox>> memoryAreaValues;
+        private final AnimationsSpeed animationsSpeed;
 
-        public Builder() {
+        public Builder(final AnimationsSpeed animationsSpeed) {
             this.memoryAreaWidth = 0;
             this.memoryAreaHeight = 0;
             this.initialInput = new ArrayList<>();
             this.memoryAreaValues = new ArrayList<>();
+            this.animationsSpeed = Objects.requireNonNull(animationsSpeed);
         }
 
         @Override
@@ -141,7 +145,8 @@ public final class RoomImpl implements Room {
             Checks.require(this.memoryAreaWidth >= 0 && this.memoryAreaHeight >= 0, IllegalArgumentException.class,
                     "Memory area can't be negative");
             Checks.require(this.initialInput.size() > 0, IllegalArgumentException.class, "Input can't be empty");
-            return new RoomImpl(this.initialInput, this.memoryAreaWidth, this.memoryAreaHeight, this.memoryAreaValues);
+            return new RoomImpl(this.initialInput, this.memoryAreaWidth, this.memoryAreaHeight, this.memoryAreaValues,
+                    this.animationsSpeed);
         }
     }
 }

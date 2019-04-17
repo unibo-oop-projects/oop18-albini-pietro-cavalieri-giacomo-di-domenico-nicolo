@@ -34,7 +34,6 @@ import todo.vm.ActionKind;
 import todo.vm.Value;
 
 public abstract class AbstractRoomTask implements LoopableTask {
-    private static final float BASE_MOVEMENT_DURATION = 1f;
     private static final float HEIGHT_MOVEMENT_DURATION_MULTIPLIER = 0.25f;
     private static final float UNARY_ANIMATION_JUMP = 32f;
     protected final List<LoopableTaskManager> executingTasks;
@@ -99,7 +98,7 @@ public abstract class AbstractRoomTask implements LoopableTask {
     private void animateDropMainHand(final Action action) {
         final ValueBox hand = this.player.getHand().get();
         interpolate(hand.getPosition(), this.player.getPosition().cpy().add(hand.getRelativePosition().x, 0),
-                hand::setPosition, 1f, Interpolation.bounce);
+                hand::setPosition, this.roomController.getAnimationsSpeed().baseSpeed(), Interpolation.bounce);
         call(() -> {
             this.roomController.getRoomScreen().removeEntity(hand);
             this.player.discardHand();
@@ -200,13 +199,14 @@ public abstract class AbstractRoomTask implements LoopableTask {
         }
         pushFinishedTask();
         this.playerTask = Optional.of(new Vector2InterpolateTask(start, end, updatePosition,
-                BASE_MOVEMENT_DURATION * speedMultiplier, interpolation));
+                this.roomController.getAnimationsSpeed().baseSpeed() * speedMultiplier, interpolation));
     }
 
     private void interpolatePlayerHeight(final float start, final float end) {
         pushFinishedTask();
         this.playerTask = Optional.of(new FloatInterpolateTask(start, end, anchorHand(this.player::setHeight),
-                BASE_MOVEMENT_DURATION * HEIGHT_MOVEMENT_DURATION_MULTIPLIER, Interpolation.linear));
+                this.roomController.getAnimationsSpeed().baseSpeed() * HEIGHT_MOVEMENT_DURATION_MULTIPLIER,
+                Interpolation.linear));
     }
 
     private void interpolatePlayerDownUpAndCall(final Runnable runnable) {

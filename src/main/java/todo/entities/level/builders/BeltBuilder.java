@@ -4,6 +4,7 @@ import com.badlogic.gdx.math.Vector2;
 
 import todo.entities.EntityBuilder;
 import todo.entities.level.Belt;
+import todo.rooms.AnimationsSpeed;
 
 /**
  * This interface represents a builder to create {@link Belt} objects.
@@ -30,4 +31,10 @@ public interface BeltBuilder<S extends BeltBuilder<? extends S, E>, E extends Be
      * @return the builder
      */
     S valueBoxBoundaries(float boxToBeltHorizontalMargin, float boxToBoxVerticalMargin);
+
+    /**
+     * @param speed the animation speed to use for this belt
+     * @return the builder
+     */
+    S animationsSpeed(AnimationsSpeed speed);
 }
