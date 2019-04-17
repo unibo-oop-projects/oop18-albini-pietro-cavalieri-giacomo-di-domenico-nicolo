@@ -7,9 +7,12 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.NinePatch;
+import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
+import com.badlogic.gdx.scenes.scene2d.ui.Button;
+import com.badlogic.gdx.scenes.scene2d.ui.Cell;
 import com.badlogic.gdx.scenes.scene2d.ui.ImageButton;
 import com.badlogic.gdx.scenes.scene2d.ui.ImageButton.ImageButtonStyle;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
@@ -28,19 +31,22 @@ public class PlaybackControlsImpl implements PlaybackControls {
 
     private final Skin skin;
     private final RoomController roomController;
+    private final Table table;
     private final ImageButtonStyle playStyle;
     private final ImageButtonStyle stopStyle;
-    private final ImageButton undoButton;
-    private final ImageButton redoButton;
     private final ImageButton playStopButton;
-    private final ImageButton stepButton;
-    private final ImageButton copyButton;
-    private final ImageButton pasteButton;
+    private final Button undoButton;
+    private final Button redoButton;
+    private final Button stepButton;
+    private final Button copyButton;
+    private final Button pasteButton;
+    private final Button fastButton;
+    private final Button slowButton;
 
     public PlaybackControlsImpl(final RoomController roomController, final Stage stage) {
         this.roomController = Objects.requireNonNull(roomController);
-        final Table table = new Table();
-        table.setBounds(0, 0, stage.getWidth() * 0.67f, stage.getHeight());
+        this.table = new Table();
+        this.table.setBounds(0, 0, stage.getWidth() * 0.67f, stage.getHeight());
         // Create the skin
         this.skin = new Skin();
         this.skin.add("play", new Texture(Gdx.files.internal("assets/buttons/play.png")));
@@ -51,29 +57,16 @@ public class PlaybackControlsImpl implements PlaybackControls {
         this.skin.add("copy", new Texture(Gdx.files.internal("assets/buttons/copy.png")));
         this.skin.add("paste", new Texture(Gdx.files.internal("assets/buttons/paste.png")));
         this.skin.add("exit", new Texture(Gdx.files.internal("assets/buttons/exit.png")));
-        // Make the step button style
-        final Drawable stepDrawable = this.skin.getDrawable("step");
-        final ImageButtonStyle stepStyle = makeButtonStyle(stepDrawable, UIConstants.BROWN_BUTTON_PATCH);
+        this.skin.add("info", new Texture(Gdx.files.internal("assets/buttons/info.png")));
+        this.skin.add("fast", new Texture(Gdx.files.internal("assets/buttons/fast.png")));
+        this.skin.add("slow", new Texture(Gdx.files.internal("assets/buttons/slow.png")));
         // Make the play/stop button styles
         final Drawable playDrawable = this.skin.getDrawable("play");
         final Drawable stopDrawable = this.skin.getDrawable("stop");
         this.playStyle = makeHoldableButtonStyle(playDrawable, UIConstants.GREEN_BUTTON_PATCH);
         this.stopStyle = makeHoldableButtonStyle(stopDrawable, UIConstants.RED_BUTTON_PATCH);
-        // Make the undo/redo button styles
-        final Drawable undoDrawable = this.skin.getDrawable("undo");
-        final Drawable redoDrawable = this.skin.getDrawable("redo");
-        final ImageButtonStyle undoStyle = makeButtonStyle(undoDrawable, UIConstants.BROWN_BUTTON_PATCH);
-        final ImageButtonStyle redoStyle = makeButtonStyle(redoDrawable, UIConstants.BROWN_BUTTON_PATCH);
-        // Make the copy/paste button styles
-        final Drawable copyDrawable = this.skin.getDrawable("copy");
-        final Drawable pasteDrawable = this.skin.getDrawable("paste");
-        final ImageButtonStyle copyStyle = makeButtonStyle(copyDrawable, UIConstants.BROWN_BUTTON_PATCH);
-        final ImageButtonStyle pasteStyle = makeButtonStyle(pasteDrawable, UIConstants.BROWN_BUTTON_PATCH);
-        // Make the exit bytton style
-        final Drawable exitDrawable = this.skin.getDrawable("exit");
-        final ImageButtonStyle exitStyle = makeButtonStyle(exitDrawable, UIConstants.BROWN_BUTTON_PATCH);
         // Make the step button
-        this.stepButton = makeButton(stepStyle, e -> roomController.onStep());
+        this.stepButton = makeButton("step", UIConstants.BROWN_BUTTON_PATCH, e -> roomController.onStep());
         // Make the play/stop button
         this.playStopButton = makeButton(this.playStyle, e -> {
             if (roomController.isPlaying()) {
@@ -83,68 +76,72 @@ public class PlaybackControlsImpl implements PlaybackControls {
             }
         });
         // Make the undo/redo buttons
-        this.undoButton = makeButton(undoStyle, SMALL_BUTTON_PAD, e -> roomController.onUndo());
-        this.redoButton = makeButton(redoStyle, SMALL_BUTTON_PAD, e -> roomController.onRedo());
+        this.undoButton = makeButton("undo", UIConstants.BROWN_BUTTON_PATCH, SMALL_BUTTON_PAD,
+                e -> roomController.onUndo());
+        this.redoButton = makeButton("redo", UIConstants.BROWN_BUTTON_PATCH, SMALL_BUTTON_PAD,
+                e -> roomController.onRedo());
         // Make the copy/paste buttons
-        this.copyButton = makeButton(copyStyle, SMALL_BUTTON_PAD, e -> roomController.onCopy());
-        this.pasteButton = makeButton(pasteStyle, SMALL_BUTTON_PAD, e -> roomController.onPaste());
+        this.copyButton = makeButton("copy", UIConstants.BROWN_BUTTON_PATCH, SMALL_BUTTON_PAD,
+                e -> roomController.onCopy());
+        this.pasteButton = makeButton("paste", UIConstants.BROWN_BUTTON_PATCH, SMALL_BUTTON_PAD,
+                e -> roomController.onPaste());
+        // Make the info button
+        final Button infoButton = makeButton("info", UIConstants.BLUE_BUTTON_PATCH, SMALL_BUTTON_PAD,
+                e -> roomController.onInfo());
+        // Make the slow button
+        this.slowButton = makeButton("slow", UIConstants.BROWN_BUTTON_PATCH, SMALL_BUTTON_PAD,
+                e -> roomController.onDecreaseSpeed());
+        // Make the fast button
+        this.fastButton = makeButton("fast", UIConstants.BROWN_BUTTON_PATCH, SMALL_BUTTON_PAD,
+                e -> roomController.onIncreaseSpeed());
         // Make the exit button
-        final ImageButton exitButton = makeButton(exitStyle, SMALL_BUTTON_PAD, e -> roomController.onExit());
-        table.add(exitButton).expand().top().right().width(SMALL_BUTTON_SIZE).height(SMALL_BUTTON_SIZE);
-        table.add(this.copyButton).top().right().width(SMALL_BUTTON_SIZE).height(SMALL_BUTTON_SIZE);
-        table.add(this.pasteButton).top().right().width(SMALL_BUTTON_SIZE).height(SMALL_BUTTON_SIZE);
-        table.add(this.undoButton).top().right().width(SMALL_BUTTON_SIZE).height(SMALL_BUTTON_SIZE);
-        table.add(this.redoButton).top().right().width(SMALL_BUTTON_SIZE).height(SMALL_BUTTON_SIZE);
-        table.add(this.playStopButton).top().right();
-        table.add(this.stepButton).top().right();
+        final Button exitButton = makeButton("exit", UIConstants.BLUE_BUTTON_PATCH, SMALL_BUTTON_PAD,
+                e -> roomController.onExit());
+        addToTable(exitButton, SMALL_BUTTON_SIZE).expand();
+        addToTable(infoButton, SMALL_BUTTON_SIZE);
+        addToTable(this.slowButton, SMALL_BUTTON_SIZE);
+        addToTable(this.fastButton, SMALL_BUTTON_SIZE);
+        addToTable(this.copyButton, SMALL_BUTTON_SIZE);
+        addToTable(this.pasteButton, SMALL_BUTTON_SIZE);
+        addToTable(this.undoButton, SMALL_BUTTON_SIZE);
+        addToTable(this.redoButton, SMALL_BUTTON_SIZE);
+        addToTable(this.playStopButton);
+        addToTable(this.stepButton);
         if (LauncherOptions.getInstance().isDebugModeEnabled()) {
-            table.setDebug(true, true);
+            this.table.setDebug(true, true);
         }
-        stage.addActor(table);
+        stage.addActor(this.table);
     }
 
     @Override
     public void refresh() {
         // Disable the undo button if there's nothing to undo
-        if (this.roomController.canUndo()) {
-            this.undoButton.setTouchable(Touchable.enabled);
-            this.undoButton.setColor(Color.WHITE);
-        } else {
-            this.undoButton.setTouchable(Touchable.disabled);
-            this.undoButton.setColor(Color.RED);
-        }
+        final boolean canUndo = this.roomController.canUndo();
+        this.undoButton.setTouchable(canUndo ? Touchable.enabled : Touchable.disabled);
+        this.undoButton.setColor(canUndo ? Color.WHITE : Color.RED);
         // Disable the redo button if there's nothing to redo
-        if (this.roomController.canRedo()) {
-            this.redoButton.setTouchable(Touchable.enabled);
-            this.redoButton.setColor(Color.WHITE);
-        } else {
-            this.redoButton.setTouchable(Touchable.disabled);
-            this.redoButton.setColor(Color.RED);
-        }
+        final boolean canRedo = this.roomController.canRedo();
+        this.redoButton.setTouchable(canRedo ? Touchable.enabled : Touchable.disabled);
+        this.redoButton.setColor(canRedo ? Color.WHITE : Color.RED);
         // Switch between play and stop buttons
-        if (this.roomController.isUiLocked()) {
-            this.playStopButton.setStyle(this.stopStyle);
-            this.playStopButton.setChecked(true);
-            this.undoButton.setVisible(false);
-            this.redoButton.setVisible(false);
-            this.copyButton.setVisible(false);
-            this.pasteButton.setVisible(false);
-        } else {
-            this.playStopButton.setStyle(this.playStyle);
-            this.playStopButton.setChecked(false);
-            this.undoButton.setVisible(true);
-            this.redoButton.setVisible(true);
-            this.copyButton.setVisible(true);
-            this.pasteButton.setVisible(true);
-        }
+        final boolean isPlaying = this.roomController.isPlaying();
+        this.playStopButton.setStyle(isPlaying ? this.stopStyle : this.playStyle);
+        this.playStopButton.setChecked(isPlaying);
+        this.undoButton.setVisible(!isPlaying);
+        this.redoButton.setVisible(!isPlaying);
+        this.copyButton.setVisible(!isPlaying);
+        this.pasteButton.setVisible(!isPlaying);
         // Disable the step button if necessary
-        if (this.roomController.canStep()) {
-            this.stepButton.setColor(Color.WHITE);
-            this.stepButton.setTouchable(Touchable.enabled);
-        } else {
-            this.stepButton.setColor(Color.RED);
-            this.stepButton.setTouchable(Touchable.disabled);
-        }
+        final boolean canStep = this.roomController.canStep();
+        this.stepButton.setTouchable(canStep ? Touchable.enabled : Touchable.disabled);
+        this.stepButton.setColor(canStep ? Color.WHITE : Color.RED);
+        // Check if the speed controls can be used
+        final boolean canIncreaseSpeed = this.roomController.canIncreaseSpeed();
+        this.fastButton.setTouchable(canIncreaseSpeed ? Touchable.enabled : Touchable.disabled);
+        this.fastButton.setColor(canIncreaseSpeed ? Color.WHITE : Color.RED);
+        final boolean canDecreaseSpeed = this.roomController.canDecreaseSpeed();
+        this.slowButton.setTouchable(canDecreaseSpeed ? Touchable.enabled : Touchable.disabled);
+        this.slowButton.setColor(canDecreaseSpeed ? Color.WHITE : Color.RED);
     }
 
     @Override
@@ -175,9 +172,23 @@ public class PlaybackControlsImpl implements PlaybackControls {
         return button;
     }
 
-    private ImageButton makeButton(final ImageButtonStyle style, final float pad, final Consumer<InputEvent> onClick) {
-        final ImageButton button = makeButton(style, onClick);
+    private ImageButton makeButton(final String skinName, final NinePatch ninePatch,
+            final Consumer<InputEvent> onClick) {
+        return makeButton(makeButtonStyle(this.skin.getDrawable(skinName), ninePatch), onClick);
+    }
+
+    private ImageButton makeButton(final String skinName, final NinePatch ninePatch, final float pad,
+            final Consumer<InputEvent> onClick) {
+        final ImageButton button = makeButton(skinName, ninePatch, onClick);
         button.pad(pad);
         return button;
+    }
+
+    private Cell<Actor> addToTable(final Actor actor) {
+        return this.table.add(actor).top().right();
+    }
+
+    private Cell<Actor> addToTable(final Actor actor, final float size) {
+        return addToTable(actor).width(size).height(size);
     }
 }
