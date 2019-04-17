@@ -14,6 +14,7 @@ import todo.vm.Value;
 import todo.vm.Vm;
 import todo.vm.VmImpl;
 import todo.vm.exceptions.VmRuntimeException;
+import todo.vm.instructions.Instruction;
 
 public class ExecutionControllerImpl implements ExecutionController {
     private final static int N_CHECKS = 20;
@@ -28,7 +29,8 @@ public class ExecutionControllerImpl implements ExecutionController {
     ExecutionControllerImpl(final LevelController outerController, final Level referenceLevel) {
         this.levelController = Objects.requireNonNull(outerController);
         this.referenceLevel = Objects.requireNonNull(referenceLevel);
-        this.userVm = new VmImpl(outerController.getProgram().getInstructions(), outerController.getCurrentInput(),
+        final List<Instruction> userInstructions = outerController.getProgram().getInstructions();
+        this.userVm = new VmImpl(userInstructions, outerController.getCurrentInput(),
                 outerController.getLevelMemoryAddresses());
         this.correctVm = new VmImpl(referenceLevel.getSolution(), outerController.getCurrentInput(),
                 outerController.getLevelMemoryAddresses());
@@ -39,6 +41,11 @@ public class ExecutionControllerImpl implements ExecutionController {
         }
         this.wrongOutputEventDispatched = false;
         this.stopped = false;
+        // An empty program can't generate the correct output, so let's send the event
+        // notifying the view about it.
+        if (userInstructions.isEmpty()) {
+            this.levelController.getEventManager().dispatch(new WrongOutputEvent());
+        }
     }
 
     @Override
