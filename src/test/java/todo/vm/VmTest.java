@@ -13,6 +13,7 @@ import java.util.stream.IntStream;
 import org.junit.Test;
 
 import todo.vm.exceptions.EmptyValueInOutputException;
+import todo.vm.exceptions.InfiniteLoopException;
 import todo.vm.exceptions.InvalidMemoryAddressException;
 import todo.vm.exceptions.VmRuntimeException;
 import todo.vm.instructions.DummyInstruction;
@@ -177,6 +178,31 @@ public class VmTest {
         final Vm vm = presetLoop(Arrays.asList(Value.number(1), Value.number(2)));
         vm.execute();
         assertEquals(7, vm.getExecutedInstructionsCount());
+    }
+
+    @Test(expected = InfiniteLoopException.class)
+    public void testInfiniteLoop() throws VmRuntimeException {
+        final Jump jump = new Jump();
+        final Vm vm = new VmImpl(Arrays.asList(jump.getTarget(), jump), Collections.emptyList(),
+                Collections.emptyList());
+        vm.execute();
+    }
+
+    @Test
+    public void testInstructionBoundary() throws VmRuntimeException {
+        final MicroInstruction micro = (s, c) -> Action.dropMainHand();
+        final Vm vm = new VmImpl(Arrays.asList(new DummyInstruction(micro, micro), new DummyInstruction(micro),
+                new DummyInstruction(micro, micro)), Collections.emptyList(), Collections.emptyList());
+        assertEquals(Action.dropMainHand(), vm.step());
+        assertFalse(vm.isAtInstructionBoundary());
+        assertEquals(Action.dropMainHand(), vm.step());
+        assertTrue(vm.isAtInstructionBoundary());
+        assertEquals(Action.dropMainHand(), vm.step());
+        assertTrue(vm.isAtInstructionBoundary());
+        assertEquals(Action.dropMainHand(), vm.step());
+        assertFalse(vm.isAtInstructionBoundary());
+        assertEquals(Action.dropMainHand(), vm.step());
+        assertTrue(vm.isAtInstructionBoundary());
     }
 
     private Vm presetSimpleIO() {

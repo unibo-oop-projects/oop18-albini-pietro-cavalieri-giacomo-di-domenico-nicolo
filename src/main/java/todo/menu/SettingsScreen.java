@@ -1,6 +1,7 @@
 package todo.menu;
 
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Graphics.DisplayMode;
@@ -22,6 +23,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
 import com.badlogic.gdx.utils.Align;
 
+import todo.drawables.screens.ResolutionManager;
 import todo.drawables.screens.ResolutionManagerImpl;
 import todo.launcher.LauncherOptions;
 import todo.utils.UIConstants;
@@ -69,14 +71,11 @@ public class SettingsScreen implements ObservableScreen {
                 UIConstants.generateFont(UIConstants.JOYSTIX_FONT_FILE, Color.BLACK, 16), Color.BLACK,
                 backgroundDrawable, scrollStyle, listStyle);
 
-        final SelectBox<DisplayMode> displayModes = new SelectBox<>(selectBoxStyle);
-        displayModes.setAlignment(Align.center);
-        displayModes.setItems(
-                ResolutionManagerImpl.getInstance().getSupportedDisplayModes().toArray(new DisplayMode[0]));
+        final SelectBox<ComparableDisplayMode> displayModes = buildDisplayModeSelector(selectBoxStyle);
         displayModes.addListener(new ChangeListener() {
             @Override
             public void changed(final ChangeEvent event, final Actor actor) {
-                SettingsScreen.this.observer.changeDisplayMode(displayModes.getSelected());
+                SettingsScreen.this.observer.changeDisplayMode(displayModes.getSelected().mode);
             }
         });
 
@@ -114,6 +113,24 @@ public class SettingsScreen implements ObservableScreen {
 
         this.stage.addActor(mainTable);
         this.stage.setDebugAll(LauncherOptions.getInstance().isDebugModeEnabled());
+    }
+
+    private SelectBox<ComparableDisplayMode> buildDisplayModeSelector(final SelectBoxStyle style) {
+        // DisplayMode needs to be wrapped in a custom type since it doesn't implement
+        // equals.
+        final ResolutionManager resolutionManager = ResolutionManagerImpl.getInstance();
+        final ComparableDisplayMode[] available = resolutionManager.getSupportedDisplayModes()
+                                                                   .stream()
+                                                                   .map(mode -> new ComparableDisplayMode(mode))
+                                                                   .collect(Collectors.toList())
+                                                                   .toArray(new ComparableDisplayMode[0]);
+        final ComparableDisplayMode current = new ComparableDisplayMode(resolutionManager.getCurrentDisplayMode());
+
+        final SelectBox<ComparableDisplayMode> select = new SelectBox<>(style);
+        select.setAlignment(Align.center);
+        select.setItems(available);
+        select.setSelected(current);
+        return select;
     }
 
     @Override
@@ -160,4 +177,27 @@ public class SettingsScreen implements ObservableScreen {
         this.observer = Objects.requireNonNull(observer);
     }
 
+    private static class ComparableDisplayMode {
+        private final DisplayMode mode;
+
+        private ComparableDisplayMode(final DisplayMode mode) {
+            this.mode = mode;
+        }
+
+        @Override
+        public String toString() {
+            return this.mode.toString();
+        }
+
+        @Override
+        public boolean equals(final Object otherObject) {
+            if (otherObject instanceof ComparableDisplayMode) {
+                final DisplayMode other = ((ComparableDisplayMode) otherObject).mode;
+                return this.mode.bitsPerPixel == other.bitsPerPixel && this.mode.height == other.height
+                        && this.mode.width == other.width && this.mode.refreshRate == other.refreshRate;
+            } else {
+                return false;
+            }
+        }
+    }
 }

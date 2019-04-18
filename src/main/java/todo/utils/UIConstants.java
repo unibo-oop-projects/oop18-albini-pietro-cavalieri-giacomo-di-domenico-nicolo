@@ -79,6 +79,23 @@ public final class UIConstants {
     public static final NinePatch EXIT_BUTTON_PATCH = new NinePatch(EXIT_TEXTURE, BUTTON_PATCH_SIZE, BUTTON_PATCH_SIZE,
             BUTTON_PATCH_SIZE, BUTTON_PATCH_SIZE);
 
+    /**
+     * Default length of the animations, in seconds.
+     */
+    public static final float ANIMATIONS_BASE_SECONDS = 0.80f;
+    /**
+     * Length of the duration increments applied when changing animations speed.
+     */
+    public static final float ANIMATIONS_INCREMENTS = 0.35f;
+    /**
+     * Maximum number of increments when increasing the animation speed.
+     */
+    public static final int ANIMATIONS_MAX_INCREMENTS = 2;
+    /**
+     * Minimum number of increments when decreasing the animation speed.
+     */
+    public static final int ANIMATIONS_MIN_INCREMENTS = -1;
+
     public static final FileHandle ARIAL_FILE = Gdx.files.internal("assets/fonts/arial.ttf");
     public static final FileHandle JOYSTIX_FONT_FILE = Gdx.files.internal("assets/fonts/joystix.ttf");
     public static final FileHandle ARIAL_BOLD_FONT_FILE = Gdx.files.internal("assets/fonts/arialbd.ttf");

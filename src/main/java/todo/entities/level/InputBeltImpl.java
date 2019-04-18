@@ -16,16 +16,20 @@ import todo.entities.EntityVisitor;
 import todo.entities.level.builders.BaseBeltBuilder;
 import todo.entities.level.builders.InputBeltBuilder;
 import todo.entities.tasks.common.ListDeltaVector2InterpolateTask;
+import todo.rooms.AnimationsSpeed;
 import todo.utils.Checks;
 
 /**
  * This class represents an implementation of the {@link InputBelt} interface.
  */
 public final class InputBeltImpl extends BaseBelt implements InputBelt {
+    private final AnimationsSpeed animationsSpeed;
+
     private InputBeltImpl(final Vector2 endPosition, final float horizontalBoxMargin, final float verticalBoxMargin,
-            final List<ValueBox> initialBoxes) {
+            final AnimationsSpeed animationsSpeed, final List<ValueBox> initialBoxes) {
         super(endPosition, horizontalBoxMargin, verticalBoxMargin);
         super.getModifiableCollection().addAll(Objects.requireNonNull(initialBoxes));
+        this.animationsSpeed = Objects.requireNonNull(animationsSpeed);
     }
 
     @Override
@@ -50,8 +54,9 @@ public final class InputBeltImpl extends BaseBelt implements InputBelt {
                     toApply.next().setRelativePosition(interpolated.next());
                 }
             };
-            getLoopableTaskManager().add(new ListDeltaVector2InterpolateTask(from,
-                    new Vector2(0f, getVerticalBoxMargin()), setter, 1f, Interpolation.linear));
+            getLoopableTaskManager().add(
+                    new ListDeltaVector2InterpolateTask(from, new Vector2(0f, getVerticalBoxMargin()), setter,
+                            this.animationsSpeed.baseSpeed(), Interpolation.linear));
             return polled;
         } else {
             return Optional.empty();
@@ -90,7 +95,7 @@ public final class InputBeltImpl extends BaseBelt implements InputBelt {
         @Override
         protected InputBelt callConstructor() {
             return new InputBeltImpl(super.getEndPosition(), super.getHorizontalMargin(), super.getVerticalMargin(),
-                    new LinkedList<>(this.initialBoxes));
+                    super.getAnimationsSpeed(), new LinkedList<>(this.initialBoxes));
         }
 
         @Override

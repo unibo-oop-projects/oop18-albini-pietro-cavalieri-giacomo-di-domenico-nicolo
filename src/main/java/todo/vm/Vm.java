@@ -57,4 +57,14 @@ public interface Vm {
      * @return the content of the main hand
      */
     public Value getMainHandContent();
+
+    /**
+     * This method returns false if the next operation the VM will execute is part
+     * of the instruction executed during the last step. Sometimes the VM will split
+     * an instruction into multiple internal steps, and this method allows the VM
+     * consumer to better execute animations.
+     *
+     * @return true if the VM is placed at an instruction boundary
+     */
+    public boolean isAtInstructionBoundary();
 }

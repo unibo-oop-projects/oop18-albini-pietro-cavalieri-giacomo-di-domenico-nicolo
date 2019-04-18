@@ -51,4 +51,12 @@ public interface ExecutionController {
      * @return true if the execution of the program has finished
      */
     public boolean hasFinished();
+
+    /**
+     * See the documentation of {@link Vm#isAtInstructionBoundary} for more
+     * information.
+     *
+     * @return true if the VM is at an instruction boundary
+     */
+    public boolean isVmAtInstructionBoundary();
 }

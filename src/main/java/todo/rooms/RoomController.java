@@ -36,6 +36,11 @@ public interface RoomController {
     Optional<ExecutionController> getExecutionController();
 
     /**
+     * @return the speed of animations
+     */
+    AnimationsSpeed getAnimationsSpeed();
+
+    /**
      * Called when the user wants to play the program.
      */
     void onPlay();

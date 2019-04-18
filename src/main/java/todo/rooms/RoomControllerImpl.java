@@ -17,6 +17,7 @@ import todo.rooms.tasks.VmTask;
 import todo.screens.RoomScreen;
 import todo.screens.RoomScreenImpl;
 import todo.utils.Checks;
+import todo.utils.UIConstants;
 import todo.vm.instructions.Instruction;
 
 public class RoomControllerImpl implements RoomController {
@@ -25,6 +26,7 @@ public class RoomControllerImpl implements RoomController {
     private final MenuObserver menuObserver;
     private final RoomScreen roomScreen;
     private final RoomEventListener eventListener;
+    private final AnimationsSpeed animationsSpeed;
     private Room room;
     private Optional<ExecutionController> execution;
     private PlayState playState;
@@ -36,6 +38,10 @@ public class RoomControllerImpl implements RoomController {
         this.taskManager = new QueuedLoopableTaskManager();
         this.execution = Optional.empty();
         this.eventListener = new RoomEventListenerImpl(this, levelController.getEventManager());
+        // TODO: move to UIConstants
+        this.animationsSpeed = new AnimationsSpeedImpl(UIConstants.ANIMATIONS_BASE_SECONDS,
+                UIConstants.ANIMATIONS_INCREMENTS, UIConstants.ANIMATIONS_MIN_INCREMENTS,
+                UIConstants.ANIMATIONS_MAX_INCREMENTS);
         this.playState = PlayState.NONE;
         this.uiLocked = false;
         refreshRoom();
@@ -61,6 +67,11 @@ public class RoomControllerImpl implements RoomController {
     @Override
     public Optional<ExecutionController> getExecutionController() {
         return this.execution;
+    }
+
+    @Override
+    public AnimationsSpeed getAnimationsSpeed() {
+        return this.animationsSpeed;
     }
 
     @Override
@@ -150,32 +161,27 @@ public class RoomControllerImpl implements RoomController {
 
     @Override
     public void onInfo() {
-        // TODO Auto-generated method stub
-
+        this.roomScreen.showLevelDescription();
     }
 
     @Override
     public void onIncreaseSpeed() {
-        // TODO Auto-generated method stub
-
+        this.animationsSpeed.increase();
     }
 
     @Override
     public boolean canIncreaseSpeed() {
-        // TODO Auto-generated method stub
-        return false;
+        return this.animationsSpeed.canIncrease();
     }
 
     @Override
     public void onDecreaseSpeed() {
-        // TODO Auto-generated method stub
-
+        this.animationsSpeed.decrease();
     }
 
     @Override
     public boolean canDecreaseSpeed() {
-        // TODO Auto-generated method stub
-        return false;
+        return this.animationsSpeed.canDecrease();
     }
 
     @Override
@@ -250,10 +256,12 @@ public class RoomControllerImpl implements RoomController {
                                                                            // type inference screws up
                                                                            .map(val -> Optional.ofNullable(val))
                                                                            .collect(Collectors.toList());
-        this.room = new RoomImpl.Builder().initialInput(initialInput)
-                                          .memoryArea(this.levelController.getLevelMemoryAreaWidth(),
-                                                  this.levelController.getLevelMemoryAreaHeight(), initialMemory)
-                                          .build();
+        this.room = new RoomImpl.Builder(this.animationsSpeed).initialInput(initialInput)
+                                                              .memoryArea(
+                                                                      this.levelController.getLevelMemoryAreaWidth(),
+                                                                      this.levelController.getLevelMemoryAreaHeight(),
+                                                                      initialMemory)
+                                                              .build();
     }
 
     private void refreshScreen() {
@@ -264,6 +272,7 @@ public class RoomControllerImpl implements RoomController {
     private void startExecution() {
         if (!this.execution.isPresent() || this.execution.get().hasFinished()) {
             this.execution = Optional.of(this.levelController.start());
+            this.eventListener.animationsCompleted();
         }
     }
 

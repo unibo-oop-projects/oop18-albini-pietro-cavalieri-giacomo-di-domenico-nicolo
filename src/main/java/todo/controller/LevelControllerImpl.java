@@ -11,6 +11,7 @@ import todo.events.EventManager;
 import todo.events.EventManagerImpl;
 import todo.events.ExecutionErrorEvent;
 import todo.events.PathologicalInputEvent;
+import todo.events.SuccessfulExecutionEvent;
 import todo.events.WrongOutputEvent;
 import todo.level.Level;
 import todo.vm.Value;
@@ -28,6 +29,7 @@ public class LevelControllerImpl implements LevelController {
         this.program = SaveManager.loadProgram(this, Objects.requireNonNull(clipboard));
         this.currentInput = this.level.getInput();
 
+        this.eventManager.listen(SuccessfulExecutionEvent.class, e -> this.currentInput = this.level.getInput());
         this.eventManager.listen(ExecutionErrorEvent.class, e -> this.currentInput = this.level.getInput());
         this.eventManager.listen(WrongOutputEvent.class, e -> this.currentInput = this.level.getInput());
         this.eventManager.listen(PathologicalInputEvent.class, e -> this.currentInput = e.getInput());

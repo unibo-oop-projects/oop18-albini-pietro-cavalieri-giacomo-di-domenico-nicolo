@@ -15,6 +15,9 @@ public class StepTask extends AbstractRoomTask {
 
     @Override
     public boolean isDone() {
+        if (!this.execution.isVmAtInstructionBoundary()) {
+            this.hasStepped = false;
+        }
         return this.hasStepped && areAllPendingTasksDone();
     }
 
