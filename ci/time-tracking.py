@@ -49,9 +49,10 @@ def get_log():
     gitlog = subprocess.Popen([
         "git", "log", "--format=__COMMIT__ %H %ae%n%B", "--no-merges",
     ], stdout=subprocess.PIPE)
-    if gitlog.wait() != 0:
+    stdout, _ = gitlog.communicate()
+    if gitlog.returncode != 0:
         err("error: fetching the log failed!")
-    return gitlog.stdout.read().decode("utf-8")
+    return stdout.decode("utf-8")
 
 class Commit:
     def __init__(self, hash, author):
