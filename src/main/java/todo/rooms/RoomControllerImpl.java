@@ -197,6 +197,12 @@ public class RoomControllerImpl implements RoomController {
     }
 
     @Override
+    public void onClear() {
+        this.levelController.getProgram().clear();
+        refreshScreen();
+    }
+
+    @Override
     public boolean isUiLocked() {
         return this.uiLocked;
     }

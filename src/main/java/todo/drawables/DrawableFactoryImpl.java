@@ -37,16 +37,7 @@ public final class DrawableFactoryImpl implements DrawableFactory {
         if (this.drawableEntities.containsKey(entity)) {
             return this.drawableEntities.get(entity);
         } else {
-            Drawable<? extends Entity> drawable;
-            if (!entity.getParent().isPresent()) {
-                // The entity has no parent
-                drawable = entity.visit(this.visitor);
-            } else {
-                // The entity has a parent, call recursively to get its drawable representation
-                final Drawable<? extends Entity> parentDrawable = fromEntity(entity.getParent().get());
-                drawable = entity.visit(this.visitor);
-                drawable.setParent(parentDrawable);
-            }
+            final Drawable<? extends Entity> drawable = entity.visit(this.visitor);
             this.drawableEntities.put(entity, drawable);
             return drawable;
         }

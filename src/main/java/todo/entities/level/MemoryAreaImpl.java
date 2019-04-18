@@ -19,7 +19,7 @@ import todo.utils.Checks;
  * This class represents an implementation of the {@link MemoryArea} interface.
  */
 public final class MemoryAreaImpl extends BaseEntity implements MemoryArea {
-    public static final float TILE_BOX_OFFSET = 8f;
+    public static final float TILE_BOX_OFFSET = 16f;
     private final List<List<Optional<ValueBox>>> matrix;
     private final int rowsCount;
     private final int colsCount;

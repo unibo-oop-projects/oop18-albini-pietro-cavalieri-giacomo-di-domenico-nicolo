@@ -1,7 +1,5 @@
 package todo.drawables;
 
-import java.util.Optional;
-
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 
 import todo.entities.Entity;
@@ -48,20 +46,4 @@ public interface Drawable<E extends Entity> {
      * manually disposed.
      */
     void onDestroy();
-
-    /**
-     * Get the parent of this drawable. The hierarchy is exactly the same as the
-     * entities'.
-     *
-     * @return the parent of this drawable, if present
-     */
-    Optional<Drawable<? extends Entity>> getParent();
-
-    /**
-     * Set the parent for this drawable. The hierarchy must be exactly the same as
-     * the entities'.
-     *
-     * @param parent is the parent of the drawable
-     */
-    void setParent(Drawable<? extends Entity> parent);
 }

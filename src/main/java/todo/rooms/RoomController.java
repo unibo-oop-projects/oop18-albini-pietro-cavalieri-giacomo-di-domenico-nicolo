@@ -127,6 +127,11 @@ public interface RoomController {
     boolean canDecreaseSpeed();
 
     /**
+     * Called when the user wants to clear the program.
+     */
+    void onClear();
+
+    /**
      * Add an instruction to the program and refresh the UI.
      *
      * @param instruction is the instruction to be added

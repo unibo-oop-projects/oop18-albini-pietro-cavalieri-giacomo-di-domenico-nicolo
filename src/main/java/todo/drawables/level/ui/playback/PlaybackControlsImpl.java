@@ -42,6 +42,7 @@ public class PlaybackControlsImpl implements PlaybackControls {
     private final Button pasteButton;
     private final Button fastButton;
     private final Button slowButton;
+    private final Button clearButton;
 
     public PlaybackControlsImpl(final RoomController roomController, final Stage stage) {
         this.roomController = Objects.requireNonNull(roomController);
@@ -60,6 +61,7 @@ public class PlaybackControlsImpl implements PlaybackControls {
         this.skin.add("info", new Texture(Gdx.files.internal("assets/buttons/info.png")));
         this.skin.add("fast", new Texture(Gdx.files.internal("assets/buttons/fast.png")));
         this.skin.add("slow", new Texture(Gdx.files.internal("assets/buttons/slow.png")));
+        this.skin.add("clear", new Texture(Gdx.files.internal("assets/buttons/trash.png")));
         // Make the play/stop button styles
         final Drawable playDrawable = this.skin.getDrawable("play");
         final Drawable stopDrawable = this.skin.getDrawable("stop");
@@ -85,15 +87,18 @@ public class PlaybackControlsImpl implements PlaybackControls {
                 e -> roomController.onCopy());
         this.pasteButton = makeButton("paste", UIConstants.BROWN_BUTTON_PATCH, SMALL_BUTTON_PAD,
                 e -> roomController.onPaste());
-        // Make the info button
-        final Button infoButton = makeButton("info", UIConstants.BLUE_BUTTON_PATCH, SMALL_BUTTON_PAD,
-                e -> roomController.onInfo());
+        // Make the clear button
+        this.clearButton = makeButton("clear", UIConstants.BROWN_BUTTON_PATCH, SMALL_BUTTON_PAD,
+                e -> roomController.onClear());
         // Make the slow button
         this.slowButton = makeButton("slow", UIConstants.BROWN_BUTTON_PATCH, SMALL_BUTTON_PAD,
                 e -> roomController.onDecreaseSpeed());
         // Make the fast button
         this.fastButton = makeButton("fast", UIConstants.BROWN_BUTTON_PATCH, SMALL_BUTTON_PAD,
                 e -> roomController.onIncreaseSpeed());
+        // Make the info button
+        final Button infoButton = makeButton("info", UIConstants.BLUE_BUTTON_PATCH, SMALL_BUTTON_PAD,
+                e -> roomController.onInfo());
         // Make the exit button
         final Button exitButton = makeButton("exit", UIConstants.BLUE_BUTTON_PATCH, SMALL_BUTTON_PAD,
                 e -> roomController.onExit());
@@ -101,6 +106,7 @@ public class PlaybackControlsImpl implements PlaybackControls {
         addToTable(infoButton, SMALL_BUTTON_SIZE);
         addToTable(this.slowButton, SMALL_BUTTON_SIZE);
         addToTable(this.fastButton, SMALL_BUTTON_SIZE);
+        addToTable(this.clearButton, SMALL_BUTTON_SIZE);
         addToTable(this.copyButton, SMALL_BUTTON_SIZE);
         addToTable(this.pasteButton, SMALL_BUTTON_SIZE);
         addToTable(this.undoButton, SMALL_BUTTON_SIZE);
@@ -131,6 +137,7 @@ public class PlaybackControlsImpl implements PlaybackControls {
         this.redoButton.setVisible(!isPlaying);
         this.copyButton.setVisible(!isPlaying);
         this.pasteButton.setVisible(!isPlaying);
+        this.clearButton.setVisible(!isPlaying);
         // Disable the step button if necessary
         final boolean canStep = this.roomController.canStep();
         this.stepButton.setTouchable(canStep ? Touchable.enabled : Touchable.disabled);
