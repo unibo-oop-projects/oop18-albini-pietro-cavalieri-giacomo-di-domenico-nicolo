@@ -71,7 +71,10 @@ public class ExecutionControllerImpl implements ExecutionController {
     }
 
     private final boolean checkOutput() {
-        if (!this.correctVm.getOutput().subList(0, this.userVm.getOutput().size()).equals(this.userVm.getOutput())) {
+        final List<Value> correctOutput = this.correctVm.getOutput();
+        final List<Value> userOutput = this.userVm.getOutput();
+        if (userOutput.size() > correctOutput.size()
+                || !correctOutput.subList(0, userOutput.size()).equals(userOutput)) {
             this.levelController.getEventManager().dispatch(new WrongOutputEvent());
             stop();
             return false;

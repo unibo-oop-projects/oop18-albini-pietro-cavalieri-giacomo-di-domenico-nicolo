@@ -24,6 +24,7 @@ import todo.vm.instructions.Output;
 public class ExecutionControllerTest extends AbstractFileSavingTest {
     private static final String LEVEL_TITLE = "Mail Room";
     private static final String WRONG_OUTPUT_INFINITE_LOOP_LEVEL = "Copy Floor";
+    private static final String WRONG_OUTPUT_AFTER_GOOD_OUTPUT_LEVEL = "Copy Floor";
 
     private final Controller controller;
     private final List<String> errors;
@@ -75,6 +76,25 @@ public class ExecutionControllerTest extends AbstractFileSavingTest {
         program.add(1, new Output());
         program.add(2, new Jump());
         program.move(3, 0); // Move the JumpTarget up
+        final ExecutionController exec = level.start();
+        while (!exec.hasFinished()) {
+            exec.step();
+        }
+        assertTrue(this.wrongOutput);
+    }
+
+    @Test
+    public void testWrongOutputAfterGoodOutput() throws IOException {
+        final LevelController level = loadLevel(WRONG_OUTPUT_AFTER_GOOD_OUTPUT_LEVEL);
+        final Program program = level.getProgram();
+        program.add(0, new CopyFrom(4));
+        program.add(1, new Output());
+        program.add(2, new CopyFrom(4));
+        program.add(3, new Output());
+        program.add(4, new CopyFrom(3));
+        program.add(5, new Output());
+        program.add(6, new CopyFrom(0));
+        program.add(7, new Output());
         final ExecutionController exec = level.start();
         while (!exec.hasFinished()) {
             exec.step();
