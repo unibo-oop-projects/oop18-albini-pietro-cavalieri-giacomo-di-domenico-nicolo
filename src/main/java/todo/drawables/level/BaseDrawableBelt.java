@@ -29,12 +29,12 @@ public abstract class BaseDrawableBelt<B extends Belt> extends BaseDrawable<B> {
     }
 
     @Override
-    public float getUnscaledWidth() {
+    protected float getUnscaledWidth() {
         return this.texture.getRegionWidth() * ResolutionManagerImpl.getInstance().getScaleFactor();
     }
 
     @Override
-    public float getUnscaledHeight() {
+    protected float getUnscaledHeight() {
         return this.texture.getRegionHeight() * ResolutionManagerImpl.getInstance().getScaleFactor();
     }
 

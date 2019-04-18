@@ -29,12 +29,12 @@ public final class DrawableFloor extends BaseDrawable<Floor> {
     }
 
     @Override
-    public float getUnscaledWidth() {
+    protected float getUnscaledWidth() {
         return this.floor.getWidth();
     }
 
     @Override
-    public float getUnscaledHeight() {
+    protected float getUnscaledHeight() {
         return this.floor.getHeight();
     }
 

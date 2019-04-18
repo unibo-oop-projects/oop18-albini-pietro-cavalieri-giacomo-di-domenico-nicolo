@@ -53,12 +53,12 @@ public final class DrawableMemoryArea extends BaseDrawable<MemoryArea> {
     }
 
     @Override
-    public float getUnscaledWidth() {
+    protected float getUnscaledWidth() {
         return this.resolutionManifest.getScaledFloorTileSize() * getEntity().getHorizontalSlotsCount();
     }
 
     @Override
-    public float getUnscaledHeight() {
+    protected float getUnscaledHeight() {
         return this.resolutionManifest.getScaledFloorTileSize() * getEntity().getVerticalSlotsCount();
     }
 

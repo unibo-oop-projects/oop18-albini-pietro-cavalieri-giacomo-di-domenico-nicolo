@@ -37,12 +37,12 @@ public final class DrawableValueBox extends BaseDrawable<ValueBox> {
     }
 
     @Override
-    public float getUnscaledWidth() {
+    protected float getUnscaledWidth() {
         return this.boxSize;
     }
 
     @Override
-    public float getUnscaledHeight() {
+    protected float getUnscaledHeight() {
         return this.boxSize;
     }
 

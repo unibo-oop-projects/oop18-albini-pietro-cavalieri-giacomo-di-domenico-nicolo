@@ -1,7 +1,6 @@
 package todo.drawables;
 
 import java.util.Objects;
-import java.util.Optional;
 
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -16,9 +15,7 @@ import todo.entities.Entity;
  * @param <E> is the entity type associated with the drawable
  */
 public abstract class BaseDrawable<E extends Entity> implements Drawable<E> {
-
     private final E entity;
-    private Optional<Drawable<? extends Entity>> parent;
 
     /**
      * Create a new base drawable.
@@ -27,7 +24,6 @@ public abstract class BaseDrawable<E extends Entity> implements Drawable<E> {
      */
     public BaseDrawable(final E entity) {
         this.entity = Objects.requireNonNull(entity);
-        this.parent = Optional.empty();
     }
 
     @Override
@@ -43,16 +39,6 @@ public abstract class BaseDrawable<E extends Entity> implements Drawable<E> {
     @Override
     public float getHeight() {
         return getUnscaledHeight() * Math.abs(getEntity().getScale().y);
-    }
-
-    @Override
-    public final Optional<Drawable<? extends Entity>> getParent() {
-        return this.parent;
-    }
-
-    @Override
-    public final void setParent(final Drawable<? extends Entity> parent) {
-        this.parent = Optional.of(parent);
     }
 
     @Override
