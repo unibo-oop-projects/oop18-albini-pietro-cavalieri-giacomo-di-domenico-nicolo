@@ -20,7 +20,11 @@ public abstract class BaseParserTest {
     private static final LevelParser PARSER = new LevelParserImpl();
 
     protected Level builtLevel;
-    protected final Level parsedLevel = getParsedLevel(getFilePath());
+    protected final Level parsedLevel;
+
+    BaseParserTest() {
+        this.parsedLevel = getParsedLevel(getFilePath());
+    }
 
     private final Level getParsedLevel(final String pathfile) {
         try (final ScanResult levelScan = new ClassGraph().whitelistPaths("assets/levels").scan()) {
