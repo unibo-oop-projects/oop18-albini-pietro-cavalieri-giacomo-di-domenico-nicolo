@@ -19,7 +19,7 @@ import todo.vm.instructions.Input;
 import todo.vm.instructions.Output;
 
 public class ExecutionControllerTest extends AbstractFileSavingTest {
-    private static final String LEVEL_TITLE = "Mail Room";
+    private static final String LEVEL_TITLE = "Busy Mail Room";
 
     private final LevelController levelController;
     private final List<String> errors;
