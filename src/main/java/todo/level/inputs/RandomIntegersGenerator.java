@@ -13,9 +13,9 @@ import todo.vm.Value;
  * {@link Value}.
  */
 public class RandomIntegersGenerator implements InputGenerator {
-    protected int size;
-    protected int minValue;
-    protected int maxValue;
+    private int size;
+    private int minValue;
+    private int maxValue;
 
     @Override
     public List<Value> getNewInput() {
@@ -56,5 +56,17 @@ public class RandomIntegersGenerator implements InputGenerator {
     public RandomIntegersGenerator setMax(final int max) {
         this.maxValue = max;
         return this;
+    }
+
+    protected int getMax() {
+        return this.maxValue;
+    }
+
+    protected int getMin() {
+        return this.minValue;
+    }
+
+    protected int getSize() {
+        return this.size;
     }
 }

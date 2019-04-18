@@ -64,6 +64,9 @@ public class MenuScreen implements ObservableScreen {
                   }
               });
 
+        scrollPane.layout();
+        scrollPane.scrollTo(0, 0, 0, 0);
+
         final Table bottomTable = new Table();
 
         final Label settingsLabel = new Label("Settings",
