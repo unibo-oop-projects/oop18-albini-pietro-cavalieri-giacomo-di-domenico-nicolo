@@ -1,11 +1,13 @@
 package todo.entities.level.builders;
 
+import java.util.Objects;
 import java.util.Optional;
 
 import com.badlogic.gdx.math.Vector2;
 
 import todo.entities.BaseEntity;
 import todo.entities.level.Belt;
+import todo.rooms.AnimationsSpeed;
 import todo.utils.Checks;
 
 /**
@@ -21,6 +23,7 @@ public abstract class BaseBeltBuilder<S extends BaseBeltBuilder<? extends S, E>,
     private Optional<Vector2> endPos = Optional.empty();
     private float boxToBeltMargin;
     private float boxToBoxMargin;
+    private AnimationsSpeed animationsSpeed;
 
     @SuppressWarnings("unchecked")
     @Override
@@ -37,6 +40,13 @@ public abstract class BaseBeltBuilder<S extends BaseBeltBuilder<? extends S, E>,
         return (S) this;
     }
 
+    @SuppressWarnings("unchecked")
+    @Override
+    public S animationsSpeed(final AnimationsSpeed animationsSpeed) {
+        this.animationsSpeed = Objects.requireNonNull(animationsSpeed);
+        return (S) this;
+    }
+
     protected final Vector2 getEndPosition() {
         Checks.require(this.endPos.isPresent(), IllegalArgumentException.class, "An end position must be provided");
         return this.endPos.get();
@@ -48,5 +58,9 @@ public abstract class BaseBeltBuilder<S extends BaseBeltBuilder<? extends S, E>,
 
     protected final float getVerticalMargin() {
         return this.boxToBoxMargin;
+    }
+
+    protected final AnimationsSpeed getAnimationsSpeed() {
+        return this.animationsSpeed;
     }
 }

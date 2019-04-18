@@ -2,6 +2,7 @@ package todo.entities.level;
 
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
@@ -11,14 +12,18 @@ import com.badlogic.gdx.math.Vector2;
 import todo.entities.EntityVisitor;
 import todo.entities.level.builders.BaseBeltBuilder;
 import todo.entities.tasks.common.ListDeltaVector2InterpolateTask;
+import todo.rooms.AnimationsSpeed;
 
 /**
  * This class represents an implementation of the {@link OutputBelt} interface.
  */
 public final class OutputBeltImpl extends BaseBelt implements OutputBelt {
+    private final AnimationsSpeed animationsSpeed;
 
-    private OutputBeltImpl(final Vector2 endPosition, final float horizontalBoxMargin, final float verticalBoxMargin) {
+    private OutputBeltImpl(final Vector2 endPosition, final float horizontalBoxMargin, final float verticalBoxMargin,
+            final AnimationsSpeed animationsSpeed) {
         super(endPosition, horizontalBoxMargin, verticalBoxMargin);
+        this.animationsSpeed = Objects.requireNonNull(animationsSpeed);
     }
 
     @Override
@@ -43,7 +48,7 @@ public final class OutputBeltImpl extends BaseBelt implements OutputBelt {
             }
         };
         getLoopableTaskManager().add(new ListDeltaVector2InterpolateTask(from, new Vector2(0f, -getVerticalBoxMargin()),
-                setter, 1f, Interpolation.linear));
+                setter, this.animationsSpeed.baseSpeed(), Interpolation.linear));
     }
 
     /**
@@ -52,7 +57,8 @@ public final class OutputBeltImpl extends BaseBelt implements OutputBelt {
     public static final class Builder extends BaseBeltBuilder<Builder, OutputBelt> {
         @Override
         protected OutputBelt callConstructor() {
-            return new OutputBeltImpl(super.getEndPosition(), super.getHorizontalMargin(), super.getVerticalMargin());
+            return new OutputBeltImpl(super.getEndPosition(), super.getHorizontalMargin(), super.getVerticalMargin(),
+                    super.getAnimationsSpeed());
         }
     }
 }

@@ -36,6 +36,11 @@ public interface RoomController {
     Optional<ExecutionController> getExecutionController();
 
     /**
+     * @return the speed of animations
+     */
+    AnimationsSpeed getAnimationsSpeed();
+
+    /**
      * Called when the user wants to play the program.
      */
     void onPlay();
@@ -125,6 +130,11 @@ public interface RoomController {
      * @return true if the user can go slower
      */
     boolean canDecreaseSpeed();
+
+    /**
+     * Called when the user wants to clear the program.
+     */
+    void onClear();
 
     /**
      * Add an instruction to the program and refresh the UI.

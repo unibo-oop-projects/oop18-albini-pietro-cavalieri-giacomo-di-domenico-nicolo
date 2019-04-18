@@ -11,7 +11,7 @@ import org.xml.sax.SAXException;
 import com.badlogic.gdx.Gdx;
 
 public class ResolutionManifestImpl implements ResolutionManifest {
-    private static final float VALUEBOX_TO_TILE_RATIO = 0.75f;
+    private static final float VALUEBOX_TO_TILE_RATIO = 0.67f;
     private final XPathDocument manifest;
     private final int originalWidth;
     private final int originalHeight;
