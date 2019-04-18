@@ -75,9 +75,8 @@ public class ExecutionControllerImpl implements ExecutionController {
             this.levelController.getEventManager().dispatch(new WrongOutputEvent());
             stop();
             return false;
-        } else {
-            return true;
         }
+        return true;
     }
 
     private final void checkProgram() {

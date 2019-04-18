@@ -29,7 +29,7 @@ public final class InputBeltImpl extends BaseBelt implements InputBelt {
             final AnimationsSpeed animationsSpeed, final List<ValueBox> initialBoxes) {
         super(endPosition, horizontalBoxMargin, verticalBoxMargin);
         super.getModifiableCollection().addAll(Objects.requireNonNull(initialBoxes));
-        this.animationsSpeed = animationsSpeed;
+        this.animationsSpeed = Objects.requireNonNull(animationsSpeed);
     }
 
     @Override

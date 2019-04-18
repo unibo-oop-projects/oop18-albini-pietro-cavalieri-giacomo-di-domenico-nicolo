@@ -43,7 +43,7 @@ public abstract class BaseBeltBuilder<S extends BaseBeltBuilder<? extends S, E>,
     @SuppressWarnings("unchecked")
     @Override
     public S animationsSpeed(final AnimationsSpeed animationsSpeed) {
-        this.animationsSpeed = animationsSpeed;
+        this.animationsSpeed = Objects.requireNonNull(animationsSpeed);
         return (S) this;
     }
 
@@ -61,6 +61,6 @@ public abstract class BaseBeltBuilder<S extends BaseBeltBuilder<? extends S, E>,
     }
 
     protected final AnimationsSpeed getAnimationsSpeed() {
-        return Objects.requireNonNull(this.animationsSpeed);
+        return this.animationsSpeed;
     }
 }

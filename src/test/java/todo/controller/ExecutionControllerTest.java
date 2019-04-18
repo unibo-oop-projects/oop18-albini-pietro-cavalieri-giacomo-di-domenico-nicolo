@@ -36,10 +36,6 @@ public class ExecutionControllerTest extends AbstractFileSavingTest {
         this.wrongOutput = false;
     }
 
-    @Override
-    protected void onBefore() {
-    }
-
     @Test
     public void testStep() {
         final ExecutionController exec = startDefaultLevel();

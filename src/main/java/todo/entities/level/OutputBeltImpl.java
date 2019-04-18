@@ -2,6 +2,7 @@ package todo.entities.level;
 
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
@@ -22,7 +23,7 @@ public final class OutputBeltImpl extends BaseBelt implements OutputBelt {
     private OutputBeltImpl(final Vector2 endPosition, final float horizontalBoxMargin, final float verticalBoxMargin,
             final AnimationsSpeed animationsSpeed) {
         super(endPosition, horizontalBoxMargin, verticalBoxMargin);
-        this.animationsSpeed = animationsSpeed;
+        this.animationsSpeed = Objects.requireNonNull(animationsSpeed);
     }
 
     @Override
