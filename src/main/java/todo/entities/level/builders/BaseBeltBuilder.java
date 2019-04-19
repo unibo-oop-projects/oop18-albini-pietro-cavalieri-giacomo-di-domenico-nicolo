@@ -23,7 +23,7 @@ public abstract class BaseBeltBuilder<S extends BaseBeltBuilder<? extends S, E>,
     private Optional<Vector2> endPos = Optional.empty();
     private float boxToBeltMargin;
     private float boxToBoxMargin;
-    private AnimationsSpeed animationsSpeed;
+    private AnimationsSpeed currentAnimationsSpeed;
 
     @SuppressWarnings("unchecked")
     @Override
@@ -43,7 +43,7 @@ public abstract class BaseBeltBuilder<S extends BaseBeltBuilder<? extends S, E>,
     @SuppressWarnings("unchecked")
     @Override
     public S animationsSpeed(final AnimationsSpeed animationsSpeed) {
-        this.animationsSpeed = Objects.requireNonNull(animationsSpeed);
+        this.currentAnimationsSpeed = Objects.requireNonNull(animationsSpeed);
         return (S) this;
     }
 
@@ -61,6 +61,6 @@ public abstract class BaseBeltBuilder<S extends BaseBeltBuilder<? extends S, E>,
     }
 
     protected final AnimationsSpeed getAnimationsSpeed() {
-        return this.animationsSpeed;
+        return this.currentAnimationsSpeed;
     }
 }

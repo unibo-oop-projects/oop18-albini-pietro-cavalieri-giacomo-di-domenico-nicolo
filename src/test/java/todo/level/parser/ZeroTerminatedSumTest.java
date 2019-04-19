@@ -26,17 +26,12 @@ import todo.vm.instructions.Sub;
 public class ZeroTerminatedSumTest extends BaseParserTest {
     private static final String FILE_PATH = "assets/levels/ZeroTerminatedSum.xml";
 
-    private JumpInstruction goToInput;
-    private JumpInstruction inputZero;
-    private JumpInstruction terminateSum;
-    private JumpInstruction iterateSum;
-
     @Before
     public void init() {
-        this.goToInput = new Jump();
-        this.inputZero = new JumpZero();
-        this.terminateSum = new JumpZero();
-        this.iterateSum = new Jump();
+        final JumpInstruction goToInput = new Jump();
+        final JumpInstruction inputZero = new JumpZero();
+        final JumpInstruction terminateSum = new JumpZero();
+        final JumpInstruction iterateSum = new Jump();
         super.builtLevel = new LevelImpl.LevelBuilder().setTitle("Zero Terminated Sum")
                                                        .setDescription(
                                                                "The INPUT is filled with zero terminated strings!\nAdd together all the numbers in each string. When you reach the end of a string (marked by a ZERO), put your sum in the OUTPUT.\nReset and repeat for each string.")
@@ -58,20 +53,20 @@ public class ZeroTerminatedSumTest extends BaseParserTest {
                                                        .addAllowedInstruction(JumpZero.class)
                                                        .addAllowedInstruction(JumpNegative.class)
                                                        .addAllowedInstruction(new Jump().getTarget().getClass())
-                                                       .addToSolution(this.goToInput)
-                                                       .addToSolution(this.terminateSum.getTarget())
+                                                       .addToSolution(goToInput)
+                                                       .addToSolution(terminateSum.getTarget())
                                                        .addToSolution(new CopyFrom(0))
-                                                       .addToSolution(this.inputZero.getTarget())
+                                                       .addToSolution(inputZero.getTarget())
                                                        .addToSolution(new Output())
-                                                       .addToSolution(this.goToInput.getTarget())
+                                                       .addToSolution(goToInput.getTarget())
                                                        .addToSolution(new Input())
-                                                       .addToSolution(this.inputZero)
-                                                       .addToSolution(this.iterateSum.getTarget())
+                                                       .addToSolution(inputZero)
+                                                       .addToSolution(iterateSum.getTarget())
                                                        .addToSolution(new CopyTo(0))
                                                        .addToSolution(new Input())
-                                                       .addToSolution(this.terminateSum)
+                                                       .addToSolution(terminateSum)
                                                        .addToSolution(new Add(0))
-                                                       .addToSolution(this.iterateSum)
+                                                       .addToSolution(iterateSum)
                                                        .addValueToAddress(Value.number(0), 5)
                                                        .build();
     }

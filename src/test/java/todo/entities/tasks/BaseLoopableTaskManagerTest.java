@@ -28,10 +28,11 @@ public abstract class BaseLoopableTaskManagerTest<T extends LoopableTaskManager>
     }
 
     @Before
-    public void setup() {
+    public void setUp() {
         this.resultBuilder = new StringBuilder();
-        this.tasks = IntStream.range(0, this.tasksCount).mapToObj(i -> makeStringBuilderTask(i, this.loops))
-                .collect(Collectors.toList());
+        this.tasks = IntStream.range(0, this.tasksCount)
+                              .mapToObj(i -> makeStringBuilderTask(i, this.loops))
+                              .collect(Collectors.toList());
     }
 
     @Test
@@ -93,8 +94,8 @@ public abstract class BaseLoopableTaskManagerTest<T extends LoopableTaskManager>
      * ({@link todo.entities.tasks.LoopableTask#onTick()} called), D
      * ({@link todo.entities.tasks.LoopableTask#onDestroy()} called).
      *
-     * @param id     of the task
-     * @param loops  is the number of ticks the task will make before exiting
+     * @param id of the task
+     * @param loops is the number of ticks the task will make before exiting
      * @param isDone is true if the task gets terminated normally
      * @return the expected string
      */
@@ -120,9 +121,8 @@ public abstract class BaseLoopableTaskManagerTest<T extends LoopableTaskManager>
      * ({@link todo.entities.tasks.LoopableTask#onDestroy()} called).
      *
      * @param tasksCount is the number of tasks being tested. The IDs of the tasks
-     *                   are in the range 0..tasksCount, and there are no skipped
-     *                   tests.
-     * @param loops      is the number of ticks the task will make before exiting
+     *            are in the range 0..tasksCount, and there are no skipped tests.
+     * @param loops is the number of ticks the task will make before exiting
      * @return the expected string
      */
     public abstract String getExpectedMultipleTasksOutput(int tasksCount, int loops);
@@ -146,7 +146,7 @@ public abstract class BaseLoopableTaskManagerTest<T extends LoopableTaskManager>
     private LoopableTask makeStringBuilderTask(final int id, final int loops) {
         return new LoopableTask() {
             private final int taskID = id;
-            private int count = 0;
+            private int count;
 
             @Override
             public void onInit() {

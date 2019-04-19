@@ -199,5 +199,10 @@ public class SettingsScreen implements ObservableScreen {
                 return false;
             }
         }
+
+        @Override
+        public int hashCode() {
+            return this.mode.hashCode();
+        }
     }
 }

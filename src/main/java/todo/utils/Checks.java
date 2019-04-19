@@ -3,16 +3,15 @@ package todo.utils;
 import java.lang.reflect.InvocationTargetException;
 import java.util.function.Predicate;
 
-public class Checks {
-
+public final class Checks {
     private Checks() {
     }
 
     /**
      * @param condition the boolean expression determining wether an exception will
-     *                  be thrown
-     * @param type      the {@link Class} of the exception to be thrown
-     * @param message   a message the exception will receive when created
+     *            be thrown
+     * @param type the {@link Class} of the exception to be thrown
+     * @param message a message the exception will receive when created
      */
     public static <T extends Exception> void require(final boolean condition, final Class<T> type, final String message)
             throws T {
@@ -28,9 +27,9 @@ public class Checks {
 
     /**
      * @param condition the boolean expression determining wether an exception will
-     *                  be thrown
-     * @param type      the {@link Class} of the exception to be thrown without a
-     *                  specific message
+     *            be thrown
+     * @param type the {@link Class} of the exception to be thrown without a
+     *            specific message
      */
     public static <T extends Exception> void require(final boolean condition, final Class<T> type) throws T {
         if (!condition) {
@@ -44,10 +43,10 @@ public class Checks {
 
     /**
      * @param iterable the {@link Iterable} containing the elements to check
-     * @param p        the {@link Predicate} which will determine wether an
-     *                 exception will be thrown for each element inspected
-     * @param type     the {@link Class} of the exception to be thrown
-     * @param message  a message the exception will receive when created
+     * @param p the {@link Predicate} which will determine wether an exception will
+     *            be thrown for each element inspected
+     * @param type the {@link Class} of the exception to be thrown
+     * @param message a message the exception will receive when created
      */
     public static <X, T extends Exception> void requireOnIterable(final Iterable<X> iterable, final Predicate<X> p,
             final Class<T> type, final String message) throws T {
@@ -58,10 +57,10 @@ public class Checks {
 
     /**
      * @param iterable the {@link Iterable} containing the elements to check
-     * @param p        the {@link Predicate} which will determine wether an
-     *                 exception will be thrown for each element inspected
-     * @param type     the {@link Class} of the exception to be thrown without a
-     *                 specific message
+     * @param p the {@link Predicate} which will determine wether an exception will
+     *            be thrown for each element inspected
+     * @param type the {@link Class} of the exception to be thrown without a
+     *            specific message
      */
     public static <X, T extends Exception> void requireOnIterable(final Iterable<X> iterable, final Predicate<X> p,
             final Class<T> type) throws T {

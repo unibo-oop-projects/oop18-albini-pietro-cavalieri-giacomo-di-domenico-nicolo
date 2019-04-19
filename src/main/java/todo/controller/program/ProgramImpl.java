@@ -174,4 +174,9 @@ public class ProgramImpl implements Program {
     public boolean equals(final Object obj) {
         return obj instanceof ProgramImpl && this.instructions.equals(((ProgramImpl) obj).getInstructions());
     }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(this.instructions);
+    }
 }

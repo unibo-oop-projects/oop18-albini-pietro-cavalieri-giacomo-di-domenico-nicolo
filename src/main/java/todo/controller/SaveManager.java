@@ -1,10 +1,10 @@
 package todo.controller;
 
-import java.io.BufferedWriter;
 import java.io.File;
-import java.io.FileWriter;
 import java.io.IOException;
+import java.io.Writer;
 import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -24,7 +24,7 @@ import todo.vm.printer.PrinterImpl;
  * This is a class with static utility methods to load and save a program so
  * that the user will not lose his code upon closing the application
  */
-public class SaveManager {
+public final class SaveManager {
     private final static String SAVE_DIRECTORY = System.getProperty("user.home") + System.getProperty("file.separator")
             + ".todo";
 
@@ -51,9 +51,8 @@ public class SaveManager {
 
         final Printer printer = new PrinterImpl();
         programToSave.getInstructions().stream().map(instr -> (PrintableInstruction) instr).forEach(printer::add);
-
-        try (final BufferedWriter writer = new BufferedWriter(new FileWriter(
-                SAVE_DIRECTORY + System.getProperty("file.separator") + levelController.getLevelTitle()))) {
+        try (Writer writer = Files.newBufferedWriter(
+                Paths.get(SAVE_DIRECTORY + System.getProperty("file.separator") + levelController.getLevelTitle()))) {
             writer.write(printer.generate());
         } catch (final IOException e) {
             // If an exception occurs the level will not be saved

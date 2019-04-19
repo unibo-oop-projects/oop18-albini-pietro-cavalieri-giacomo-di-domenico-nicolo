@@ -12,7 +12,7 @@ public interface Vm {
      * this method will *not* restart the execution from scratch, but it will resume
      * it from where it stopped.
      */
-    public void execute() throws VmRuntimeException;
+    void execute() throws VmRuntimeException;
 
     /**
      * Execute the program until an Action is done, then return that action.
@@ -21,7 +21,7 @@ public interface Vm {
      *
      * @return Action the executed action
      */
-    public Action step() throws VmRuntimeException;
+    Action step() throws VmRuntimeException;
 
     /**
      * Get the list of values stored by the program on the output. The method can be
@@ -30,33 +30,33 @@ public interface Vm {
      *
      * @return the list of values stored on the output
      */
-    public List<Value> getOutput();
+    List<Value> getOutput();
 
     /**
      * @return true if the execution of the program finished
      */
-    public boolean hasFinished();
+    boolean hasFinished();
 
     /**
      * @return the {@link UniqueId} of the next instruction
      */
-    public UniqueId getNextInstructionId();
+    UniqueId getNextInstructionId();
 
     /**
      * @return the number of executed instructions
      */
-    public int getExecutedInstructionsCount();
+    int getExecutedInstructionsCount();
 
     /**
      * @return the content of the provided memory address
      * @throws NoSuchElementException if the memory address does not exist
      */
-    public Value getMemoryAddressContent(int memoryAddress);
+    Value getMemoryAddressContent(int memoryAddress);
 
     /**
      * @return the content of the main hand
      */
-    public Value getMainHandContent();
+    Value getMainHandContent();
 
     /**
      * This method returns false if the next operation the VM will execute is part
@@ -66,5 +66,5 @@ public interface Vm {
      *
      * @return true if the VM is placed at an instruction boundary
      */
-    public boolean isAtInstructionBoundary();
+    boolean isAtInstructionBoundary();
 }

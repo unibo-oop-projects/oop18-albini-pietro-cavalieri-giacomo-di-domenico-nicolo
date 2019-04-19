@@ -8,6 +8,7 @@ import java.util.stream.Stream;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
@@ -26,10 +27,8 @@ public class ProgramUIImpl implements ProgramUI {
     private static final int DRAG_TIME = 50;
 
     private final RoomController roomController;
-    private final VerticalGroup commandsGroup;
     private final VerticalGroup programGroup;
     private final DragAndDrop dragAndDrop;
-    private final InstructionActorFactory templateFactory;
     private final ProgramInstructionActorFactory programFactory;
     private final ActorHolder firstDropZone;
     private final ActorHolder lastDropZone;
@@ -44,7 +43,8 @@ public class ProgramUIImpl implements ProgramUI {
         final float uiWidth = stage.getWidth() * UI_TO_SCREEN_WIDTH;
         final InstructionActorStyling instructionStyling = new InstructionActorStylingImpl();
         this.labelsGenerator = new LabelsGeneratorImpl();
-        this.templateFactory = new DraggableTemplateInstructionActorFactory(instructionStyling, this, uiWidth / 2);
+        final InstructionActorFactory templateFactory = new DraggableTemplateInstructionActorFactory(instructionStyling,
+                this, uiWidth / 2);
         final List<Integer> addressSpace = Stream.iterate(1, i -> i + 1)
                                                  .limit(roomController.getLevelController()
                                                                       .getLevelMemoryAddresses()
@@ -75,8 +75,8 @@ public class ProgramUIImpl implements ProgramUI {
         table.add(innerTable).width(uiWidth).height(stage.getHeight()).right().expand();
         innerTable.setBackground(this.skin.getDrawable("ui-bg"));
         // Create the commands group, where all the possible instructions are present
-        this.commandsGroup = new VerticalGroup();
-        this.commandsGroup.setWidth(uiWidth / 2);
+        final Group commandsGroup = new VerticalGroup();
+        commandsGroup.setWidth(uiWidth / 2);
         final List<Class<? extends Instruction>> instructionsOrder = instructionStyling.getInstructionActorOrder()
                                                                                        .stream()
                                                                                        .filter(c -> roomController.getLevelController()
@@ -85,11 +85,11 @@ public class ProgramUIImpl implements ProgramUI {
                                                                                                                           c))
                                                                                        .collect(Collectors.toList());
         for (final Class<? extends Instruction> instruction : instructionsOrder) {
-            final InstructionActor commandsButton = this.templateFactory.fromInstructionClass(instruction);
-            this.commandsGroup.addActor(commandsButton.getActor());
+            final InstructionActor commandsButton = templateFactory.fromInstructionClass(instruction);
+            commandsGroup.addActor(commandsButton.getActor());
             this.commandActors.add(commandsButton);
         }
-        final ScrollPane commandsPane = new ScrollPane(this.commandsGroup);
+        final ScrollPane commandsPane = new ScrollPane(commandsGroup);
         innerTable.add(commandsPane).width(innerTable.getWidth() / 2).expand();
         // Create the program group, where the user will drop the instructions to build
         // the program

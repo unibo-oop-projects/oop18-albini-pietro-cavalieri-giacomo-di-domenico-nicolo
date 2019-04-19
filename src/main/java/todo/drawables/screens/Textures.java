@@ -1,10 +1,10 @@
 package todo.drawables.screens;
 
 public interface Textures {
-    public static final String FLOOR = "floor";
-    public static final String WALLS = "walls";
-    public static final String BELT_INPUT = "beltInput";
-    public static final String BELT_OUTPUT = "beltOutput";
+    String FLOOR = "floor";
+    String WALLS = "walls";
+    String BELT_INPUT = "beltInput";
+    String BELT_OUTPUT = "beltOutput";
 
     /**
      * Get the texture with the provided name for the current aspect ratio. The

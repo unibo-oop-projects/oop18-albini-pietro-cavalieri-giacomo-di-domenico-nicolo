@@ -22,7 +22,7 @@ public class ResolutionManifestImpl implements ResolutionManifest {
         // Try and load the manifest: the exceptions are unchecked because they should
         // never happen as the stream is opened from an internal file and it's not
         // user-operated
-        try (final InputStream manifestStream = Gdx.files.internal(aspectRatioDirectory + "/manifest.xml").read()) {
+        try (InputStream manifestStream = Gdx.files.internal(aspectRatioDirectory + "/manifest.xml").read()) {
             try {
                 this.manifest = new XPathDocument(
                         DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(manifestStream), "/manifest");

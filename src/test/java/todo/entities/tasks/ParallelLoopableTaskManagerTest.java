@@ -3,8 +3,8 @@ package todo.entities.tasks;
 import java.util.stream.IntStream;
 
 public class ParallelLoopableTaskManagerTest extends BaseLoopableTaskManagerTest<LoopableTaskManager> {
-    private static int TASKS = 2;
-    private static int TICKS_PER_TASK = 4;
+    private static final int TASKS = 2;
+    private static final int TICKS_PER_TASK = 4;
 
     public ParallelLoopableTaskManagerTest() {
         super(new ParallelLoopableTaskManager(), TASKS, TICKS_PER_TASK);
@@ -14,8 +14,7 @@ public class ParallelLoopableTaskManagerTest extends BaseLoopableTaskManagerTest
     public String getExpectedMultipleTasksOutput(final int tasksCount, final int loops) {
         final StringBuilder result = new StringBuilder();
         // Initialize all
-        IntStream.range(0, tasksCount)
-                 .forEach(i -> appendWithID(result, i, "I"));
+        IntStream.range(0, tasksCount).forEach(i -> appendWithID(result, i, "I"));
         // Tick all
         for (int i = 0; i < loops; i++) {
             for (int j = 0; j < tasksCount; j++) {

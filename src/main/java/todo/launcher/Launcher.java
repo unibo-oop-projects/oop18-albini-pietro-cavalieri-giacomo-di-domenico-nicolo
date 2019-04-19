@@ -13,9 +13,12 @@ import todo.launcher.platforms.PlatformRegistry;
  * The launcher is a wrapper program that detects the system running the program
  * and starts the game with the correct flags specific for that platform.
  */
-public class Launcher {
+public final class Launcher {
     private final static String TO_LAUNCH = "todo.App";
     private final static String DEBUG_FILE_NAME = ".todo-debug";
+
+    private Launcher() {
+    }
 
     public static void main(final String[] args) {
         int exitValue;
@@ -57,7 +60,7 @@ public class Launcher {
             env.put(var, "1");
             enabled = true;
         } else {
-            enabled = env.containsKey(var) && env.get(var) == "1";
+            enabled = env.containsKey(var) && env.get(var).equals("1");
         }
         if (enabled) {
             final ConfirmDialog alert = new ConfirmDialog("You're trying to start the game with " + name + " enabled.\n"

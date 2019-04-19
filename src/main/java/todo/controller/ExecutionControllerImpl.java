@@ -36,7 +36,7 @@ public class ExecutionControllerImpl implements ExecutionController {
         try {
             this.correctVm.execute();
         } catch (final VmRuntimeException e) {
-            throw new IllegalStateException("There is a bug in the level " + referenceLevel.getTitle());
+            throw new IllegalStateException("There is a bug in the level " + referenceLevel.getTitle(), e);
         }
         this.stopped = false;
         // An empty program can't generate the correct output, so let's send the event
@@ -77,7 +77,7 @@ public class ExecutionControllerImpl implements ExecutionController {
                 || !correctOutput.subList(0, userOutput.size()).equals(userOutput));
     }
 
-    private final void checkProgram() {
+    private void checkProgram() {
         // If the program has ended but the outputs have different sizes the program
         // must be wrong
         if (this.correctVm.getOutput().size() != this.userVm.getOutput().size()) {

@@ -5,7 +5,10 @@ import java.io.IOException;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Application;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3ApplicationConfiguration;
 
-public class App {
+public final class App {
+    private App() {
+    }
+
     public static void main(final String[] args) throws IOException {
         createApplication();
     }
