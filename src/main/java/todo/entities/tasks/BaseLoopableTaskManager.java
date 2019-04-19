@@ -3,6 +3,8 @@ package todo.entities.tasks;
 import java.util.Collection;
 import java.util.Objects;
 
+import todo.utils.Checks;
+
 /**
  * This abstract class represents the base skeleton for a loopable task manager,
  * that takes a generic collection of loopable tasks. The getter/setter methods
@@ -14,7 +16,7 @@ import java.util.Objects;
  * parameter.
  *
  * @param <T> is the {@link java.util.Collection} of
- *        {@link todo.entities.tasks.LoopableTask} that will hold the tasks.
+ *            {@link todo.entities.tasks.LoopableTask} that will hold the tasks.
  */
 public abstract class BaseLoopableTaskManager<T extends Collection<LoopableTask>> implements LoopableTaskManager {
 
@@ -37,12 +39,10 @@ public abstract class BaseLoopableTaskManager<T extends Collection<LoopableTask>
 
     @Override
     public final void remove(final LoopableTask task) {
-        if (this.container.contains(task)) {
-            Objects.requireNonNull(task).onDestroy();
-            this.container.remove(task);
-        } else {
-            throw new IllegalStateException("Trying to remove a task that doesn't exist in this manager");
-        }
+        Checks.require(this.container.contains(task), IllegalStateException.class,
+                "Trying to remove a task that doesn't exist in this manager");
+        Objects.requireNonNull(task).onDestroy();
+        this.container.remove(task);
     }
 
     @Override

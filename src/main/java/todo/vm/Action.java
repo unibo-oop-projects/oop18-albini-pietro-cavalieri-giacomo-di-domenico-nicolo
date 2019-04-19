@@ -3,6 +3,8 @@ package todo.vm;
 import java.util.Objects;
 import java.util.Optional;
 
+import todo.utils.Checks;
+
 /**
  * This class represents an action executed by the VM. It can be used to then
  * animate that action.
@@ -110,9 +112,8 @@ public final class Action {
      * @throws IllegalStateException if the action doesn't carry a memory address
      */
     public int getMemoryAddress() {
-        if (!this.memoryAddress.isPresent()) {
-            throw new IllegalStateException("the action " + toString() + " doesn't have a memory address");
-        }
+        Checks.require(this.memoryAddress.isPresent(), IllegalStateException.class,
+                "the action " + toString() + " doesn't have a memory address");
         return this.memoryAddress.get();
     }
 

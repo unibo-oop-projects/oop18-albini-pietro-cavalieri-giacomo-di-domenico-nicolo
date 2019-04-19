@@ -5,6 +5,7 @@ import java.util.Objects;
 import todo.entities.BaseEntity;
 import todo.entities.EntityVisitor;
 import todo.entities.level.builders.ValueBoxBuilder;
+import todo.utils.Checks;
 import todo.vm.Value;
 
 /**
@@ -56,11 +57,9 @@ public final class ValueBoxImpl extends BaseEntity implements ValueBox {
 
         @Override
         protected ValueBox callConstructor() {
-            if (this.currentValue == null) {
-                throw new IllegalArgumentException("A value must be set");
-            } else if (!this.currentValue.isPresent()) {
-                throw new IllegalArgumentException("The value must not be empty");
-            }
+            Checks.require(this.currentValue != null, IllegalArgumentException.class, "A value must be set");
+            Checks.require(this.currentValue.isPresent(), IllegalArgumentException.class,
+                    "The value must not be empty");
             return new ValueBoxImpl(this.currentValue);
         }
     }
