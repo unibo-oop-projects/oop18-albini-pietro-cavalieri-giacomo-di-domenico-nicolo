@@ -56,7 +56,6 @@ public final class SaveManager {
             writer.write(printer.generate());
         } catch (final IOException e) {
             // If an exception occurs the level will not be saved
-            e.printStackTrace();
         }
     }
 
