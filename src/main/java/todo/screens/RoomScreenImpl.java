@@ -28,7 +28,7 @@ import todo.drawables.screens.ResolutionManagerImpl;
 import todo.entities.Entity;
 import todo.rooms.RoomController;
 
-public class RoomScreenImpl implements RoomScreen {
+public final class RoomScreenImpl implements RoomScreen {
     private final RoomController roomController;
     private final List<Entity> entities;
     private final List<Entity> newEntities;

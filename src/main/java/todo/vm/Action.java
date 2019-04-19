@@ -4,7 +4,7 @@ package todo.vm;
  * This class represents an action executed by the VM. It can be used to then
  * animate that action.
  */
-public class Action {
+public final class Action {
     private final ActionKind kind;
     private final Integer memoryAddress;
 
