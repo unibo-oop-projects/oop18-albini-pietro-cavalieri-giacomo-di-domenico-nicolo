@@ -161,9 +161,7 @@ public class VmImpl implements Vm {
 
         @Override
         public void addOutput(final Value value) throws VmRuntimeException {
-            if (!Objects.requireNonNull(value).isPresent()) {
-                throw new EmptyValueInOutputException();
-            }
+            Checks.require(Objects.requireNonNull(value).isPresent(), EmptyValueInOutputException.class);
             this.output.add(value);
         }
 

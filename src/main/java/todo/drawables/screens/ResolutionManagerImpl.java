@@ -28,7 +28,6 @@ public class ResolutionManagerImpl implements ResolutionManager {
     }
 
     private ResolutionManagerImpl() {
-        // TODO read config from file?
         this.state = new State();
         this.aspectRatios = Arrays.asList(AspectRatio.values())
                                   .stream()

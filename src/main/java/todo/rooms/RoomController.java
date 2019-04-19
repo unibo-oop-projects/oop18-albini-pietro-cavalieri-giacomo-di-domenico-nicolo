@@ -181,7 +181,7 @@ public interface RoomController {
     int getInstructionsCount();
 
     /**
-     * TODO
+     * When called (at each frame) it causes the update of its taskManager
      *
      * @param deltaTime
      */
