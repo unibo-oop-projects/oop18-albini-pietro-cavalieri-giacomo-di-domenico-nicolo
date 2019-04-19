@@ -132,7 +132,7 @@ public final class MemoryAreaImpl extends BaseEntity implements MemoryArea {
 
         private int rows = DEFAULT_ROWS;
         private int cols = DEFAULT_COLS;
-        private Optional<List<Optional<ValueBox>>> initialValues = Optional.empty();
+        private Optional<List<Optional<ValueBox>>> currentInitialValues = Optional.empty();
 
         @Override
         public Builder size(final int rows, final int columns) {
@@ -143,7 +143,7 @@ public final class MemoryAreaImpl extends BaseEntity implements MemoryArea {
 
         @Override
         public Builder initialValues(final List<Optional<ValueBox>> list) {
-            this.initialValues = Optional.of(list);
+            this.currentInitialValues = Optional.of(list);
             return this;
         }
 
@@ -158,10 +158,10 @@ public final class MemoryAreaImpl extends BaseEntity implements MemoryArea {
         protected MemoryArea additionalBuild(final MemoryArea area) {
             // Cast to the implementation being built
             final MemoryAreaImpl areaImpl = (MemoryAreaImpl) area;
-            if (this.initialValues.isPresent()) {
+            if (this.currentInitialValues.isPresent()) {
                 // Fill in the list of lists with all empty Optionals or with the specified
                 // initial values
-                final Optional<Iterator<Optional<ValueBox>>> initialValuesIterator = this.initialValues.map(
+                final Optional<Iterator<Optional<ValueBox>>> initialValuesIterator = this.currentInitialValues.map(
                         i -> i.iterator());
                 for (int y = 0; y < this.rows; y++) {
                     areaImpl.matrix.add(new ArrayList<>());

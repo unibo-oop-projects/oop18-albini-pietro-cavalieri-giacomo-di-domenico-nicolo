@@ -28,6 +28,7 @@ import todo.vm.instructions.Instruction;
 class AddressableProgramInstructionActorImpl extends BaseProgramInstructionActor
         implements AddressableProgramInstructionActor {
     private static final int MAX_VISIBLE_ADDRESSES = 4;
+    private static final float FONT_TO_SELECTBOX_RATIO = 0.5f;
 
     private final Function<Integer, AddressableInstruction> instructionFunction;
     private int address;
@@ -77,7 +78,7 @@ class AddressableProgramInstructionActorImpl extends BaseProgramInstructionActor
     protected TextButton additionalBuild(final TextButton btn, final float width) {
         // Get the font
         final int fontSize = (int) (width * BaseInstructionActor.WIDTH_HEIGHT_RATIO
-                * BaseInstructionActor.FONT_HEIGHT_RATIO * 0.5f);
+                * BaseInstructionActor.FONT_HEIGHT_RATIO * FONT_TO_SELECTBOX_RATIO);
         final BitmapFont font = UIConstants.generateFont(UIConstants.ARIAL_FILE, Color.BLACK, fontSize);
         // Make the inner image with the address
         final NinePatchDrawable whiteDrawable = new NinePatchDrawable(UIConstants.WHITE_BUTTON_PATCH);

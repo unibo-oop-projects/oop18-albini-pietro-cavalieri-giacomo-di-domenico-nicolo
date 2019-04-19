@@ -152,7 +152,7 @@ public final class UIConstants {
      * @param onClick specifies the interaction for this button
      * @return a new {@link ImageButton}
      */
-    public static ImageButton generateImageButton(final NinePatch patch, final java.lang.Runnable onClick) {
+    public static ImageButton generateImageButton(final NinePatch patch, final Runnable onClick) {
         final NinePatchDrawable drawable = new NinePatchDrawable(Objects.requireNonNull(patch));
         final ImageButton btn = new ImageButton(drawable);
         btn.addListener(new ChangeListener() {

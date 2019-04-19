@@ -17,11 +17,11 @@ import todo.vm.instructions.Instruction;
  * dragged and dropped.
  */
 abstract class BaseProgramInstructionActor extends BaseInstructionActor implements ProgramInstructionActor {
-    private Instruction instruction;
-    private ProgramUI programUI;
-    private RoomController roomController;
-    private Source dragSource;
-    private Target dragTarget;
+    private final Instruction instruction;
+    private final ProgramUI programUI;
+    private final RoomController roomController;
+    private final Source dragSource;
+    private final Target dragTarget;
 
     BaseProgramInstructionActor(final Instruction instruction, final RoomController roomController,
             final NinePatch image, final FileHandle fontFile, final String text, final float width) {

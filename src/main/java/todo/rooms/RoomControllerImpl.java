@@ -276,7 +276,7 @@ public class RoomControllerImpl implements RoomController {
         }
     }
 
-    private static enum PlayState {
+    private enum PlayState {
         FULLY, STEP, NONE;
     }
 }

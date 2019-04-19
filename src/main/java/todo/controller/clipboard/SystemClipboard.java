@@ -9,17 +9,17 @@ import com.badlogic.gdx.Gdx;
  * system clipboard allowing to copy and paste strings to/from the current
  * application.
  */
-public class SystemClipboard implements ClipboardProvider {
-    private static SystemClipboard SINGLETON = null;
+public final class SystemClipboard implements ClipboardProvider {
+    private static SystemClipboard instance;
 
     private SystemClipboard() {
     }
 
     public static SystemClipboard getInstance() {
-        if (SINGLETON == null) {
-            SINGLETON = new SystemClipboard();
+        if (instance == null) {
+            instance = new SystemClipboard();
         }
-        return SINGLETON;
+        return instance;
     }
 
     @Override

@@ -1,44 +1,52 @@
 package todo.vm;
 
+import java.util.Objects;
+import java.util.Optional;
+
 /**
  * This class represents an action executed by the VM. It can be used to then
  * animate that action.
  */
-public class Action {
+public final class Action {
     private final ActionKind kind;
-    private final Integer memoryAddress;
+    private final Optional<Integer> memoryAddress;
 
     private Action(final ActionKind kind, final Integer memoryAddress) {
         this.kind = kind;
-        this.memoryAddress = memoryAddress;
+        this.memoryAddress = Optional.of(memoryAddress);
+    }
+
+    private Action(final ActionKind kind) {
+        this.kind = kind;
+        this.memoryAddress = Optional.empty();
     }
 
     /**
      * @return an Action representing nothing
      */
     public static Action none() {
-        return new Action(ActionKind.NONE, null);
+        return new Action(ActionKind.NONE);
     }
 
     /**
      * @return an Action representing a value being picked up from the input
      */
     public static Action pickInput() {
-        return new Action(ActionKind.PICK_INPUT, null);
+        return new Action(ActionKind.PICK_INPUT);
     }
 
     /**
      * @return an Action representing a value being dropped on the output
      */
     public static Action dropOutput() {
-        return new Action(ActionKind.DROP_OUTPUT, null);
+        return new Action(ActionKind.DROP_OUTPUT);
     }
 
     /**
      * @return an Action representing the currently held value being dropped
      */
     public static Action dropMainHand() {
-        return new Action(ActionKind.DROP_MAIN_HAND, null);
+        return new Action(ActionKind.DROP_MAIN_HAND);
     }
 
     /**
@@ -102,24 +110,29 @@ public class Action {
      * @throws IllegalStateException if the action doesn't carry a memory address
      */
     public int getMemoryAddress() {
-        if (this.memoryAddress == null) {
+        if (!this.memoryAddress.isPresent()) {
             throw new IllegalStateException("the action " + toString() + " doesn't have a memory address");
         }
-        return this.memoryAddress;
+        return this.memoryAddress.get();
     }
 
     @Override
     public boolean equals(final Object other) {
-        return other != null && other instanceof Action && ((Action) other).kind == this.kind
-                && ((Action) other).memoryAddress == this.memoryAddress;
+        return other instanceof Action && ((Action) other).kind.equals(this.kind)
+                && ((Action) other).memoryAddress.equals(this.memoryAddress);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(this.kind, this.memoryAddress);
     }
 
     @Override
     public String toString() {
-        if (this.memoryAddress == null) {
-            return this.kind.name();
+        if (this.memoryAddress.isPresent()) {
+            return this.kind.name() + "(" + this.memoryAddress.get() + ")";
         } else {
-            return this.kind.name() + "(" + this.memoryAddress + ")";
+            return this.kind.name();
         }
     }
 }

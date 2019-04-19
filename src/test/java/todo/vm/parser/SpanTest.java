@@ -54,7 +54,7 @@ public class SpanTest {
         assertTrue(new Span(1, 1).compareTo(new Span(0, 0)) > 0);
         assertTrue(new Span(1, 1).compareTo(new Span(1, 2)) < 0);
         assertTrue(new Span(1, 1).compareTo(new Span(1, 0)) > 0);
-        assertTrue(new Span(1, 1).compareTo(new Span(1, 1)) == 0);
+        assertEquals(new Span(1, 1), new Span(1, 1));
         assertFails(() -> {
             Span.DUMMY.compareTo(new Span(1, 2));
         }, IllegalArgumentException.class);

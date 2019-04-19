@@ -1,7 +1,8 @@
 package todo.controller;
 
-import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -17,7 +18,7 @@ import todo.vm.instructions.Instruction;
  * Abstract class extended by any test that involves any action that would save
  * a Program.
  */
-public abstract class AbstractFileSavingTest {
+public class AbstractFileSavingTest {
     protected final static String SAVE_DIRECTORY = System.getProperty("user.home")
             + System.getProperty("file.separator") + ".todo";
     protected final String savingFile;
@@ -30,14 +31,13 @@ public abstract class AbstractFileSavingTest {
     }
 
     @Before
-    public final void prepareTest() {
+    public final void prepareTest() throws IOException {
         this.backupProgram = SaveManager.loadProgram(this.levelController, new DummyClipboard());
-        new File(this.savingFile).delete();
+        Files.deleteIfExists(Paths.get(this.savingFile));
         onBefore();
     }
 
     protected void onBefore() {
-
     }
 
     @After
@@ -47,7 +47,6 @@ public abstract class AbstractFileSavingTest {
     }
 
     protected void onAfter() {
-
     }
 
     protected Program createSimpleProgram(final List<Instruction> instructionList) {

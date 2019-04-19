@@ -88,17 +88,17 @@ public final class PlayerImpl extends BaseTaskAcceptingEntity<SequentialLoopable
      * This class is responsible for building the player.
      */
     public static final class Builder extends BaseEntity.Builder<Builder, Player> implements PlayerBuilder<Builder> {
-        private Optional<ValueBox> hand = Optional.empty();
+        private Optional<ValueBox> currentHand = Optional.empty();
 
         @Override
         public Builder hand(final ValueBox valueBox) {
-            this.hand = Optional.of(valueBox);
+            this.currentHand = Optional.of(valueBox);
             return this;
         }
 
         @Override
         protected Player additionalBuild(final Player p) {
-            this.hand.ifPresent(h -> p.setHand(this.hand.get()));
+            this.currentHand.ifPresent(h -> p.setHand(this.currentHand.get()));
             return p;
         }
 
