@@ -26,7 +26,6 @@ public class ExecutionControllerTest extends AbstractFileSavingTest {
     private static final String WRONG_OUTPUT_INFINITE_LOOP_LEVEL = "Copy Floor";
     private static final String WRONG_OUTPUT_AFTER_GOOD_OUTPUT_LEVEL = "Copy Floor";
 
-
     private final Controller controller;
     private final List<String> errors;
     private boolean wrongOutput;
@@ -119,5 +118,13 @@ public class ExecutionControllerTest extends AbstractFileSavingTest {
         program.add(3, new Output());
         program.add(4, new Output()); // Wrong Instruction to generate an error
         return level.start();
+    }
+
+    @Override
+    protected void onBefore() {
+    }
+
+    @Override
+    protected void onAfter() {
     }
 }

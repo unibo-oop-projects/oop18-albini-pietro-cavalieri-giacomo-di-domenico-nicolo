@@ -61,4 +61,12 @@ public class SaveManagerTest extends AbstractFileSavingTest {
         SaveManager.saveProgram(wrongProgram, this.levelController);
         assertFalse(new File(this.savingFile).exists());
     }
+
+    @Override
+    protected void onBefore() {
+    }
+
+    @Override
+    protected void onAfter() {
+    }
 }

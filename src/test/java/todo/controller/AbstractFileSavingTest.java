@@ -18,7 +18,7 @@ import todo.vm.instructions.Instruction;
  * Abstract class extended by any test that involves any action that would save
  * a Program.
  */
-public class AbstractFileSavingTest {
+public abstract class AbstractFileSavingTest {
     protected final static String SAVE_DIRECTORY = System.getProperty("user.home")
             + System.getProperty("file.separator") + ".todo";
     protected final String savingFile;
@@ -37,8 +37,7 @@ public class AbstractFileSavingTest {
         onBefore();
     }
 
-    protected void onBefore() {
-    }
+    protected abstract void onBefore();
 
     @After
     public final void restoreProgram() {
@@ -46,8 +45,7 @@ public class AbstractFileSavingTest {
         onAfter();
     }
 
-    protected void onAfter() {
-    }
+    protected abstract void onAfter();
 
     protected Program createSimpleProgram(final List<Instruction> instructionList) {
         return new ProgramImpl(instructionList,
