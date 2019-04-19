@@ -19,6 +19,7 @@ public class App {
         configuration.setTitle("//TODO");
         configuration.setResizable(false);
         configuration.setFullscreenMode(Lwjgl3ApplicationConfiguration.getDisplayMode());
+        configuration.setWindowIcon("assets/icon.png");
         return configuration;
     }
 }
