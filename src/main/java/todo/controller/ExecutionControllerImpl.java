@@ -103,8 +103,9 @@ public class ExecutionControllerImpl implements ExecutionController {
                 try {
                     userVm.step();
                 } catch (final VmRuntimeException e) {
-                    // At this point the user program is not supposed to throw any exception so they
-                    // are not handled
+                    this.levelController.getEventManager().dispatch(new PathologicalInputEvent(input));
+                    stop();
+                    return;
                 }
                 if (!isOutputCorrect(correctVm.getOutput(), userVm.getOutput())) {
                     this.levelController.getEventManager().dispatch(new PathologicalInputEvent(input));
