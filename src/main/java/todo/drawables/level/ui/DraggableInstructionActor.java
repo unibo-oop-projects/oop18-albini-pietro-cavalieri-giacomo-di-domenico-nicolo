@@ -15,10 +15,10 @@ import todo.vm.instructions.Instruction;
  * source (not a target). Useful for managing the template instruction actors.
  */
 class DraggableInstructionActor implements InstructionActor {
-    private InstructionActor instructionActor;
-    private ProgramUI programUI;
-    private Supplier<Instruction> instructionSupplier;
-    private Source dragSource;
+    private final InstructionActor instructionActor;
+    private final ProgramUI programUI;
+    private final Supplier<Instruction> instructionSupplier;
+    private final Source dragSource;
 
     public DraggableInstructionActor(final InstructionActor instructionActor, final ProgramUI programUI,
             final Supplier<Instruction> instructionSupplier) {

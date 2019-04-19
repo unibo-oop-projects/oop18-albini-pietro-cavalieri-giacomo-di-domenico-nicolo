@@ -28,7 +28,7 @@ class ConfirmDialog {
 
         private final int style;
 
-        private Style(final int style) {
+        Style(final int style) {
             this.style = style;
         }
     }

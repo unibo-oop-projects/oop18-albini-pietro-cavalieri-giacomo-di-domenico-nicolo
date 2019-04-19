@@ -1,5 +1,7 @@
 package todo.vm;
 
+import java.util.Objects;
+
 import todo.utils.Checks;
 
 /**
@@ -8,13 +10,13 @@ import todo.utils.Checks;
  * the latter doesn't allow to store whether the number represents an ASCII
  * character or not.
  */
-public class Value {
-    private final Integer value;
-    private final boolean ascii;
+public final class Value {
+    private final Integer storedValue;
+    private final boolean isValueAscii;
 
     private Value(final Integer value, final boolean ascii) {
-        this.value = value;
-        this.ascii = ascii;
+        this.storedValue = value;
+        this.isValueAscii = ascii;
     }
 
     /**
@@ -46,21 +48,21 @@ public class Value {
      * @throws NullPointerException if the Value is empty
      */
     public int asNumber() {
-        return this.value;
+        return this.storedValue;
     }
 
     /**
      * @return true if the value is not empty
      */
     public boolean isPresent() {
-        return this.value != null;
+        return this.storedValue != null;
     }
 
     /**
      * @return true if the value is an ASCII-represented character
      */
     public boolean isASCII() {
-        return this.ascii;
+        return this.isValueAscii;
     }
 
     /**
@@ -81,17 +83,27 @@ public class Value {
 
     @Override
     public boolean equals(final Object other) {
-        return (other instanceof Value) && this.value == ((Value) other).value && this.ascii == ((Value) other).ascii;
+        // The values must be both empty or must have the same value and representation
+        // to be equal
+        return other instanceof Value
+                && ((this.storedValue == null && ((Value) other).storedValue == null)
+                        || this.storedValue.equals(((Value) other).storedValue))
+                && this.isValueAscii == ((Value) other).isValueAscii;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(this.storedValue, this.isValueAscii);
     }
 
     @Override
     public String toString() {
-        if (this.value == null) {
+        if (this.storedValue == null) {
             return "Value(empty)";
-        } else if (this.ascii) {
-            return "Value(ascii: " + Character.toString((char) (int) this.value) + ")";
+        } else if (this.isValueAscii) {
+            return "Value(ascii: " + Character.toString((char) (int) this.storedValue) + ")";
         } else {
-            return "Value(number: " + Integer.toString(this.value) + ")";
+            return "Value(number: " + Integer.toString(this.storedValue) + ")";
         }
     }
 }

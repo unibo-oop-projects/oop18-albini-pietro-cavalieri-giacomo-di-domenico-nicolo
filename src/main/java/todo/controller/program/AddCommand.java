@@ -36,7 +36,7 @@ class AddCommand extends AbstractCommand {
         this.instructions.remove(this.index);
     }
 
-    private final void addToList(final Instruction instruction, final int index) {
+    private void addToList(final Instruction instruction, final int index) {
         if (index >= this.instructions.size()) {
             this.instructions.add(instruction);
         } else {

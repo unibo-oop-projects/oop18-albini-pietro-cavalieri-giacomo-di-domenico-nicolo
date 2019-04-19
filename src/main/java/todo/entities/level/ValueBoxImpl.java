@@ -11,7 +11,6 @@ import todo.vm.Value;
  * This class is an implementation of the {@link ValueBox} interface.
  */
 public final class ValueBoxImpl extends BaseEntity implements ValueBox {
-
     private Value value;
 
     private ValueBoxImpl(final Value value) {
@@ -47,22 +46,22 @@ public final class ValueBoxImpl extends BaseEntity implements ValueBox {
      */
     public static final class Builder extends BaseEntity.Builder<Builder, ValueBox>
             implements ValueBoxBuilder<Builder> {
-        private Value value;
+        private Value currentValue;
 
         @Override
         public Builder value(final Value value) {
-            this.value = Objects.requireNonNull(value);
+            this.currentValue = Objects.requireNonNull(value);
             return this;
         }
 
         @Override
         protected ValueBox callConstructor() {
-            if (this.value == null) {
+            if (this.currentValue == null) {
                 throw new IllegalArgumentException("A value must be set");
-            } else if (!this.value.isPresent()) {
+            } else if (!this.currentValue.isPresent()) {
                 throw new IllegalArgumentException("The value must not be empty");
             }
-            return new ValueBoxImpl(this.value);
+            return new ValueBoxImpl(this.currentValue);
         }
     }
 }

@@ -36,7 +36,7 @@ public class ExecutionControllerImpl implements ExecutionController {
         try {
             this.correctVm.execute();
         } catch (final VmRuntimeException e) {
-            throw new IllegalStateException("There is a bug in the level " + referenceLevel.getTitle());
+            throw new IllegalStateException("There is a bug in the level " + referenceLevel.getTitle(), e);
         }
         this.stopped = false;
         // An empty program can't generate the correct output, so let's send the event
@@ -59,7 +59,7 @@ public class ExecutionControllerImpl implements ExecutionController {
         }
         // As soon as a step is performed the controller checks whether the output is
         // correct or not
-        if (!checkOutput()) {
+        if (!checkOutput(this.correctVm.getOutput(), this.userVm.getOutput())) {
             return resultingAction;
         }
         // If the vm has finished the execution, the controller checks the program with
@@ -70,9 +70,7 @@ public class ExecutionControllerImpl implements ExecutionController {
         return resultingAction;
     }
 
-    private final boolean checkOutput() {
-        final List<Value> correctOutput = this.correctVm.getOutput();
-        final List<Value> userOutput = this.userVm.getOutput();
+    private boolean checkOutput(final List<Value> correctOutput, final List<Value> userOutput) {
         if (userOutput.size() > correctOutput.size()
                 || !correctOutput.subList(0, userOutput.size()).equals(userOutput)) {
             this.levelController.getEventManager().dispatch(new WrongOutputEvent());
@@ -82,7 +80,7 @@ public class ExecutionControllerImpl implements ExecutionController {
         return true;
     }
 
-    private final void checkProgram() {
+    private void checkProgram() {
         // If the program has ended but the outputs have different sizes the program
         // must be wrong
         if (this.correctVm.getOutput().size() != this.userVm.getOutput().size()) {
@@ -100,13 +98,13 @@ public class ExecutionControllerImpl implements ExecutionController {
             final Vm correctVm = new VmImpl(this.referenceLevel.getSolution(), input,
                     this.levelController.getLevelMemoryAddresses());
             try {
-                this.userVm.execute();
-                this.correctVm.execute();
+                userVm.execute();
+                correctVm.execute();
             } catch (final VmRuntimeException e) {
                 // At this point the user program is not supposed to throw any exception so they
                 // are not handled
             }
-            if (!userVm.getOutput().equals(correctVm.getOutput())) {
+            if (!checkOutput(correctVm.getOutput(), userVm.getOutput())) {
                 this.levelController.getEventManager().dispatch(new PathologicalInputEvent(input));
                 stop();
                 return;

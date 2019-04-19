@@ -75,7 +75,7 @@ public class OkDialog implements GameDialog {
 
         private final NinePatch color;
 
-        private ButtonColor(final NinePatch color) {
+        ButtonColor(final NinePatch color) {
             this.color = color;
         }
     }

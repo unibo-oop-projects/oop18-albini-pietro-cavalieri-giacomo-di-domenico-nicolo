@@ -6,7 +6,6 @@ import todo.entities.level.builders.FloorBuilder;
 import todo.utils.Checks;
 
 public final class FloorImpl extends BaseEntity implements Floor {
-
     private final float width;
     private final float height;
 

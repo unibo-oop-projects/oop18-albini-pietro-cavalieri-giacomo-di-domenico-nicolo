@@ -13,5 +13,5 @@ public interface MicrocodeBuilder {
      *
      * @param micro the microinstruction to add
      */
-    public void add(MicroInstruction micro);
+    void add(MicroInstruction micro);
 }

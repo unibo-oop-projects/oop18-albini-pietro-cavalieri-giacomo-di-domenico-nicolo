@@ -7,7 +7,7 @@ import java.util.List;
  * The platform registry contains the instances of all the platforms, and allows
  * the user to detect the one running the program.
  */
-public class PlatformRegistry {
+public final class PlatformRegistry {
     private static final List<Platform> PLATFORMS;
     private static final Platform DEFAULT_PLATFORM;
 

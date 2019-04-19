@@ -7,7 +7,7 @@ import todo.vm.DummyVmState;
 import todo.vm.VmCodeImpl;
 import todo.vm.exceptions.VmRuntimeException;
 
-abstract class BaseMicroInstructionTest {
+class BaseMicroInstructionTest {
     protected DummyVmState state;
 
     public BaseMicroInstructionTest() {

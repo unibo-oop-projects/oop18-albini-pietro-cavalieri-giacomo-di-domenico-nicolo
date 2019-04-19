@@ -13,7 +13,7 @@ import todo.vm.exceptions.VmRuntimeException;
 import todo.vm.printer.DummyPrinterState;
 import todo.vm.printer.PrintableInstruction;
 
-abstract class BaseInstructionTest {
+class BaseInstructionTest {
     protected final List<Action> executedActions;
     protected DummyVmState state;
 

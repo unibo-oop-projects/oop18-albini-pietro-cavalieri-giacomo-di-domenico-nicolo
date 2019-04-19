@@ -60,9 +60,12 @@ public final class RoomImpl implements Room {
                                                       .animationsSpeed(animationsSpeed)
                                                       .build();
         if (memoryAreaWidth > 0 && memoryAreaHeight > 0) {
+            final float halfTilesWidth = (memoryAreaWidth / 2)
+                    * res.getCurrentAspectRatio().getManifest().getScaledFloorTileSize();
             final Vector2 memoryAreaPosition = floor.getFrom()
-                                                    .add(floor.getWidth() / 2, (floor.getHeight()
-                                                            - res.getCurrentAspectRatio().getManifest().getFirstTileY())
+                                                    .add(floor.getWidth() / 2 - halfTilesWidth, (floor.getHeight()
+                                                            + res.getCurrentAspectRatio().getManifest().getFirstTileY()
+                                                                    * res.getScaleFactor())
                                                             / 2);
             this.memoryArea = Optional.of(new MemoryAreaImpl.Builder().position(memoryAreaPosition)
                                                                       .size(memoryAreaHeight, memoryAreaWidth)
@@ -101,14 +104,14 @@ public final class RoomImpl implements Room {
     public static final class Builder implements RoomBuilder {
         private int memoryAreaWidth;
         private int memoryAreaHeight;
-        private final List<ValueBox> initialInput;
+        private final List<ValueBox> currentInitialInput;
         private final List<Optional<ValueBox>> memoryAreaValues;
         private final AnimationsSpeed animationsSpeed;
 
         public Builder(final AnimationsSpeed animationsSpeed) {
             this.memoryAreaWidth = 0;
             this.memoryAreaHeight = 0;
-            this.initialInput = new ArrayList<>();
+            this.currentInitialInput = new ArrayList<>();
             this.memoryAreaValues = new ArrayList<>();
             this.animationsSpeed = Objects.requireNonNull(animationsSpeed);
         }
@@ -121,7 +124,7 @@ public final class RoomImpl implements Room {
         @Override
         public RoomBuilder initialInput(final List<ValueBox> boxes) {
             Checks.requireOnIterable(Objects.requireNonNull(boxes), p -> p != null, IllegalArgumentException.class);
-            this.initialInput.addAll(boxes);
+            this.currentInitialInput.addAll(boxes);
             return this;
         }
 
@@ -144,8 +147,8 @@ public final class RoomImpl implements Room {
             // Perform sanity checks on memory area width and height
             Checks.require(this.memoryAreaWidth >= 0 && this.memoryAreaHeight >= 0, IllegalArgumentException.class,
                     "Memory area can't be negative");
-            Checks.require(this.initialInput.size() > 0, IllegalArgumentException.class, "Input can't be empty");
-            return new RoomImpl(this.initialInput, this.memoryAreaWidth, this.memoryAreaHeight, this.memoryAreaValues,
+            Checks.require(this.currentInitialInput.size() > 0, IllegalArgumentException.class, "Input can't be empty");
+            return new RoomImpl(this.currentInitialInput, this.memoryAreaWidth, this.memoryAreaHeight, this.memoryAreaValues,
                     this.animationsSpeed);
         }
     }

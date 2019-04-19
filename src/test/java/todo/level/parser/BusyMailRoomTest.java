@@ -16,11 +16,10 @@ import todo.vm.instructions.Output;
 
 public class BusyMailRoomTest extends BaseParserTest {
     private static final String FILE_PATH = "assets/levels/BusyMailRoom.xml";
-    private JumpInstruction mainLoop;
 
     @Before
     public void init() {
-        this.mainLoop = new Jump();
+        final JumpInstruction mainLoop = new Jump();
         super.builtLevel = new LevelImpl.LevelBuilder().setTitle("Busy Mail Room")
                                                        .setDescription(
                                                                "Grab each thing from the INPUT and drop each one into the OUTPUT. You have a new instruction!")
@@ -33,10 +32,10 @@ public class BusyMailRoomTest extends BaseParserTest {
                                                        .addAllowedInstruction(Output.class)
                                                        .addAllowedInstruction(Jump.class)
                                                        .addAllowedInstruction(new Jump().getTarget().getClass())
-                                                       .addToSolution(this.mainLoop.getTarget())
+                                                       .addToSolution(mainLoop.getTarget())
                                                        .addToSolution(new Input())
                                                        .addToSolution(new Output())
-                                                       .addToSolution(this.mainLoop)
+                                                       .addToSolution(mainLoop)
                                                        .build();
     }
 

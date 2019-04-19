@@ -61,6 +61,6 @@ public class ChecksTest {
 
     @FunctionalInterface
     private interface Thrower {
-        public void run();
+        void run();
     }
 }

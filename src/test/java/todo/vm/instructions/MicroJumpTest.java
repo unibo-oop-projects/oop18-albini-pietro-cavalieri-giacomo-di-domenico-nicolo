@@ -15,9 +15,6 @@ public class MicroJumpTest extends BaseMicroInstructionTest {
     private final static int JUMP_IDX = 0;
     private final static int TARGET_IDX = 2;
 
-    public MicroJumpTest() {
-    }
-
     @Test(expected = IllegalStateException.class)
     public void testWithEmptyJumpCondition() {
         executeJump();
