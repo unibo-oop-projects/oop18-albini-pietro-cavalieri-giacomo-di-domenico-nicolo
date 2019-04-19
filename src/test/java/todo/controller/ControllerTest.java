@@ -10,7 +10,7 @@ import org.junit.Test;
 import todo.controller.program.DummyClipboard;
 
 public class ControllerTest {
-    private final static String LEVEL_TITLE = "Mail Room";
+    private final static String LEVEL_TITLE = "Busy Mail Room";
     private final Controller controller;
 
     public ControllerTest() throws IOException {

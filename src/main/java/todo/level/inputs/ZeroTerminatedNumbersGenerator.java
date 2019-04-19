@@ -17,10 +17,10 @@ public class ZeroTerminatedNumbersGenerator extends RandomIntegersGenerator impl
 
     @Override
     public List<Value> getNewInput() {
-        Checks.require(this.maxValue > this.minValue, IllegalStateException.class);
+        Checks.require(super.getMax() > super.getMin(), IllegalStateException.class);
         final List<Value> list = IntStream.generate(
-                () -> new Random().nextInt(this.maxValue - this.minValue + 1) + this.minValue)
-                                          .limit(this.size)
+                () -> new Random().nextInt(super.getMax() - super.getMin() + 1) + super.getMin())
+                                          .limit(super.getSize())
                                           .map(i -> {
                                               if (new Random().nextDouble() <= ZERO_CHANCE) {
                                                   return 0;
@@ -29,7 +29,7 @@ public class ZeroTerminatedNumbersGenerator extends RandomIntegersGenerator impl
                                           })
                                           .mapToObj(Value::number)
                                           .collect(Collectors.toList());
-        list.set(this.size - 1, Value.number(0));
+        list.set(super.getSize() - 1, Value.number(0));
         return list;
     }
 }

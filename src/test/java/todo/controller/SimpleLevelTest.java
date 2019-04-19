@@ -23,7 +23,7 @@ import todo.vm.instructions.Jump;
 import todo.vm.instructions.Output;
 
 public class SimpleLevelTest extends AbstractFileSavingTest {
-    private static final String LEVEL_TITLE = "Mail Room";
+    private static final String LEVEL_TITLE = "Busy Mail Room";
 
     private final LevelController controller;
     private final List<String> errorsLog;

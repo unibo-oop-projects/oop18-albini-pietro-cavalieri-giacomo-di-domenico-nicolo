@@ -4,17 +4,17 @@
 		<progressiveNumber ref="1"/>
 		<memoryAddresses rows="0" columns="0"/>
 		<description ref="Grab each thing from the INPUT and drop each one into the OUTPUT."/>
-		<inputGenerator size="12" min="1" max="20">RandomIntegersGenerator</inputGenerator>
+		<inputGenerator size="3" min="1" max="5">RandomIntegersGenerator</inputGenerator>
 		<allowedInstructions>
 			<input/>
 			<output/>
-			<jump/>
 		</allowedInstructions>
 		<solution>
-			<target label="mainLoop"/>
 			<input/>
 			<output/>
-			<jump label="mainLoop"/>
+			<input/>
+			<output/>
+			<input/>
+			<output/>
 		</solution>
 	</level>
-	

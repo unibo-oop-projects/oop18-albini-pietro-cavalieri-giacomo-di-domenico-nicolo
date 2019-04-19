@@ -22,9 +22,10 @@ import todo.vm.instructions.Jump;
 import todo.vm.instructions.Output;
 
 public class ExecutionControllerTest extends AbstractFileSavingTest {
-    private static final String LEVEL_TITLE = "Mail Room";
+    private static final String LEVEL_TITLE = "Busy Mail Room";
     private static final String WRONG_OUTPUT_INFINITE_LOOP_LEVEL = "Copy Floor";
     private static final String WRONG_OUTPUT_AFTER_GOOD_OUTPUT_LEVEL = "Copy Floor";
+
 
     private final Controller controller;
     private final List<String> errors;

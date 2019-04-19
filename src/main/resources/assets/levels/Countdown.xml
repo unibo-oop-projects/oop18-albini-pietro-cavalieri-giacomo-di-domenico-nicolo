@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+	<level>
+		<title ref="Countdown"/>
+		<progressiveNumber ref="7"/>
+		<memoryAddresses rows="2" columns="5"/>
+		<description ref="For each number in the INPUT send that number to the OUTPUT, followed by all numbers down to (or up to) zero.&#10;It's a countdown!&#10;You got new commands!"/>
+		<inputGenerator size="4" max="10" min="-10">ZeroTerminatedNumbersGenerator</inputGenerator>
+		<allowedInstructions>
+			<input/>
+			<output/>
+			<copyFrom/>
+			<copyTo/>
+			<add/>
+			<sub/>
+			<incr/>
+			<decr/>
+			<jump/>
+			<jumpZero/>
+			<jumpNegative/>
+		</allowedInstructions>
+		<solution>
+			<target label="inbox"/>
+			<input/>
+			<copyTo index="0"/>
+			<target label="outbox"/>
+			<output/>
+			<copyFrom index="0"/>
+			<jumpZero label="inbox"/>
+			<jumpNegative label="bump+"/>
+			<decr index="0"/>
+			<jump label="skipBump+"/>
+			<target label="bump+"/>
+			<incr index="0"/>
+			<target label="skipBump+"/>
+			<jump label="outbox"/>
+		</solution>
+	</level>

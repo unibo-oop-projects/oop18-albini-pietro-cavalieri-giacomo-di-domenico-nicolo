@@ -17,6 +17,7 @@ import todo.vm.instructions.Jump;
 import todo.vm.instructions.Output;
 
 public class LevelsStorageTest {
+    private static final String LEVEL_NAME = "Busy Mail Room";
 
     private Level getFirstLevel() {
         final RandomIntegersGenerator generator = new RandomIntegersGenerator();
@@ -24,7 +25,7 @@ public class LevelsStorageTest {
         generator.setMax(20);
         generator.setSize(12);
         final Jump jump = new Jump();
-        return new LevelBuilder().setTitle("Mail Room")
+        return new LevelBuilder().setTitle(LEVEL_NAME)
                                  .setDescription("Grab each thing from the INPUT and drop each one into the OUTPUT.")
                                  .setInputGenerator(generator)
                                  .addAllowedInstruction(Output.class)
@@ -57,7 +58,7 @@ public class LevelsStorageTest {
 
     @Test
     public void testGetLevel() {
-        assertEquals(getFirstLevel(), getStorageInstance().getLevel("Mail Room"));
+        assertEquals(getFirstLevel(), getStorageInstance().getLevel(LEVEL_NAME));
     }
 
     @Test
