@@ -16,7 +16,6 @@ import todo.drawables.screens.ResolutionManagerImpl;
 import todo.entities.Entity;
 import todo.entities.level.InputBelt;
 import todo.entities.level.MemoryArea;
-import todo.entities.level.MemoryAreaImpl;
 import todo.entities.level.OutputBelt;
 import todo.entities.level.Player;
 import todo.entities.level.ValueBox;
@@ -107,7 +106,7 @@ public abstract class AbstractRoomTask implements LoopableTask {
 
     private void animateDropOutput(final Action action) {
         final OutputBelt belt = this.room.getOutputBelt();
-        interpolate(this.player.getPosition(), belt.getEndPosition().cpy().add(-this.valueBoxSize / 2, 0),
+        interpolate(this.player.getPosition(), belt.getEndPosition().cpy().add(-this.valueBoxSize / 3 * 2, 0),
                 anchorHand(this.player::setPosition));
         interpolatePlayerDownUpAndCall(() -> {
             belt.enqueue(this.player.getHand().get());
@@ -117,7 +116,7 @@ public abstract class AbstractRoomTask implements LoopableTask {
 
     private void animatePickInput(final Action action) {
         final InputBelt belt = this.room.getInputBelt();
-        interpolate(this.player.getPosition(), belt.getEndPosition().cpy().add(-this.valueBoxSize / 2, 0),
+        interpolate(this.player.getPosition(), belt.getEndPosition().cpy().add(-this.valueBoxSize / 3 * 2, 0),
                 this.player::setPosition);
         interpolatePlayerDownUpAndCall(() -> {
             final ValueBox value = belt.poll().get();
@@ -132,7 +131,7 @@ public abstract class AbstractRoomTask implements LoopableTask {
                          .get()
                          .getCellPosition(action.getMemoryAddress())
                          .cpy()
-                         .add(-this.valueBoxSize + MemoryAreaImpl.TILE_BOX_OFFSET, 0),
+                         .add(-this.valueBoxSize, 0),
                 anchorHand(this.player::setPosition));
     }
 
