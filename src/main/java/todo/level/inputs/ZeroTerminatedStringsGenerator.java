@@ -27,4 +27,9 @@ public class ZeroTerminatedStringsGenerator implements InputGenerator {
             return Value.ascii((char) elem.intValue());
         }).collect(Collectors.toList());
     }
+
+    @Override
+    public void setInitialValues(final List<Value> values) {
+        // There is no setting of initial values for this generator
+    }
 }

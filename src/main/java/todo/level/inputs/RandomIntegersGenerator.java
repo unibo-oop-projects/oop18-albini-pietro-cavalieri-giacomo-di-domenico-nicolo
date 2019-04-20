@@ -1,9 +1,9 @@
 package todo.level.inputs;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Random;
 import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 
 import todo.utils.Checks;
 import todo.vm.Value;
@@ -13,27 +13,24 @@ import todo.vm.Value;
  * {@link Value}.
  */
 public class RandomIntegersGenerator implements InputGenerator {
-    private int size;
+    private List<Value> values;
     private int minValue;
     private int maxValue;
 
     @Override
-    public List<Value> getNewInput() {
-        Checks.require(this.maxValue > this.minValue, IllegalStateException.class);
-        return IntStream.generate(() -> new Random().nextInt(this.maxValue - this.minValue + 1) + this.minValue)
-                        .limit(this.size)
-                        .mapToObj(Value::number)
-                        .collect(Collectors.toList());
+    public void setInitialValues(final List<Value> values) {
+        this.values = Objects.requireNonNull(values);
     }
 
-    /**
-     * @param size set the number of {@link Value} to be generated
-     * @return this allowing for fluent construction
-     */
-    public RandomIntegersGenerator setSize(final int size) {
-        Checks.require(size > 0, IllegalArgumentException.class);
-        this.size = size;
-        return this;
+    @Override
+    public List<Value> getNewInput() {
+        Checks.require(this.maxValue > this.minValue, IllegalStateException.class);
+        return this.values.stream().map(val -> {
+            if (!val.isPresent()) {
+                return Value.number(new Random().nextInt(this.maxValue - this.minValue) + this.minValue);
+            }
+            return val;
+        }).collect(Collectors.toList());
     }
 
     /**
@@ -64,9 +61,5 @@ public class RandomIntegersGenerator implements InputGenerator {
 
     protected int getMin() {
         return this.minValue;
-    }
-
-    protected int getSize() {
-        return this.size;
     }
 }
