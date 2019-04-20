@@ -106,7 +106,8 @@ public abstract class AbstractRoomTask implements LoopableTask {
 
     private void animateDropOutput(final Action action) {
         final OutputBelt belt = this.room.getOutputBelt();
-        interpolate(this.player.getPosition(), belt.getEndPosition().cpy().add(-this.valueBoxSize / 3 * 2, 0),
+        interpolate(this.player.getPosition(),
+                belt.getEndPosition().cpy().add(belt.getHorizontalBoxMargin() - getBoxRelativePositionToPlayer().x, 0),
                 anchorHand(this.player::setPosition));
         interpolatePlayerDownUpAndCall(() -> {
             belt.enqueue(this.player.getHand().get());
@@ -116,7 +117,8 @@ public abstract class AbstractRoomTask implements LoopableTask {
 
     private void animatePickInput(final Action action) {
         final InputBelt belt = this.room.getInputBelt();
-        interpolate(this.player.getPosition(), belt.getEndPosition().cpy().add(-this.valueBoxSize / 3 * 2, 0),
+        interpolate(this.player.getPosition(),
+                belt.getEndPosition().cpy().add(belt.getHorizontalBoxMargin() - getBoxRelativePositionToPlayer().x, 0),
                 this.player::setPosition);
         interpolatePlayerDownUpAndCall(() -> {
             final ValueBox value = belt.poll().get();
@@ -232,9 +234,13 @@ public abstract class AbstractRoomTask implements LoopableTask {
 
     private void repositionHand() {
         this.player.getHand().ifPresent(hand -> {
-            hand.setRelativePosition(new Vector2((this.playerWidth - this.valueBoxSize) / 2,
-                    this.player.getHeight() - this.valueBoxSize));
+            hand.setParent(this.player);
+            hand.setRelativePosition(getBoxRelativePositionToPlayer());
         });
+    }
+
+    private Vector2 getBoxRelativePositionToPlayer() {
+        return new Vector2((this.playerWidth - this.valueBoxSize) / 2, this.player.getHeight() - this.valueBoxSize);
     }
 
     private <T extends Entity> T registerEntity(final T entity) {
