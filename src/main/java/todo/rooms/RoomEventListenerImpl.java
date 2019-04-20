@@ -63,11 +63,13 @@ class RoomEventListenerImpl implements RoomEventListener {
     }
 
     private void handleSuccessfulExecution(final SuccessfulExecutionEvent event) {
-        final String instructions = "Instructions challenge: " + formatOptimizationGoal(event.getInstructionsGoal());
-        final String steps = "Steps challenge: " + formatOptimizationGoal(event.getStepsGoal());
-        this.roomController.getRoomScreen().showDialog("Your program works!\n\n" + instructions + "\n" + steps, r -> {
-            this.roomController.onStop();
-        }, OkDialog.ButtonColor.GREEN);
+        final String instructions = "Number of instructions: " + formatOptimizationGoal(event.getInstructionsGoal());
+        final String steps = "Steps taken: " + formatOptimizationGoal(event.getStepsGoal());
+        this.roomController.getRoomScreen()
+                           .showDialog("Congratulations, your program works!\n\nOptional challenges:\n" + instructions
+                                   + "\n" + steps, r -> {
+                                       this.roomController.onStop();
+                                   }, OkDialog.ButtonColor.GREEN);
     }
 
     private void handleParsingError(final ParsingErrorEvent event) {
@@ -95,7 +97,7 @@ class RoomEventListenerImpl implements RoomEventListener {
     }
 
     private String formatOptimizationGoal(final OptimizationGoal goal) {
-        return (goal.isReached() ? "[" + GREEN + "]completed!" : "[" + RED + "]failed") + "[] (" + goal.getResult()
+        return (goal.isReached() ? "[" + GREEN + "]good!" : "[" + RED + "]not optimal") + "[] (" + goal.getResult()
                 + "/" + goal.getTarget() + ")";
     }
 }
