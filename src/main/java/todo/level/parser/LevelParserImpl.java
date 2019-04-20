@@ -128,7 +128,7 @@ public class LevelParserImpl implements LevelParser {
                 }
             }
         }
-        // Create the InputGenerator required
+        // Create the InputGenerator required, no problem for null is blocked later
         InputGenerator generator = null;
         for (int i = 0; i < generatorList.getLength(); i++) {
             if (generatorList.item(i).getNodeType() == Node.ELEMENT_NODE) {
