@@ -2,8 +2,6 @@ package todo.entities.level;
 
 import java.util.Optional;
 
-import com.badlogic.gdx.math.Vector2;
-
 import todo.entities.TaskAcceptingEntity;
 import todo.entities.tasks.SequentialLoopableTaskManager;
 
@@ -25,14 +23,6 @@ public interface Player extends TaskAcceptingEntity<SequentialLoopableTaskManage
      * @param valueBox is the {@link ValueBox} to be held by the player's hand
      */
     void setHand(ValueBox valueBox);
-
-    /**
-     * Move the player to the specified location by adding a job to its manager.
-     *
-     * @param position is the target position
-     * @param duration is the duration of the animation in seconds
-     */
-    void moveTo(Vector2 position, float duration);
 
     /**
      * Discard the player's hand. If the hand is empty, this method does nothing.
