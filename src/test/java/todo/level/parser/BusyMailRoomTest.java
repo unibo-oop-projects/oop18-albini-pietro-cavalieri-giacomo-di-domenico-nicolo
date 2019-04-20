@@ -3,6 +3,9 @@ package todo.level.parser;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
 import org.junit.Before;
 import org.junit.Test;
 
@@ -21,12 +24,13 @@ public class BusyMailRoomTest extends BaseParserTest {
     @Before
     public void init() {
         this.mainLoop = new Jump();
+        final RandomIntegersGenerator generator = new RandomIntegersGenerator();
+        generator.setInitialValues(Stream.generate(Value::empty).limit(12).collect(Collectors.toList()));
+        generator.setMax(10).setMin(1);
         super.builtLevel = new LevelImpl.LevelBuilder().setTitle("Busy Mail Room")
                                                        .setDescription(
                                                                "Grab each thing from the INPUT and drop each one into the OUTPUT. You have a new instruction!")
-                                                       .setInputGenerator(new RandomIntegersGenerator().setSize(12)
-                                                                                                       .setMax(10)
-                                                                                                       .setMin(1))
+                                                       .setInputGenerator(generator)
                                                        .setMemoryRows(0)
                                                        .setMemoryColumns(0)
                                                        .addAllowedInstruction(Input.class)

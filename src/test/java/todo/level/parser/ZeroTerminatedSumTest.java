@@ -1,14 +1,20 @@
 package todo.level.parser;
 
-import static org.hamcrest.CoreMatchers.hasItems;
-import static org.junit.Assert.assertThat;
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
+
+import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.junit.Before;
 import org.junit.Test;
 
 import todo.level.LevelImpl;
-import todo.level.inputs.ZeroTerminatedNumbersGenerator;
+import todo.level.inputs.EnsureLastZero;
+import todo.level.inputs.EnsureNegative;
+import todo.level.inputs.EnsureZero;
+import todo.level.inputs.RandomIntegersGenerator;
 import todo.vm.Value;
 import todo.vm.instructions.Add;
 import todo.vm.instructions.CopyFrom;
@@ -37,13 +43,17 @@ public class ZeroTerminatedSumTest extends BaseParserTest {
         this.inputZero = new JumpZero();
         this.terminateSum = new JumpZero();
         this.iterateSum = new Jump();
+        final RandomIntegersGenerator generator = new RandomIntegersGenerator();
+        final List<Value> initialValues = Stream.generate(Value::empty).limit(20).collect(Collectors.toList());
+        generator.setInitialValues(initialValues);
+        generator.setMax(10).setMin(-10);
+        new EnsureZero(5).setInitialValues(initialValues).update();
+        new EnsureNegative(2).setInitialValues(initialValues).update();
+        new EnsureLastZero(1).setInitialValues(initialValues).update();
         super.builtLevel = new LevelImpl.LevelBuilder().setTitle("Zero Terminated Sum")
                                                        .setDescription(
                                                                "The INPUT is filled with zero terminated strings!\nAdd together all the numbers in each string. When you reach the end of a string (marked by a ZERO), put your sum in the OUTPUT.\nReset and repeat for each string.")
-                                                       .setInputGenerator(
-                                                               new ZeroTerminatedNumbersGenerator().setMax(10)
-                                                                                                   .setMin(10)
-                                                                                                   .setSize(10))
+                                                       .setInputGenerator(generator)
                                                        .setMemoryRows(2)
                                                        .setMemoryColumns(3)
                                                        .addAllowedInstruction(Input.class)
@@ -84,9 +94,10 @@ public class ZeroTerminatedSumTest extends BaseParserTest {
     @Override
     @Test
     public void testInput() {
-        super.parsedLevel.getInput().stream().map(Value::asNumber).forEach(val -> {
+        final List<Value> values = super.parsedLevel.getInput();
+        values.stream().map(Value::asNumber).forEach(val -> {
             assertTrue(val <= 10 && val >= -10);
         });
-        assertThat(super.parsedLevel.getInput(), hasItems(Value.number(0)));
+        assertEquals(Value.number(0), values.get(values.size() - 1));
     }
 }

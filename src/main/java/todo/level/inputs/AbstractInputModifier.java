@@ -13,8 +13,9 @@ public abstract class AbstractInputModifier implements InputModifier {
     }
 
     @Override
-    public void setInitialValues(final List<Value> values) {
+    public InputModifier setInitialValues(final List<Value> values) {
         this.input = values;
+        return this;
     }
 
     @Override

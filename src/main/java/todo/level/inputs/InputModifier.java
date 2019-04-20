@@ -12,6 +12,7 @@ public interface InputModifier {
 
     /**
      * @param values the values to be modified by this modifier
+     * @return this for fluent construction
      */
-    public void setInitialValues(List<Value> values);
+    public InputModifier setInitialValues(List<Value> values);
 }

@@ -3,6 +3,9 @@ package todo.level.parser;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
 import org.junit.Before;
 import org.junit.Test;
 
@@ -32,14 +35,15 @@ public class AbsolutePositivityTest extends BaseParserTest {
         this.goToInput = new Jump();
         this.ifPositive = new Jump();
         this.ifNegative = new JumpNegative();
+        final RandomIntegersGenerator generator = new RandomIntegersGenerator();
+        generator.setInitialValues(Stream.generate(Value::empty).limit(10).collect(Collectors.toList()));
+        generator.setMax(10).setMin(-10);
         super.builtLevel = new LevelImpl.LevelBuilder().setTitle("Absolute Positivity")
                                                        .setDescription(
                                                                "Send each thing from INPUT to OUTPUT. BUT, if a number is negative, first remove its negative sign.")
                                                        .setMemoryRows(3)
                                                        .setMemoryColumns(1)
-                                                       .setInputGenerator(new RandomIntegersGenerator().setSize(10)
-                                                                                                       .setMax(10)
-                                                                                                       .setMin(-10))
+                                                       .setInputGenerator(generator)
                                                        .addAllowedInstruction(Input.class)
                                                        .addAllowedInstruction(Output.class)
                                                        .addAllowedInstruction(CopyFrom.class)
