@@ -60,13 +60,14 @@ public final class RoomImpl implements Room {
                                                       .animationsSpeed(animationsSpeed)
                                                       .build();
         if (memoryAreaWidth > 0 && memoryAreaHeight > 0) {
-            final float halfTilesWidth = (memoryAreaWidth / 2)
-                    * res.getCurrentAspectRatio().getManifest().getScaledFloorTileSize();
+            final float tileSize = res.getCurrentAspectRatio().getManifest().getScaledFloorTileSize();
+            final float halfTilesWidth = (memoryAreaWidth / 2) * tileSize;
+            final float halfTileHeight = (memoryAreaHeight / 2) * tileSize;
             final Vector2 memoryAreaPosition = floor.getFrom()
                                                     .add(floor.getWidth() / 2 - halfTilesWidth, (floor.getHeight()
                                                             + res.getCurrentAspectRatio().getManifest().getFirstTileY()
                                                                     * res.getScaleFactor())
-                                                            / 2);
+                                                            / 2 - halfTileHeight);
             this.memoryArea = Optional.of(new MemoryAreaImpl.Builder().position(memoryAreaPosition)
                                                                       .size(memoryAreaHeight, memoryAreaWidth)
                                                                       .initialValues(Objects.requireNonNull(values))
@@ -148,8 +149,8 @@ public final class RoomImpl implements Room {
             Checks.require(this.memoryAreaWidth >= 0 && this.memoryAreaHeight >= 0, IllegalArgumentException.class,
                     "Memory area can't be negative");
             Checks.require(this.currentInitialInput.size() > 0, IllegalArgumentException.class, "Input can't be empty");
-            return new RoomImpl(this.currentInitialInput, this.memoryAreaWidth, this.memoryAreaHeight, this.memoryAreaValues,
-                    this.animationsSpeed);
+            return new RoomImpl(this.currentInitialInput, this.memoryAreaWidth, this.memoryAreaHeight,
+                    this.memoryAreaValues, this.animationsSpeed);
         }
     }
 }
