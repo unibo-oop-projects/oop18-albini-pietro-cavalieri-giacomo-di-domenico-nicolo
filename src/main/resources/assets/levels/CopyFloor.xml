@@ -4,7 +4,9 @@
 		<progressiveNumber ref="3"/>
 		<memoryAddresses rows="2" columns="3"/>
 		<description ref="Ignore the INPUT for now, and just send the following 3 letters to the OUTPUT: O O P"/>
-		<inputGenerator>ZeroTerminatedStringsGenerator</inputGenerator>
+		<inputGenerator>
+			<main ref="ZeroTerminatedStringsGenerator"/>
+		</inputGenerator>
 		<allowedInstructions>
 			<input/>
 			<output/>

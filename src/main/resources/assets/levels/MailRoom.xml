@@ -4,7 +4,9 @@
 		<progressiveNumber ref="1"/>
 		<memoryAddresses rows="0" columns="0"/>
 		<description ref="Grab each thing from the INPUT and drop each one into the OUTPUT."/>
-		<inputGenerator size="3" min="1" max="5">RandomIntegersGenerator</inputGenerator>
+		<inputGenerator size="3" min="1" max="5">
+			<main ref="RandomIntegersGenerator"/>
+		</inputGenerator>
 		<allowedInstructions>
 			<input/>
 			<output/>
