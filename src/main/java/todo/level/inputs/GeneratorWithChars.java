@@ -16,14 +16,11 @@ public class GeneratorWithChars extends GeneratorDecorator implements InputGener
 
     @Override
     public List<Value> getNewInput() {
-        List<Value> values = super.getNewInput();
-        values = values.stream().map(val -> {
-            if (new Random().nextInt() > CHAR_CHANCE) {
-                return Value.ascii((char) (val.asNumber() + ASCII_FIRST_LETTER));
-            }
-            return val;
-        }).collect(Collectors.toList());
-        return values;
+        return super.getNewInput().stream()
+                                  .map(val -> new Random().nextInt() > CHAR_CHANCE
+                                          ? Value.ascii((char) (val.asNumber() + ASCII_FIRST_LETTER))
+                                          : val)
+                                  .collect(Collectors.toList());
     }
 
 }
