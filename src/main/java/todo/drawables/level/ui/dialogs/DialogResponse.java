@@ -5,11 +5,18 @@ package todo.drawables.level.ui.dialogs;
  */
 public enum DialogResponse {
     /**
-     * No response yet
-     */
-    NONE,
-    /**
      * The user pressed the OK button
      */
-    OK
+    OK("OK"), GO_TO_MENU("Go back to the menu");
+
+    private final String buttonText;
+
+    private DialogResponse(final String buttonText) {
+        this.buttonText = buttonText;
+    }
+
+    @Override
+    public String toString() {
+        return this.buttonText;
+    }
 }

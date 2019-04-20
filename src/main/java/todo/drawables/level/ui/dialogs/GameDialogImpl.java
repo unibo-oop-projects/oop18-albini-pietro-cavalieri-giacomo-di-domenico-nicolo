@@ -1,6 +1,7 @@
 package todo.drawables.level.ui.dialogs;
 
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.Consumer;
 
 import com.badlogic.gdx.graphics.Color;
@@ -19,11 +20,11 @@ import todo.utils.UIConstants;
 /**
  * This class represents a dialog with only an OK button.
  */
-public class OkDialog implements GameDialog {
+public class GameDialogImpl implements GameDialog {
     private static final int TITLE_FONT_SIZE = 20;
     private final Dialog dialog;
     private final Stage stage;
-    private DialogResponse lastResponse;
+    private Optional<DialogResponse> lastResponse;
 
     /**
      * Create a dialog with an OK button.
@@ -33,10 +34,10 @@ public class OkDialog implements GameDialog {
      * @param onButtonPress is a consumer of {@link DialogResponse} that contains
      *            the user's response to the dialog
      */
-    public OkDialog(final Stage stage, final String text, final Consumer<DialogResponse> onButtonPress,
-            final ButtonColor buttonColor) {
+    public GameDialogImpl(final Stage stage, final String text, final Consumer<DialogResponse> onButtonPress,
+            final ButtonColor buttonColor, final DialogResponse... allowedResponses) {
         this.stage = Objects.requireNonNull(stage);
-        this.lastResponse = DialogResponse.NONE;
+        this.lastResponse = Optional.empty();
         // Generate the font and allow for formatting
         final BitmapFont font = UIConstants.generateFont(UIConstants.ARIAL_FILE, Color.WHITE, TITLE_FONT_SIZE);
         font.getData().markupEnabled = true;
@@ -52,16 +53,18 @@ public class OkDialog implements GameDialog {
             @Override
             public void result(final Object obj) {
                 final DialogResponse response = (DialogResponse) obj;
-                OkDialog.this.lastResponse = response;
+                GameDialogImpl.this.lastResponse = Optional.of(response);
                 onButtonPress.accept(response);
             }
         };
         this.dialog.text(text, textStyle);
-        this.dialog.button("OK", DialogResponse.OK, okButtonStyle);
+        for (final DialogResponse response : allowedResponses) {
+            this.dialog.button(response.toString(), response, okButtonStyle);
+        }
     }
 
     @Override
-    public DialogResponse getResponse() {
+    public Optional<DialogResponse> getResponse() {
         return this.lastResponse;
     }
 

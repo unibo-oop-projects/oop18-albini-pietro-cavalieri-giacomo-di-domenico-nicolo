@@ -5,7 +5,8 @@ import java.util.List;
 import java.util.function.Consumer;
 
 import todo.controller.OptimizationGoal;
-import todo.drawables.level.ui.dialogs.OkDialog;
+import todo.drawables.level.ui.dialogs.DialogResponse;
+import todo.drawables.level.ui.dialogs.GameDialogImpl;
 import todo.events.EventManager;
 import todo.events.ExecutionErrorEvent;
 import todo.events.ParsingErrorEvent;
@@ -42,14 +43,14 @@ class RoomEventListenerImpl implements RoomEventListener {
     private void handleWrongOutput(final WrongOutputEvent event) {
         this.roomController.getRoomScreen().showDialog("The output you provided is not the one expected.", r -> {
             this.roomController.onStop();
-        }, OkDialog.ButtonColor.RED);
+        }, GameDialogImpl.ButtonColor.RED, DialogResponse.OK);
     }
 
     private void handleExecutionError(final ExecutionErrorEvent event) {
         this.roomController.getRoomScreen()
                            .showDialog("An error occured during your program execution:\n" + event.getMessage(), r -> {
                                this.roomController.onStop();
-                           }, OkDialog.ButtonColor.RED);
+                           }, GameDialogImpl.ButtonColor.RED, DialogResponse.OK);
     }
 
     private void handlePathologicalInput(final PathologicalInputEvent event) {
@@ -59,7 +60,7 @@ class RoomEventListenerImpl implements RoomEventListener {
                                            + "The input that caused the failure will be used for the next run.",
                                    r -> {
                                        this.roomController.onStop();
-                                   }, OkDialog.ButtonColor.RED);
+                                   }, GameDialogImpl.ButtonColor.RED, DialogResponse.OK);
     }
 
     private void handleSuccessfulExecution(final SuccessfulExecutionEvent event) {
@@ -69,7 +70,10 @@ class RoomEventListenerImpl implements RoomEventListener {
                            .showDialog("Congratulations, your program works!\n\nOptional challenges:\n" + instructions
                                    + "\n" + steps, r -> {
                                        this.roomController.onStop();
-                                   }, OkDialog.ButtonColor.GREEN);
+                                       if (r == DialogResponse.GO_TO_MENU) {
+                                           this.roomController.onExit();
+                                       }
+                                   }, GameDialogImpl.ButtonColor.GREEN, DialogResponse.OK, DialogResponse.GO_TO_MENU);
     }
 
     private void handleParsingError(final ParsingErrorEvent event) {
@@ -89,7 +93,7 @@ class RoomEventListenerImpl implements RoomEventListener {
                            .showDialog("There is an error in the program you're trying to copy:\n" + exc.getMessage()
                                    + "\n\n" + annotatedSource, r -> {
                                        // Do nothing.
-                                   }, OkDialog.ButtonColor.RED);
+                                   }, GameDialogImpl.ButtonColor.RED, DialogResponse.OK);
     }
 
     private <T> Consumer<T> deferred(final Consumer<T> toDecorate) {

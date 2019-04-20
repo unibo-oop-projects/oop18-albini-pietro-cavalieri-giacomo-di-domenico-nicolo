@@ -21,7 +21,7 @@ import todo.drawables.DrawableFactoryImpl;
 import todo.drawables.level.ui.ProgramUI;
 import todo.drawables.level.ui.ProgramUIImpl;
 import todo.drawables.level.ui.dialogs.DialogResponse;
-import todo.drawables.level.ui.dialogs.OkDialog;
+import todo.drawables.level.ui.dialogs.GameDialogImpl;
 import todo.drawables.level.ui.playback.PlaybackControls;
 import todo.drawables.level.ui.playback.PlaybackControlsImpl;
 import todo.drawables.screens.ResolutionManagerImpl;
@@ -163,14 +163,14 @@ public final class RoomScreenImpl implements RoomScreen {
 
     @Override
     public void showDialog(final String text, final Consumer<DialogResponse> onButtonPress,
-            final OkDialog.ButtonColor color) {
-        new OkDialog(this.stage, text, onButtonPress, color).show();
+            final GameDialogImpl.ButtonColor color, final DialogResponse... allowedResponses) {
+        new GameDialogImpl(this.stage, text, onButtonPress, color, allowedResponses).show();
     }
 
     @Override
     public void showLevelDescription() {
-        new OkDialog(this.stage, this.roomController.getLevelController().getLevelDescription(), p -> {
+        new GameDialogImpl(this.stage, this.roomController.getLevelController().getLevelDescription(), p -> {
             // Do nothing on button press.
-        }, OkDialog.ButtonColor.GREEN).show();
+        }, GameDialogImpl.ButtonColor.GREEN, DialogResponse.OK).show();
     }
 }
