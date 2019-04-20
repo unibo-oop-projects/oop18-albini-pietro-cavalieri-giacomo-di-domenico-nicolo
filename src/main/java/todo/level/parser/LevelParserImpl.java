@@ -9,6 +9,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
@@ -22,6 +24,7 @@ import org.xml.sax.SAXException;
 import todo.level.Level;
 import todo.level.LevelImpl.LevelBuilder;
 import todo.level.inputs.InputGenerator;
+import todo.level.inputs.InputModifier;
 import todo.vm.Value;
 import todo.vm.instructions.Instruction;
 import todo.vm.instructions.Jump;
@@ -46,13 +49,13 @@ public class LevelParserImpl implements LevelParser {
     private static final String FORMAT_ATTRIBUTE = "format";
     private static final String VALUE_ATTRIBUTE = "value";
     private static final String REF_ATTRIBUTE = "ref";
+    private static final String SIZE_ATTRIBUTE = "size";
+    private static final String COUNT_ATTRIBUTE = "minCount";
 
     private static final String ROWS_TAG = "rows";
     private static final String COLUMNS_TAG = "columns";
     private static final String MAIN_TAG = "main";
-    private static final String DECORATOR_TAG = "decorator";
 
-    private static final String GENERIC_DECORATOR = "GeneratorWith";
     private static final String GENERIC_SETTER = "set";
     private static final String ASCII_FORMAT = "ascii";
 
@@ -102,22 +105,49 @@ public class LevelParserImpl implements LevelParser {
     }
 
     private void parseInputGenerator() throws LevelParsingException {
-        InputGenerator generator = null;
         final Node generatorNode = this.level.getElementsByTagName(INPUT_GENERATOR_NODE).item(0);
+        // Initialize input
+        List<Value> values = null;
+        if (generatorNode.getNodeType() == Node.ELEMENT_NODE) {
+            final Element element = (Element) generatorNode;
+            if (element.hasAttribute(SIZE_ATTRIBUTE)) {
+                final int inputSize = Integer.parseInt(element.getAttribute(SIZE_ATTRIBUTE));
+                values = Stream.generate(Value::empty).limit(inputSize).collect(Collectors.toList());
+            }
+        }
+        // Pass it through all the modifiers
         final NodeList generatorList = generatorNode.getChildNodes();
+        for (int i = 0; i < generatorList.getLength(); i++) {
+            if (generatorList.item(i).getNodeType() == Node.ELEMENT_NODE) {
+                final Element element = (Element) generatorList.item(i);
+                if (element.hasAttribute(COUNT_ATTRIBUTE)) {
+                    final InputModifier modifier = getInstance(element.getTagName(), InputModifier.class,
+                            Optional.of(Integer.parseInt(element.getAttribute(COUNT_ATTRIBUTE))), INPUTS_PACKAGE);
+                    modifier.setInitialValues(values);
+                    modifier.update();
+                }
+            }
+        }
+        // Create the InputGenerator required
+        InputGenerator generator = null;
         for (int i = 0; i < generatorList.getLength(); i++) {
             if (generatorList.item(i).getNodeType() == Node.ELEMENT_NODE) {
                 final Element generatorElement = (Element) generatorList.item(i);
                 if (generatorElement.getTagName().equals(MAIN_TAG)) {
                     generator = getInstance(generatorElement.getAttribute(REF_ATTRIBUTE), InputGenerator.class,
-                            Optional.empty(), InputGenerator.class, INPUTS_PACKAGE);
+                            Optional.empty(), INPUTS_PACKAGE);
+                    generator.setInitialValues(values);
                 }
             }
         }
+        // Set min and max for the Generator
         if (generatorNode.getNodeType() == Node.ELEMENT_NODE) {
             final Element inputElement = (Element) generatorList;
             for (int j = 0; j < inputElement.getAttributes().getLength(); j++) {
                 final Node attribute = inputElement.getAttributes().item(j);
+                if (attribute.getNodeName().equals(SIZE_ATTRIBUTE)) {
+                    break;
+                }
                 final String setter = attribute.getNodeName().substring(0, 1).toUpperCase()
                         + attribute.getNodeName().substring(1);
                 try {
@@ -132,15 +162,6 @@ public class LevelParserImpl implements LevelParser {
                             "Setter of " + setter + " inside " + generator.getClass() + " throws an exception");
                 } catch (final NoSuchMethodException e) {
                     throw new LevelParsingException("There's no setter of " + setter + "inside" + generator.getClass());
-                }
-            }
-        }
-        for (int i = 0; i < generatorList.getLength(); i++) {
-            if (generatorList.item(i).getNodeType() == Node.ELEMENT_NODE) {
-                final Element generatorElement = (Element) generatorList.item(i);
-                if (generatorElement.getTagName().equals(DECORATOR_TAG)) {
-                    generator = getInstance(GENERIC_DECORATOR + generatorElement.getAttribute(REF_ATTRIBUTE),
-                            InputGenerator.class, Optional.of(generator), InputGenerator.class, INPUTS_PACKAGE);
                 }
             }
         }
@@ -180,10 +201,10 @@ public class LevelParserImpl implements LevelParser {
                 // If the instruction works with memory addresses
                 if (singleInstruction.hasAttribute(INDEX_ATTRIBUTE)) {
                     type = getInstance(className, Instruction.class,
-                            Optional.of(Integer.parseInt(singleInstruction.getAttribute(INDEX_ATTRIBUTE))), int.class,
+                            Optional.of(Integer.parseInt(singleInstruction.getAttribute(INDEX_ATTRIBUTE))),
                             INSTRUCTIONS_PACKAGE, PARSER_PACKAGE);
                 } else {
-                    type = getInstance(className, Instruction.class, Optional.empty(), int.class, INSTRUCTIONS_PACKAGE,
+                    type = getInstance(className, Instruction.class, Optional.empty(), INSTRUCTIONS_PACKAGE,
                             PARSER_PACKAGE);
                 }
                 // Populate the jump map
@@ -229,12 +250,12 @@ public class LevelParserImpl implements LevelParser {
         }
     }
 
-    private <T> T getInstance(final String className, final Class<T> parent, final Optional<?> variable,
-            final Class<?> variableClass, final String... packages) throws LevelParsingException {
+    private <T> T getInstance(final String className, final Class<T> parent, final Optional<Integer> variable,
+            final String... packages) throws LevelParsingException {
         final Class<T> found = getClassFromName(className, parent, packages);
         try {
             if (variable.isPresent()) {
-                return found.getConstructor(variableClass).newInstance(variable.get());
+                return found.getConstructor(int.class).newInstance(variable.get());
             } else {
                 return found.newInstance();
             }

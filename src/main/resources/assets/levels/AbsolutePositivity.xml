@@ -6,8 +6,8 @@
 		<description ref="Send each thing from INPUT to OUTPUT. BUT, if a number is negative, first remove its negative sign."/>
 		<inputGenerator size="10" max="10" min="-10">
 			<main ref="RandomIntegersGenerator"/>
-			<decorator ref="Zero"/>
-			<decorator ref="Negative"/>
+			<EnsureZero minCount="1"/>
+			<EnsureNegative minCount="1"/>
 		</inputGenerator>
 		<allowedInstructions>
 			<input/>
