@@ -19,7 +19,7 @@ import todo.utils.Checks;
  * This class represents an implementation of the {@link MemoryArea} interface.
  */
 public final class MemoryAreaImpl extends BaseEntity implements MemoryArea {
-    public static final float TILE_BOX_OFFSET = 16f;
+    public static final float TILE_BOX_DISTANCE_RATIO = 0.25f;
     private final List<List<Optional<ValueBox>>> matrix;
     private final int rowsCount;
     private final int colsCount;
@@ -105,7 +105,8 @@ public final class MemoryAreaImpl extends BaseEntity implements MemoryArea {
         final float tileSize = this.resolutionManifest.getScaledFloorTileSize();
         return getPosition().cpy()
                             .add(0f, tileSize * this.rowsCount)
-                            .add(tileSize * x + TILE_BOX_OFFSET, -tileSize * (y + 1) + TILE_BOX_OFFSET);
+                            .add(tileSize * x + TILE_BOX_DISTANCE_RATIO * tileSize,
+                                    -tileSize * (y + 1) + TILE_BOX_DISTANCE_RATIO * tileSize);
     }
 
     @Override
@@ -118,7 +119,8 @@ public final class MemoryAreaImpl extends BaseEntity implements MemoryArea {
     private Vector2 getCellRelativePosition(final int x, final int y) {
         final float tileSize = this.resolutionManifest.getScaledFloorTileSize();
         final Vector2 topLeftCorner = new Vector2(0f, tileSize * this.rowsCount);
-        return topLeftCorner.add(tileSize * x + TILE_BOX_OFFSET, -tileSize * (y + 1) + TILE_BOX_OFFSET);
+        return topLeftCorner.add(tileSize * x + TILE_BOX_DISTANCE_RATIO * tileSize,
+                -tileSize * (y + 1) + TILE_BOX_DISTANCE_RATIO * tileSize);
     }
 
     /**
