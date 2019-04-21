@@ -7,6 +7,7 @@
 		<inputGenerator size="20" max="10" min="-10">
 			<EnsureZeros minCount="5"/>
 			<EnsureNegatives minCount="2"/>
+			<ShuffleInput/>
 			<EnsureLastZeros minCount="1"/>
 		</inputGenerator>
 		<allowedInstructions>
