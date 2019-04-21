@@ -2,17 +2,12 @@ package todo.entities.level;
 
 import java.util.Optional;
 
-import com.badlogic.gdx.math.Interpolation;
-import com.badlogic.gdx.math.Vector2;
-
-import todo.drawables.screens.ResolutionManagerImpl;
 import todo.entities.BaseEntity;
 import todo.entities.BaseTaskAcceptingEntity;
 import todo.entities.EntityVisitor;
 import todo.entities.level.builders.PlayerBuilder;
 import todo.entities.tasks.QueuedLoopableTaskManager;
 import todo.entities.tasks.SequentialLoopableTaskManager;
-import todo.entities.tasks.common.Vector2InterpolateTask;
 
 /**
  * This class represents a {@link Player} in the game.
@@ -23,17 +18,12 @@ public final class PlayerImpl extends BaseTaskAcceptingEntity<SequentialLoopable
     private final QueuedLoopableTaskManager taskManager;
     private Optional<ValueBox> hand;
     private float height;
-    private final float valueBoxSize;
 
     private PlayerImpl() {
         super();
         this.taskManager = new QueuedLoopableTaskManager();
         this.hand = Optional.empty();
         this.height = DEFAULT_HEIGHT;
-        this.valueBoxSize = ResolutionManagerImpl.getInstance()
-                                                 .getCurrentAspectRatio()
-                                                 .getManifest()
-                                                 .getScaledValueBoxSize();
     }
 
     @Override
@@ -54,19 +44,11 @@ public final class PlayerImpl extends BaseTaskAcceptingEntity<SequentialLoopable
     @Override
     public void setHand(final ValueBox valueBox) {
         this.hand = Optional.of(valueBox);
-        valueBox.setParent(this);
-        valueBox.setRelativePosition(new Vector2(0f, -this.valueBoxSize + getHeight()));
     }
 
     @Override
     public void discardHand() {
         this.hand = Optional.empty();
-    }
-
-    @Override
-    public void moveTo(final Vector2 position, final float duration) {
-        getLoopableTaskManager().add(new Vector2InterpolateTask(getPosition(), position, p -> setPosition(p), duration,
-                Interpolation.linear));
     }
 
     @Override
@@ -88,17 +70,17 @@ public final class PlayerImpl extends BaseTaskAcceptingEntity<SequentialLoopable
      * This class is responsible for building the player.
      */
     public static final class Builder extends BaseEntity.Builder<Builder, Player> implements PlayerBuilder<Builder> {
-        private Optional<ValueBox> hand = Optional.empty();
+        private Optional<ValueBox> currentHand = Optional.empty();
 
         @Override
         public Builder hand(final ValueBox valueBox) {
-            this.hand = Optional.of(valueBox);
+            this.currentHand = Optional.of(valueBox);
             return this;
         }
 
         @Override
         protected Player additionalBuild(final Player p) {
-            this.hand.ifPresent(h -> p.setHand(this.hand.get()));
+            this.currentHand.ifPresent(h -> p.setHand(this.currentHand.get()));
             return p;
         }
 

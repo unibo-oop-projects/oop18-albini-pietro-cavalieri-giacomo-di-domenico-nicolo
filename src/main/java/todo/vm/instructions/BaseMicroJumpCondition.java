@@ -1,5 +1,6 @@
 package todo.vm.instructions;
 
+import todo.utils.Checks;
 import todo.vm.Action;
 import todo.vm.Register;
 import todo.vm.Value;
@@ -14,9 +15,7 @@ abstract class BaseMicroJumpCondition implements MicroInstruction {
         final Value hand = state.getRegister(Register.MAIN_HAND);
         final boolean decision;
         if (!hand.isPresent()) {
-            if (!emptyHandAllowed()) {
-                throw new EmptyHandException();
-            }
+            Checks.require(emptyHandAllowed(), EmptyHandException.class);
             decision = true;
         } else {
             decision = decide(hand.asNumber());

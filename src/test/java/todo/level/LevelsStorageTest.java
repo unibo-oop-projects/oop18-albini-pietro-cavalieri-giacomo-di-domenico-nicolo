@@ -64,12 +64,8 @@ public class LevelsStorageTest {
         assertEquals(getFirstLevel(), getStorageInstance().getLevel(LEVEL_NAME));
     }
 
-    @Test
+    @Test(expected = NoSuchElementException.class)
     public void testExceptions() {
-        try {
-            getStorageInstance().getLevel("Tester");
-            fail();
-        } catch (final NoSuchElementException e) {
-        }
+        getStorageInstance().getLevel("Tester");
     }
 }

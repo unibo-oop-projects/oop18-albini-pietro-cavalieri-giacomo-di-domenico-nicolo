@@ -59,7 +59,6 @@ public class LevelParserImpl implements LevelParser {
     private static final String GENERIC_SETTER = "set";
     private static final String ASCII_FORMAT = "ascii";
 
-    private Document document;
     private LevelBuilder builder;
     private Element level;
 
@@ -77,8 +76,8 @@ public class LevelParserImpl implements LevelParser {
     private void init(final InputStream pathfile) throws LevelParsingException {
         try {
             this.builder = new LevelBuilder();
-            this.document = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(pathfile);
-            this.level = this.document.getDocumentElement();
+            final Document document = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(pathfile);
+            this.level = document.getDocumentElement();
         } catch (final ParserConfigurationException e) {
             throw new LevelParsingException(
                     "A severe parser configuration error occurred for " + pathfile + " pathfile");
@@ -271,7 +270,7 @@ public class LevelParserImpl implements LevelParser {
                 found = Class.forName(pkg + "." + className);
                 break;
             } catch (final ClassNotFoundException e) {
-                // Exception handled later
+                // Thrown later
             }
         }
         if (found == null) {

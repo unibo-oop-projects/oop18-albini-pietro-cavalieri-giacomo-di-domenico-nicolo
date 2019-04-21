@@ -50,21 +50,17 @@ public class VmCodeImpl implements VmCode {
 
     @Override
     public MicroInstruction get(final int idx) {
-        if (idx >= 0 && idx < this.microcode.size()) {
-            return this.microcode.get(idx);
-        } else {
-            throw new IllegalArgumentException("invalid instruction index: " + idx);
-        }
+        Checks.require(idx >= 0 && idx < this.microcode.size(), IllegalArgumentException.class,
+                "invalid instruction index: " + idx);
+        return this.microcode.get(idx);
     }
 
     @Override
     public int getInstructionIndex(final Instruction instr) {
         final UniqueId id = Objects.requireNonNull(instr).getId();
-        if (this.instrToIdx.containsKey(id)) {
-            return this.instrToIdx.get(id);
-        } else {
-            throw new IllegalArgumentException("instruction not part of the code: " + id);
-        }
+        Checks.require(this.instrToIdx.containsKey(id), IllegalArgumentException.class,
+                "instruction not part of the code: " + id);
+        return this.instrToIdx.get(id);
     }
 
     @Override

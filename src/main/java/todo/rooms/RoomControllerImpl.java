@@ -38,7 +38,6 @@ public class RoomControllerImpl implements RoomController {
         this.taskManager = new QueuedLoopableTaskManager();
         this.execution = Optional.empty();
         this.eventListener = new RoomEventListenerImpl(this, levelController.getEventManager());
-        // TODO: move to UIConstants
         this.animationsSpeed = new AnimationsSpeedImpl(UIConstants.ANIMATIONS_BASE_SECONDS,
                 UIConstants.ANIMATIONS_INCREMENTS, UIConstants.ANIMATIONS_MIN_INCREMENTS,
                 UIConstants.ANIMATIONS_MAX_INCREMENTS);
@@ -276,7 +275,7 @@ public class RoomControllerImpl implements RoomController {
         }
     }
 
-    private static enum PlayState {
+    private enum PlayState {
         FULLY, STEP, NONE;
     }
 }

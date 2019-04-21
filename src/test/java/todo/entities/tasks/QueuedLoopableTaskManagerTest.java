@@ -7,11 +7,11 @@ import java.util.stream.IntStream;
 import org.junit.Test;
 
 public class QueuedLoopableTaskManagerTest extends BaseLoopableTaskManagerTest<SequentialLoopableTaskManager> {
-    private static int INITIAL_SWITCH_TASK_ID = 0;
-    private static int NEXT_SWITCH_TASK_ID = 1;
-    private static int ABORT_TASK_ID = 0;
-    private static int TASKS = 2;
-    private static int TICKS_PER_TASK = 4;
+    private static final int INITIAL_SWITCH_TASK_ID = 0;
+    private static final int NEXT_SWITCH_TASK_ID = 1;
+    private static final int ABORT_TASK_ID = 0;
+    private static final int TASKS = 2;
+    private static final int TICKS_PER_TASK = 4;
 
     public QueuedLoopableTaskManagerTest() {
         super(new QueuedLoopableTaskManager(), TASKS, TICKS_PER_TASK);
@@ -46,8 +46,7 @@ public class QueuedLoopableTaskManagerTest extends BaseLoopableTaskManagerTest<S
         // Add all the tasks to the manager
         super.addAllTasksToManager();
         // Initialize all
-        IntStream.range(0, super.getGeneratedTasksList().size())
-                 .forEach(i -> appendWithID(result, i, "I"));
+        IntStream.range(0, super.getGeneratedTasksList().size()).forEach(i -> appendWithID(result, i, "I"));
         // Simulate half the ticks, then abort the current task
         for (int i = 0; i < TICKS_PER_TASK / 2; i++) {
             super.getManager().tick(1 / 60f);
@@ -86,8 +85,7 @@ public class QueuedLoopableTaskManagerTest extends BaseLoopableTaskManagerTest<S
     public String getExpectedMultipleTasksOutput(final int tasksCount, final int loops) {
         final StringBuilder result = new StringBuilder();
         // Initialize all
-        IntStream.range(0, tasksCount)
-                 .forEach(i -> appendWithID(result, i, "I"));
+        IntStream.range(0, tasksCount).forEach(i -> appendWithID(result, i, "I"));
         for (int i = 0; i < tasksCount; i++) {
             // Tick
             for (int j = 0; j < loops; j++) {

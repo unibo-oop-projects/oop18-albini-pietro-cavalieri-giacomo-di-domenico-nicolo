@@ -5,13 +5,13 @@ import java.util.Objects;
 import todo.entities.BaseEntity;
 import todo.entities.EntityVisitor;
 import todo.entities.level.builders.ValueBoxBuilder;
+import todo.utils.Checks;
 import todo.vm.Value;
 
 /**
  * This class is an implementation of the {@link ValueBox} interface.
  */
 public final class ValueBoxImpl extends BaseEntity implements ValueBox {
-
     private Value value;
 
     private ValueBoxImpl(final Value value) {
@@ -47,22 +47,20 @@ public final class ValueBoxImpl extends BaseEntity implements ValueBox {
      */
     public static final class Builder extends BaseEntity.Builder<Builder, ValueBox>
             implements ValueBoxBuilder<Builder> {
-        private Value value;
+        private Value currentValue;
 
         @Override
         public Builder value(final Value value) {
-            this.value = Objects.requireNonNull(value);
+            this.currentValue = Objects.requireNonNull(value);
             return this;
         }
 
         @Override
         protected ValueBox callConstructor() {
-            if (this.value == null) {
-                throw new IllegalArgumentException("A value must be set");
-            } else if (!this.value.isPresent()) {
-                throw new IllegalArgumentException("The value must not be empty");
-            }
-            return new ValueBoxImpl(this.value);
+            Checks.require(this.currentValue != null, IllegalArgumentException.class, "A value must be set");
+            Checks.require(this.currentValue.isPresent(), IllegalArgumentException.class,
+                    "The value must not be empty");
+            return new ValueBoxImpl(this.currentValue);
         }
     }
 }

@@ -20,7 +20,7 @@ public enum AspectRatio {
     private final ResolutionManifest manifest;
     private final Textures textures;
 
-    private AspectRatio(final String aspectRatioDirectory) {
+    AspectRatio(final String aspectRatioDirectory) {
         this.manifest = new ResolutionManifestImpl(aspectRatioDirectory);
         this.textures = new TexturesImpl(aspectRatioDirectory, this.manifest);
     }

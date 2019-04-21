@@ -36,7 +36,7 @@ public class ExecutionControllerImpl implements ExecutionController {
         try {
             this.correctVm.execute();
         } catch (final VmRuntimeException e) {
-            throw new IllegalStateException("There is a bug in the level " + referenceLevel.getTitle());
+            throw new IllegalStateException("There is a bug in the level " + referenceLevel.getTitle(), e);
         }
         this.stopped = false;
         // An empty program can't generate the correct output, so let's send the event
@@ -59,7 +59,9 @@ public class ExecutionControllerImpl implements ExecutionController {
         }
         // As soon as a step is performed the controller checks whether the output is
         // correct or not
-        if (!checkOutput()) {
+        if (!isOutputCorrect(this.correctVm.getOutput(), this.userVm.getOutput())) {
+            this.levelController.getEventManager().dispatch(new WrongOutputEvent());
+            stop();
             return resultingAction;
         }
         // If the vm has finished the execution, the controller checks the program with
@@ -70,19 +72,12 @@ public class ExecutionControllerImpl implements ExecutionController {
         return resultingAction;
     }
 
-    private final boolean checkOutput() {
-        final List<Value> correctOutput = this.correctVm.getOutput();
-        final List<Value> userOutput = this.userVm.getOutput();
-        if (userOutput.size() > correctOutput.size()
-                || !correctOutput.subList(0, userOutput.size()).equals(userOutput)) {
-            this.levelController.getEventManager().dispatch(new WrongOutputEvent());
-            stop();
-            return false;
-        }
-        return true;
+    private final boolean isOutputCorrect(final List<Value> correctOutput, final List<Value> userOutput) {
+        return !(userOutput.size() > correctOutput.size()
+                || !correctOutput.subList(0, userOutput.size()).equals(userOutput));
     }
 
-    private final void checkProgram() {
+    private void checkProgram() {
         // If the program has ended but the outputs have different sizes the program
         // must be wrong
         if (this.correctVm.getOutput().size() != this.userVm.getOutput().size()) {
@@ -100,16 +95,23 @@ public class ExecutionControllerImpl implements ExecutionController {
             final Vm correctVm = new VmImpl(this.referenceLevel.getSolution(), input,
                     this.levelController.getLevelMemoryAddresses());
             try {
-                this.userVm.execute();
-                this.correctVm.execute();
+                correctVm.execute();
             } catch (final VmRuntimeException e) {
-                // At this point the user program is not supposed to throw any exception so they
-                // are not handled
+                // At this point the level VM should not throw any exception
             }
-            if (!userVm.getOutput().equals(correctVm.getOutput())) {
-                this.levelController.getEventManager().dispatch(new PathologicalInputEvent(input));
-                stop();
-                return;
+            while (!userVm.hasFinished()) {
+                try {
+                    userVm.step();
+                } catch (final VmRuntimeException e) {
+                    this.levelController.getEventManager().dispatch(new PathologicalInputEvent(input));
+                    stop();
+                    return;
+                }
+                if (!isOutputCorrect(correctVm.getOutput(), userVm.getOutput())) {
+                    this.levelController.getEventManager().dispatch(new PathologicalInputEvent(input));
+                    stop();
+                    return;
+                }
             }
         }
         // Now checks whether the user reached the optimization goals

@@ -14,18 +14,18 @@ public class TestValue {
 
     @Test
     public void testOrThrowWithMissingValue() {
-        final RuntimeException e1 = getCatchedException(() -> {
+        final RuntimeException e1 = getCaughtException(() -> {
             Value.empty().orThrow(RuntimeException.class);
         });
         assertEquals(null, e1.getMessage());
 
-        final RuntimeException e2 = getCatchedException(() -> {
+        final RuntimeException e2 = getCaughtException(() -> {
             Value.empty().orThrow(RuntimeException.class, "custom message");
         });
         assertEquals("custom message", e2.getMessage());
     }
 
-    private RuntimeException getCatchedException(final Runnable test) {
+    private RuntimeException getCaughtException(final Runnable test) {
         try {
             test.run();
         } catch (final RuntimeException e) {

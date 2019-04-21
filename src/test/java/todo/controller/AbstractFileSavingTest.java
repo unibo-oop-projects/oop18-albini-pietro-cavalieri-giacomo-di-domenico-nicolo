@@ -1,7 +1,8 @@
 package todo.controller;
 
-import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -30,15 +31,13 @@ public abstract class AbstractFileSavingTest {
     }
 
     @Before
-    public final void prepareTest() {
+    public final void prepareTest() throws IOException {
         this.backupProgram = SaveManager.loadProgram(this.levelController, new DummyClipboard());
-        new File(this.savingFile).delete();
+        Files.deleteIfExists(Paths.get(this.savingFile));
         onBefore();
     }
 
-    protected void onBefore() {
-
-    }
+    protected abstract void onBefore();
 
     @After
     public final void restoreProgram() {
@@ -46,9 +45,7 @@ public abstract class AbstractFileSavingTest {
         onAfter();
     }
 
-    protected void onAfter() {
-
-    }
+    protected abstract void onAfter();
 
     protected Program createSimpleProgram(final List<Instruction> instructionList) {
         return new ProgramImpl(instructionList,

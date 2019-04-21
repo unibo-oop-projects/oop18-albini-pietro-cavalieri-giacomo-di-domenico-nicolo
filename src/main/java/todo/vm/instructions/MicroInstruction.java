@@ -19,5 +19,5 @@ public interface MicroInstruction {
      * @param state the mutable state of the VM
      * @return the executed action
      */
-    public Action execute(VmState state, VmCode code) throws VmRuntimeException;
+    Action execute(VmState state, VmCode code) throws VmRuntimeException;
 }

@@ -13,24 +13,21 @@ import com.badlogic.gdx.utils.viewport.Viewport;
 import todo.utils.Checks;
 
 public class ResolutionManagerImpl implements ResolutionManager {
-
     private static final float EPSILON = 0.1f;
-    private static ResolutionManager INSTANCE = null;
-
-    public static ResolutionManager getInstance() {
-        if (INSTANCE == null) {
-            INSTANCE = new ResolutionManagerImpl();
-        }
-        return INSTANCE;
-    }
-
+    private static ResolutionManager instance;
     private State state;
     private AspectRatio currentAspectRatio;
     private final List<Float> aspectRatios;
     private final List<DisplayMode> modes;
 
+    public static ResolutionManager getInstance() {
+        if (instance == null) {
+            instance = new ResolutionManagerImpl();
+        }
+        return instance;
+    }
+
     private ResolutionManagerImpl() {
-        // TODO read config from file?
         this.state = new State();
         this.aspectRatios = Arrays.asList(AspectRatio.values())
                                   .stream()

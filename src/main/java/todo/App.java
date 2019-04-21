@@ -5,7 +5,10 @@ import java.io.IOException;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Application;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3ApplicationConfiguration;
 
-public class App {
+public final class App {
+    private App() {
+    }
+
     public static void main(final String[] args) throws IOException {
         createApplication();
     }
@@ -19,6 +22,7 @@ public class App {
         configuration.setTitle("//TODO");
         configuration.setResizable(false);
         configuration.setFullscreenMode(Lwjgl3ApplicationConfiguration.getDisplayMode());
+        configuration.setWindowIcon("assets/icon.png");
         return configuration;
     }
 }

@@ -45,76 +45,77 @@ public class Tokenizer implements Iterator<Token<?>> {
             this.cursor++;
 
             switch (this.state) {
-            case NONE:
-                this.buffer.setLength(0); // Clear the StringBuilder
-                if (isWhitespace(current)) {
-                    // Ignore whitespace
-                } else if (current == '#') {
-                    // Ignore this char and switch state
-                    this.state = State.COMMENT;
-                } else if (current == '\n') {
-                    return new Symbol(SymbolKind.NEW_LINE, span);
-                } else if (current == ':') {
-                    return new Symbol(SymbolKind.COLON, span);
-                } else if (isDigit(current)) {
-                    this.startSpan = span;
-                    this.endSpan = span;
-                    this.buffer.append(current);
-                    this.state = State.NUMBER;
-                } else if (isAlpha(current)) {
-                    this.startSpan = span;
-                    this.endSpan = span;
-                    this.buffer.append(current);
-                    this.state = State.KEYWORD;
-                } else {
-                    throw new ParserException(this.input, "unexpected char during tokenization: " + current).withSpan(span);
-                }
-                break;
-            case COMMENT:
-                // When a comment is being processed ignore all the chars until a newline is
-                // encountered
-                if (current == '\n') {
-                    this.state = State.NONE;
-                    this.cursor--;
-                }
-                break;
-            case NUMBER:
-                if (isDigit(current)) {
-                    this.buffer.append(current);
-                    this.endSpan = span;
-                } else if (isAlpha(current)) {
-                    // If the number turns out to be a keyword switch to the proper state
-                    this.buffer.append(current);
-                    this.endSpan = span;
-                    this.state = State.KEYWORD;
-                } else {
-                    this.state = State.NONE;
-                    this.cursor--;
-                    return finalizeNumber();
-                }
-                break;
-            case KEYWORD:
-                if (isAlpha(current)) {
-                    this.buffer.append(current);
-                    this.endSpan = span;
-                } else {
-                    this.state = State.NONE;
-                    this.cursor--;
-                    return finalizeKeyword();
-                }
+                case NONE:
+                    this.buffer.setLength(0); // Clear the StringBuilder
+                    if (isWhitespace(current)) {
+                        // Ignore whitespace
+                    } else if (current == '#') {
+                        // Ignore this char and switch state
+                        this.state = State.COMMENT;
+                    } else if (current == '\n') {
+                        return new Symbol(SymbolKind.NEW_LINE, span);
+                    } else if (current == ':') {
+                        return new Symbol(SymbolKind.COLON, span);
+                    } else if (isDigit(current)) {
+                        this.startSpan = span;
+                        this.endSpan = span;
+                        this.buffer.append(current);
+                        this.state = State.NUMBER;
+                    } else if (isAlpha(current)) {
+                        this.startSpan = span;
+                        this.endSpan = span;
+                        this.buffer.append(current);
+                        this.state = State.KEYWORD;
+                    } else {
+                        throw new ParserException(this.input,
+                                "unexpected char during tokenization: " + current).withSpan(span);
+                    }
+                    break;
+                case COMMENT:
+                    // When a comment is being processed ignore all the chars until a newline is
+                    // encountered
+                    if (current == '\n') {
+                        this.state = State.NONE;
+                        this.cursor--;
+                    }
+                    break;
+                case NUMBER:
+                    if (isDigit(current)) {
+                        this.buffer.append(current);
+                        this.endSpan = span;
+                    } else if (isAlpha(current)) {
+                        // If the number turns out to be a keyword switch to the proper state
+                        this.buffer.append(current);
+                        this.endSpan = span;
+                        this.state = State.KEYWORD;
+                    } else {
+                        this.state = State.NONE;
+                        this.cursor--;
+                        return finalizeNumber();
+                    }
+                    break;
+                case KEYWORD:
+                    if (isAlpha(current)) {
+                        this.buffer.append(current);
+                        this.endSpan = span;
+                    } else {
+                        this.state = State.NONE;
+                        this.cursor--;
+                        return finalizeKeyword();
+                    }
             }
         }
         // The input is terminated now
         switch (this.state) {
-        case NUMBER:
-            this.state = State.NONE;
-            return finalizeNumber();
-        case KEYWORD:
-            this.state = State.NONE;
-            return finalizeKeyword();
-        default:
-            this.finished = true;
-            return new Symbol(SymbolKind.END_OF_INPUT, new Span(this.cursor, this.cursor));
+            case NUMBER:
+                this.state = State.NONE;
+                return finalizeNumber();
+            case KEYWORD:
+                this.state = State.NONE;
+                return finalizeKeyword();
+            default:
+                this.finished = true;
+                return new Symbol(SymbolKind.END_OF_INPUT, new Span(this.cursor, this.cursor));
         }
     }
 
@@ -144,10 +145,7 @@ public class Tokenizer implements Iterator<Token<?>> {
         return (chr >= 'A' && chr <= 'Z') || (chr >= 'a' && chr <= 'z') || isDigit(chr);
     }
 
-    private static enum State {
-        NONE,
-        COMMENT,
-        NUMBER,
-        KEYWORD;
+    private enum State {
+        NONE, COMMENT, NUMBER, KEYWORD;
     }
 }

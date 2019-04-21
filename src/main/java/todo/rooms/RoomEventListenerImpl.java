@@ -19,11 +19,11 @@ class RoomEventListenerImpl implements RoomEventListener {
     private final static String RED = "#CC0404";
     private final static String GREEN = "#157115";
     private final RoomController roomController;
-    private final List<Runnable> deferred;
+    private final List<Runnable> deferredRunnables;
 
     public RoomEventListenerImpl(final RoomController roomController, final EventManager manager) {
         this.roomController = roomController;
-        this.deferred = new ArrayList<>();
+        this.deferredRunnables = new ArrayList<>();
         manager.listen(WrongOutputEvent.class, deferred(this::handleWrongOutput));
         manager.listen(ExecutionErrorEvent.class, deferred(this::handleExecutionError));
         manager.listen(SuccessfulExecutionEvent.class, deferred(this::handleSuccessfulExecution));
@@ -33,10 +33,10 @@ class RoomEventListenerImpl implements RoomEventListener {
 
     @Override
     public void animationsCompleted() {
-        this.deferred.forEach(action -> {
+        this.deferredRunnables.forEach(action -> {
             action.run();
         });
-        this.deferred.clear();
+        this.deferredRunnables.clear();
     }
 
     private void handleWrongOutput(final WrongOutputEvent event) {
@@ -91,7 +91,7 @@ class RoomEventListenerImpl implements RoomEventListener {
     }
 
     private <T> Consumer<T> deferred(final Consumer<T> toDecorate) {
-        return arg -> this.deferred.add(() -> toDecorate.accept(arg));
+        return arg -> this.deferredRunnables.add(() -> toDecorate.accept(arg));
     }
 
     private String formatOptimizationGoal(final OptimizationGoal goal) {

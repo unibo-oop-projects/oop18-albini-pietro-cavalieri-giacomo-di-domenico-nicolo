@@ -20,7 +20,7 @@ public class LevelImpl implements Level {
     private final int number;
     private final int rows;
     private final int columns;
-    // reflection used because allowed instructions can't be instances, it would
+    // Reflection used because allowed instructions can't be instances, it would
     // cause problems for instructions with variables
     private final Set<Class<? extends Instruction>> allowedInstructions;
     private final List<Instruction> solution;
@@ -97,6 +97,11 @@ public class LevelImpl implements Level {
     }
 
     @Override
+    public int hashCode() {
+        return this.title.hashCode();
+    }
+
+    @Override
     public String toString() {
         return "Level: " + this.title;
     }
@@ -111,9 +116,9 @@ public class LevelImpl implements Level {
         private final List<Optional<Value>> addressesValues;
         private InputGenerator inputGenerator;
         private String description;
-        private boolean rowsSet = false;
-        private boolean columnsSet = false;
-        private boolean alreadyBuilt = false;
+        private boolean rowsSet;
+        private boolean columnsSet;
+        private boolean alreadyBuilt;
 
         public LevelBuilder() {
             this.allowedInstructions = new HashSet<>();

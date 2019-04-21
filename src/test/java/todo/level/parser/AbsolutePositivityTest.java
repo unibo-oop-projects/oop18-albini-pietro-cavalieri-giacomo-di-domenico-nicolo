@@ -26,18 +26,17 @@ import todo.vm.instructions.Sub;
 public class AbsolutePositivityTest extends BaseParserTest {
     private static final String FILE_PATH = "assets/levels/AbsolutePositivity.xml";
 
-    private JumpInstruction goToInput;
-    private JumpInstruction ifPositive;
-    private JumpInstruction ifNegative;
-
     @Before
     public void init() {
-        this.goToInput = new Jump();
-        this.ifPositive = new Jump();
-        this.ifNegative = new JumpNegative();
+
         final RandomIntegersGenerator generator = new RandomIntegersGenerator(
                 Stream.generate(Value::empty).limit(10).collect(Collectors.toList()));
         generator.setMax(10).setMin(-10);
+
+        final JumpInstruction goToInput = new Jump();
+        final JumpInstruction ifPositive = new Jump();
+        final JumpInstruction ifNegative = new JumpNegative();
+
         super.builtLevel = new LevelImpl.LevelBuilder().setTitle("Absolute Positivity")
                                                        .setDescription(
                                                                "Send each thing from INPUT to OUTPUT. BUT, if a number is negative, first remove its negative sign.")
@@ -54,17 +53,17 @@ public class AbsolutePositivityTest extends BaseParserTest {
                                                        .addAllowedInstruction(JumpZero.class)
                                                        .addAllowedInstruction(JumpNegative.class)
                                                        .addAllowedInstruction(new Jump().getTarget().getClass())
-                                                       .addToSolution(this.goToInput)
-                                                       .addToSolution(this.ifNegative.getTarget())
+                                                       .addToSolution(goToInput)
+                                                       .addToSolution(ifNegative.getTarget())
                                                        .addToSolution(new CopyTo(0))
                                                        .addToSolution(new Sub(0))
                                                        .addToSolution(new Sub(0))
-                                                       .addToSolution(this.ifPositive.getTarget())
+                                                       .addToSolution(ifPositive.getTarget())
                                                        .addToSolution(new Output())
-                                                       .addToSolution(this.goToInput.getTarget())
+                                                       .addToSolution(goToInput.getTarget())
                                                        .addToSolution(new Input())
-                                                       .addToSolution(this.ifNegative)
-                                                       .addToSolution(this.ifPositive)
+                                                       .addToSolution(ifNegative)
+                                                       .addToSolution(ifPositive)
                                                        .build();
     }
 

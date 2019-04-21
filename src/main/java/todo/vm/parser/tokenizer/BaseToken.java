@@ -22,4 +22,12 @@ public abstract class BaseToken<T> implements Token<T> {
     public Span getSpan() {
         return this.span;
     }
+
+    @Override
+    public abstract boolean equals(Object other);
+
+    @Override
+    public int hashCode() {
+        return this.content.hashCode();
+    }
 }

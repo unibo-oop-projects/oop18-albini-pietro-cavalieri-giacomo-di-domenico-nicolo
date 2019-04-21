@@ -146,20 +146,20 @@ public abstract class BaseEntity implements Entity {
      */
     public static abstract class Builder<S extends Builder<? extends S, E>, E extends Entity>
             implements EntityBuilder<S, E> {
-        private static Vector2 ONE = new Vector2(1, 1);
+        private static final Vector2 ONE = new Vector2(1, 1);
 
-        private Vector2 position = Vector2.Zero;
-        private boolean isPositionRelative = false;
-        private float rotation = 0f;
-        private boolean isRotationRelative = false;
-        private Vector2 scale = ONE;
-        private boolean isScaleRelative = false;
-        private Optional<Entity> parent = Optional.empty();
+        private Vector2 currentPosition = Vector2.Zero;
+        private boolean isPositionRelative;
+        private float currentRotation;
+        private boolean isRotationRelative;
+        private Vector2 currentScale = ONE;
+        private boolean isScaleRelative;
+        private Optional<Entity> currentParent = Optional.empty();
 
         @Override
         @SuppressWarnings(value = "unchecked")
         public final S position(final Vector2 position) {
-            this.position = position;
+            this.currentPosition = position;
             this.isPositionRelative = false;
             return (S) this;
         }
@@ -167,7 +167,7 @@ public abstract class BaseEntity implements Entity {
         @Override
         @SuppressWarnings(value = "unchecked")
         public final S rotation(final float radians) {
-            this.rotation = radians;
+            this.currentRotation = radians;
             this.isRotationRelative = false;
             return (S) this;
         }
@@ -175,7 +175,7 @@ public abstract class BaseEntity implements Entity {
         @Override
         @SuppressWarnings(value = "unchecked")
         public final S scale(final Vector2 scale) {
-            this.scale = scale;
+            this.currentScale = scale;
             this.isScaleRelative = false;
             return (S) this;
         }
@@ -183,7 +183,7 @@ public abstract class BaseEntity implements Entity {
         @Override
         @SuppressWarnings(value = "unchecked")
         public final S relativePosition(final Vector2 position) {
-            this.position = position;
+            this.currentPosition = position;
             this.isPositionRelative = true;
             return (S) this;
         }
@@ -191,7 +191,7 @@ public abstract class BaseEntity implements Entity {
         @Override
         @SuppressWarnings(value = "unchecked")
         public final S relativeRotation(final float radians) {
-            this.rotation = radians;
+            this.currentRotation = radians;
             this.isRotationRelative = true;
             return (S) this;
         }
@@ -199,7 +199,7 @@ public abstract class BaseEntity implements Entity {
         @Override
         @SuppressWarnings(value = "unchecked")
         public final S relativeScale(final Vector2 scale) {
-            this.scale = scale;
+            this.currentScale = scale;
             this.isScaleRelative = true;
             return (S) this;
         }
@@ -207,30 +207,30 @@ public abstract class BaseEntity implements Entity {
         @Override
         @SuppressWarnings(value = "unchecked")
         public final S parent(final Entity parent) {
-            this.parent = Optional.of(parent);
+            this.currentParent = Optional.of(parent);
             return (S) this;
         }
 
         @Override
         public E build() {
             E built = callConstructor();
-            if (this.parent.isPresent()) {
-                built.setParent(this.parent.get());
+            if (this.currentParent.isPresent()) {
+                built.setParent(this.currentParent.get());
             }
             if (this.isPositionRelative) {
-                built.setRelativePosition(this.position);
+                built.setRelativePosition(this.currentPosition);
             } else {
-                built.setPosition(this.position);
+                built.setPosition(this.currentPosition);
             }
             if (this.isRotationRelative) {
-                built.setRelativeRotation(this.rotation);
+                built.setRelativeRotation(this.currentRotation);
             } else {
-                built.setRotation(this.rotation);
+                built.setRotation(this.currentRotation);
             }
             if (this.isScaleRelative) {
-                built.setRelativeScale(this.scale);
+                built.setRelativeScale(this.currentScale);
             } else {
-                built.setScale(this.scale);
+                built.setScale(this.currentScale);
             }
             built = additionalBuild(built);
             return built;

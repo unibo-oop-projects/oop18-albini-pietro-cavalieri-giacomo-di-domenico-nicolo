@@ -20,4 +20,9 @@ public abstract class BaseInstruction implements Identifiable, PrintableInstruct
     // This is abstract to force subclasses to override it
     @Override
     public abstract boolean equals(Object other);
+
+    @Override
+    public int hashCode() {
+        return this.id.hashCode();
+    }
 }

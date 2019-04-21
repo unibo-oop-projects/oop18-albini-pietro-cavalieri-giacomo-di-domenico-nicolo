@@ -7,7 +7,7 @@ import java.util.Map;
  * passed to the game. It's supposed to be used by the game.
  */
 public class LauncherOptions {
-    static final String VAR_DEBUG = "TODO_DEBUG";
+    protected static final String VAR_DEBUG = "TODO_DEBUG";
     private final boolean debugModeEnabled;
 
     private LauncherOptions() {
