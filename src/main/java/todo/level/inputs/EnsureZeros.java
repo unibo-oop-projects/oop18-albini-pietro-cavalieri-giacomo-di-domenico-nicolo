@@ -18,7 +18,7 @@ public class EnsureZeros extends AbstractInputModifier {
     }
 
     @Override
-    public List<Value> modify(final List<Value> input, final Optional<Integer> minCount) {
+    protected List<Value> modify(final List<Value> input, final Optional<Integer> minCount) {
         Checks.require(minCount.isPresent(), IllegalArgumentException.class);
         input.sort(new ValueComparator());
         for (int i = 0; i < minCount.get(); i++) {
