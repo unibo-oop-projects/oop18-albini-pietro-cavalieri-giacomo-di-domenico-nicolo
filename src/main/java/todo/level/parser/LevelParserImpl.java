@@ -25,6 +25,7 @@ import todo.level.Level;
 import todo.level.LevelImpl.LevelBuilder;
 import todo.level.inputs.InputGenerator;
 import todo.level.inputs.InputModifier;
+import todo.level.inputs.RandomIntegersGenerator;
 import todo.vm.Value;
 import todo.vm.instructions.Instruction;
 import todo.vm.instructions.Jump;
@@ -54,7 +55,6 @@ public class LevelParserImpl implements LevelParser {
 
     private static final String ROWS_TAG = "rows";
     private static final String COLUMNS_TAG = "columns";
-    private static final String MAIN_TAG = "main";
 
     private static final String GENERIC_SETTER = "set";
     private static final String ASCII_FORMAT = "ascii";
@@ -125,21 +125,16 @@ public class LevelParserImpl implements LevelParser {
                             Optional.of(Integer.parseInt(element.getAttribute(COUNT_ATTRIBUTE))), INPUTS_PACKAGE);
                     modifier.setInitialValues(values);
                     modifier.update();
-                }
-            }
-        }
-        // Create the InputGenerator required, no problem for null is blocked later
-        InputGenerator generator = null;
-        for (int i = 0; i < generatorList.getLength(); i++) {
-            if (generatorList.item(i).getNodeType() == Node.ELEMENT_NODE) {
-                final Element generatorElement = (Element) generatorList.item(i);
-                if (generatorElement.getTagName().equals(MAIN_TAG)) {
-                    generator = getInstance(generatorElement.getAttribute(REF_ATTRIBUTE), InputGenerator.class,
+                } else {
+                    final InputModifier modifier = getInstance(element.getTagName(), InputModifier.class,
                             Optional.empty(), INPUTS_PACKAGE);
-                    generator.setInitialValues(values);
+                    modifier.setInitialValues(values);
+                    modifier.update();
                 }
             }
         }
+        // Create the InputGenerator
+        final InputGenerator generator = new RandomIntegersGenerator(values);
         // Set min and max for the Generator
         if (generatorNode.getNodeType() == Node.ELEMENT_NODE) {
             final Element inputElement = (Element) generatorList;

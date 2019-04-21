@@ -15,7 +15,18 @@ public interface InputGenerator {
     List<Value> getNewInput();
 
     /**
-     * @param values set the initial values for this generator
+     * Set the minimum {@link Value} to be generated
+     *
+     * @param min the minimum valid {@link Value}
+     * @return this allowing for fluent construction
      */
-    public void setInitialValues(List<Value> values);
+    InputGenerator setMin(int min);
+
+    /**
+     * Set the maximum {@link Value} to be generated
+     *
+     * @param max the maximum valid {@link Value}
+     * @return this allowing for fluent construction
+     */
+    InputGenerator setMax(int max);
 }

@@ -4,6 +4,12 @@ import java.util.Comparator;
 
 import todo.vm.Value;
 
+/**
+ * This comparator is used by the {@link InputModifier} to arrange the
+ * {@link Value} in their list for substitution. It places all the empty
+ * {@link Value} at the beginning of the list. It is not meant to be used for
+ * other purposes.
+ */
 public class ValueComparator implements Comparator<Value> {
 
     @Override
