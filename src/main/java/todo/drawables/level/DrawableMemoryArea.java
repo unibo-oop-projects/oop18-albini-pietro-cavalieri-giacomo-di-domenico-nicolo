@@ -1,27 +1,28 @@
 package todo.drawables.level;
 
-import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.NinePatch;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
-import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator.FreeTypeFontParameter;
 import com.badlogic.gdx.math.Vector2;
 
 import todo.drawables.BaseDrawable;
 import todo.drawables.screens.ResolutionManagerImpl;
 import todo.drawables.screens.ResolutionManifest;
 import todo.entities.level.MemoryArea;
+import todo.utils.UIConstants;
 
 /**
  * This class represents a drawable memory area.
  */
 public final class DrawableMemoryArea extends BaseDrawable<MemoryArea> {
     private static final int PATCH_SIZE = 128;
-    private static final float TEXT_X_OFFSET = 8f;
-    private static final float TEXT_Y_OFFSET = 8f;
+    private static final float TEXT_X_DISTANCE_RATIO = 0.125f;
+    private static final float TEXT_Y_DISTANCE_RATIO = 0.125f;
+    private static final float TEXT_TO_TILE_RATIO = 0.25f;
 
+    private final float tileSize;
     private final Texture memoryAreaFillTexture;
     private final Texture memoryAreaBorderTexture;
     private final NinePatch memoryAreaBorderPatch;
@@ -37,6 +38,10 @@ public final class DrawableMemoryArea extends BaseDrawable<MemoryArea> {
         super(entity);
         final float scaleFactor = ResolutionManagerImpl.getInstance().getScaleFactor();
         this.resolutionManifest = ResolutionManagerImpl.getInstance().getCurrentAspectRatio().getManifest();
+        this.tileSize = ResolutionManagerImpl.getInstance()
+                                             .getCurrentAspectRatio()
+                                             .getManifest()
+                                             .getScaledFloorTileSize();
         // Load the textures
         this.memoryAreaFillTexture = new Texture("assets/rooms/memory-area-fill.png");
         this.memoryAreaBorderTexture = new Texture("assets/rooms/memory-area-border.png");
@@ -44,12 +49,8 @@ public final class DrawableMemoryArea extends BaseDrawable<MemoryArea> {
                 PATCH_SIZE);
         this.memoryAreaBorderPatch.scale(scaleFactor, scaleFactor);
         // Generate and load the font
-        final FreeTypeFontGenerator fontGenerator = new FreeTypeFontGenerator(
-                Gdx.files.internal("assets/fonts/arial.ttf"));
-        final FreeTypeFontParameter fontParams = new FreeTypeFontParameter();
-        fontParams.size = 16;
-        this.memoryCellFont = fontGenerator.generateFont(fontParams);
-        fontGenerator.dispose();
+        this.memoryCellFont = UIConstants.generateFont(UIConstants.ARIAL_FILE, Color.WHITE,
+                Math.round(this.tileSize * TEXT_TO_TILE_RATIO));
     }
 
     @Override
@@ -83,8 +84,9 @@ public final class DrawableMemoryArea extends BaseDrawable<MemoryArea> {
         for (int y = getEntity().getVerticalSlotsCount() - 1; y >= 0; y--) {
             for (int x = 0; x < getEntity().getHorizontalSlotsCount(); x++) {
                 final Vector2 textPos = pos.cpy()
-                                           .add(x * tileSize + TEXT_X_OFFSET,
-                                                   y * tileSize + TEXT_Y_OFFSET + this.memoryCellFont.getCapHeight());
+                                           .add(x * tileSize + TEXT_X_DISTANCE_RATIO * tileSize,
+                                                   y * tileSize + TEXT_Y_DISTANCE_RATIO * tileSize
+                                                           + this.memoryCellFont.getCapHeight());
                 this.memoryCellFont.draw(batch, Integer.toString(indexToDraw), textPos.x, textPos.y);
                 indexToDraw++;
             }
