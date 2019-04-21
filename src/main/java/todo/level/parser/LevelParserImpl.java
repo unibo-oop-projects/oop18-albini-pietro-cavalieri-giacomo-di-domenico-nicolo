@@ -119,11 +119,12 @@ public class LevelParserImpl implements LevelParser {
         for (int i = 0; i < generatorList.getLength(); i++) {
             if (generatorList.item(i).getNodeType() == Node.ELEMENT_NODE) {
                 final Element element = (Element) generatorList.item(i);
-                InputModifier modifier = getInstance(element.getTagName(), InputModifier.class, Optional.empty(),
-                        INPUTS_PACKAGE);
+                final InputModifier modifier;
                 if (element.hasAttribute(COUNT_ATTRIBUTE)) {
                     modifier = getInstance(element.getTagName(), InputModifier.class,
                             Optional.of(Integer.parseInt(element.getAttribute(COUNT_ATTRIBUTE))), INPUTS_PACKAGE);
+                } else {
+                    modifier = getInstance(element.getTagName(), InputModifier.class, Optional.empty(), INPUTS_PACKAGE);
                 }
                 modifier.setInitialValues(values);
                 modifier.update();
