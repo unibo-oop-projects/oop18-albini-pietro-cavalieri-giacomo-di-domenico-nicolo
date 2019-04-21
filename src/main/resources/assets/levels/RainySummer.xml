@@ -6,8 +6,9 @@
 		<!-- &#10; is the newline in XML -->
 		<description ref="For each two things in the INPUT add them together, and put the result in the OUTPUT.&#10;You got a new command! It ADDs the contents of a tile in the floor to whatever value you're currently holding."/>
 		<inputGenerator size="12" min="-10" max="10">
-			<main ref="RandomIntegersGenerator"/>
-			<EnsureZero minCount="1"/>
+			<EnsureZeros minCount="1"/>
+			<EnsureNegatives minCount="1"/>
+			<ShuffleInput/>
 		</inputGenerator>
 		<allowedInstructions>
 			<input/>

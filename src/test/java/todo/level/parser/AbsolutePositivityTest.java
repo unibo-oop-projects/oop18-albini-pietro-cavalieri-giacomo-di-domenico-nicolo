@@ -35,8 +35,8 @@ public class AbsolutePositivityTest extends BaseParserTest {
         this.goToInput = new Jump();
         this.ifPositive = new Jump();
         this.ifNegative = new JumpNegative();
-        final RandomIntegersGenerator generator = new RandomIntegersGenerator();
-        generator.setInitialValues(Stream.generate(Value::empty).limit(10).collect(Collectors.toList()));
+        final RandomIntegersGenerator generator = new RandomIntegersGenerator(
+                Stream.generate(Value::empty).limit(10).collect(Collectors.toList()));
         generator.setMax(10).setMin(-10);
         super.builtLevel = new LevelImpl.LevelBuilder().setTitle("Absolute Positivity")
                                                        .setDescription(

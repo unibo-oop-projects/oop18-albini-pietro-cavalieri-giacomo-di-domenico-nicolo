@@ -5,10 +5,9 @@
 		<memoryAddresses rows="2" columns="3"/>
 		<description ref="The INPUT is filled with zero terminated strings!&#10;Add together all the numbers in each string. When you reach the end of a string (marked by a ZERO), put your sum in the OUTPUT.&#10;Reset and repeat for each string."/>
 		<inputGenerator size="20" max="10" min="-10">
-			<main ref="RandomIntegersGenerator"/>
-			<EnsureZero minCount="5"/>
-			<EnsureNegative minCount="2"/>
-			<EnsureLastZero minCount = "1"/>
+			<EnsureZeros minCount="5"/>
+			<EnsureNegatives minCount="2"/>
+			<EnsureLastZeros minCount = "1"/>
 		</inputGenerator>
 		<allowedInstructions>
 			<input/>

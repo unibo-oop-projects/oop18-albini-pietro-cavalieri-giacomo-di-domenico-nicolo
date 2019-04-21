@@ -5,8 +5,8 @@
 		<memoryAddresses rows="1" columns="3"/>
 		<description ref="Grab the first TWO things from the INPUT and drop them into the OUTPUT in the reverse order.&#10;Repeat until the INBOX is empty. You have a new instruction!"/>
 		<inputGenerator size="8" min="0" max="10">
-			<main ref="RandomIntegersGenerator"/>
 			<EnsureChars minCount="3"/>
+			<ShuffleInput/>
 		</inputGenerator>
 		<allowedInstructions>
 			<input/>

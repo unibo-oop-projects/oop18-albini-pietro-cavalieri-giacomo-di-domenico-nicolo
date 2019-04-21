@@ -24,8 +24,8 @@ public class BusyMailRoomTest extends BaseParserTest {
     @Before
     public void init() {
         this.mainLoop = new Jump();
-        final RandomIntegersGenerator generator = new RandomIntegersGenerator();
-        generator.setInitialValues(Stream.generate(Value::empty).limit(12).collect(Collectors.toList()));
+        final RandomIntegersGenerator generator = new RandomIntegersGenerator(
+                Stream.generate(Value::empty).limit(12).collect(Collectors.toList()));
         generator.setMax(10).setMin(1);
         super.builtLevel = new LevelImpl.LevelBuilder().setTitle("Busy Mail Room")
                                                        .setDescription(

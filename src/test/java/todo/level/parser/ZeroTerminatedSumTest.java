@@ -11,9 +11,9 @@ import org.junit.Before;
 import org.junit.Test;
 
 import todo.level.LevelImpl;
-import todo.level.inputs.EnsureLastZero;
-import todo.level.inputs.EnsureNegative;
-import todo.level.inputs.EnsureZero;
+import todo.level.inputs.EnsureLastZeros;
+import todo.level.inputs.EnsureNegatives;
+import todo.level.inputs.EnsureZeros;
 import todo.level.inputs.RandomIntegersGenerator;
 import todo.vm.Value;
 import todo.vm.instructions.Add;
@@ -43,13 +43,12 @@ public class ZeroTerminatedSumTest extends BaseParserTest {
         this.inputZero = new JumpZero();
         this.terminateSum = new JumpZero();
         this.iterateSum = new Jump();
-        final RandomIntegersGenerator generator = new RandomIntegersGenerator();
         final List<Value> initialValues = Stream.generate(Value::empty).limit(20).collect(Collectors.toList());
-        generator.setInitialValues(initialValues);
+        new EnsureZeros(5).setInitialValues(initialValues).update();
+        new EnsureNegatives(2).setInitialValues(initialValues).update();
+        new EnsureLastZeros(1).setInitialValues(initialValues).update();
+        final RandomIntegersGenerator generator = new RandomIntegersGenerator(initialValues);
         generator.setMax(10).setMin(-10);
-        new EnsureZero(5).setInitialValues(initialValues).update();
-        new EnsureNegative(2).setInitialValues(initialValues).update();
-        new EnsureLastZero(1).setInitialValues(initialValues).update();
         super.builtLevel = new LevelImpl.LevelBuilder().setTitle("Zero Terminated Sum")
                                                        .setDescription(
                                                                "The INPUT is filled with zero terminated strings!\nAdd together all the numbers in each string. When you reach the end of a string (marked by a ZERO), put your sum in the OUTPUT.\nReset and repeat for each string.")

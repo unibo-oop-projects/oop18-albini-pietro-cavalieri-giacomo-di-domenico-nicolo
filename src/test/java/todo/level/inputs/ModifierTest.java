@@ -21,14 +21,14 @@ public class ModifierTest {
 
     @Test
     public void testEnsureZero() {
-        new EnsureZero(2).setInitialValues(this.initialValues).update();
+        new EnsureZeros(2).setInitialValues(this.initialValues).update();
         assertTrue(
                 this.initialValues.stream().filter(Value::isPresent).filter(val -> val.asNumber() == 0).count() == 2);
     }
 
     @Test
     public void testEnsureNegative() {
-        new EnsureNegative(2).setInitialValues(this.initialValues).update();
+        new EnsureNegatives(2).setInitialValues(this.initialValues).update();
         assertTrue(this.initialValues.stream().filter(Value::isPresent).filter(val -> val.asNumber() < 0).count() == 2);
     }
 
@@ -40,7 +40,7 @@ public class ModifierTest {
 
     @Test
     public void testEnsureLastZero() {
-        new EnsureLastZero(1).setInitialValues(this.initialValues).update();
+        new EnsureLastZeros(1).setInitialValues(this.initialValues).update();
         assertTrue(this.initialValues.get(this.initialValues.size() - 1).equals(Value.number(0)));
     }
 }
