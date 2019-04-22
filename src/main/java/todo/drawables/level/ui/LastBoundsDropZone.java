@@ -34,7 +34,7 @@ class LastBoundsDropZone extends BaseBoundsDropZone {
      */
     public LastBoundsDropZone(final RoomController roomController, final ProgramUI programUI, final Image image,
             final float width, final float height) {
-        super(roomController, programUI, image, width, height, () -> roomController.getInstructionsCount(),
-                () -> roomController.getInstructionsCount() - 1);
+        super(roomController, programUI, image, width, height, () -> roomController.getInstructions().size(),
+                () -> roomController.getInstructions().size() - 1);
     }
 }

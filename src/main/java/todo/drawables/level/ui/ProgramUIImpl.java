@@ -50,8 +50,8 @@ public class ProgramUIImpl implements ProgramUI {
                                                                       .getLevelMemoryAddresses()
                                                                       .size())
                                                  .collect(Collectors.toList());
-        this.programFactory = new ProgramInstructionActorFactoryImpl(instructionStyling, roomController, uiWidth / 2,
-                addressSpace, () -> this.labelsGenerator.next());
+        this.programFactory = new ProgramInstructionActorFactoryImpl(instructionStyling, roomController, this,
+                uiWidth / 2, addressSpace, () -> this.labelsGenerator.next());
         this.programActors = new ArrayList<>();
         this.commandActors = new ArrayList<>();
         // Make the skin for some trivial textures
@@ -118,7 +118,7 @@ public class ProgramUIImpl implements ProgramUI {
     public void refresh(final List<Instruction> instructions) {
         this.commandActors.forEach(
                 a -> a.getActor()
-                      .setTouchable(this.roomController.isUiLocked() ? Touchable.disabled : Touchable.enabled));
+                      .setTouchable(this.roomController.isPlaying() ? Touchable.disabled : Touchable.enabled));
         // Clear the actors
         this.programActors.clear();
         // Refresh the internal tables to keep track of the labels
@@ -134,7 +134,7 @@ public class ProgramUIImpl implements ProgramUI {
         this.programGroup.clear();
         this.programGroup.addActor(this.firstDropZone.getActor());
         this.programActors.forEach(a -> {
-            a.getActor().setTouchable(this.roomController.isUiLocked() ? Touchable.disabled : Touchable.enabled);
+            a.getActor().setTouchable(this.roomController.isPlaying() ? Touchable.disabled : Touchable.enabled);
             this.programGroup.addActor(a.getActor());
         });
         this.programGroup.addActor(this.lastDropZone.getActor());

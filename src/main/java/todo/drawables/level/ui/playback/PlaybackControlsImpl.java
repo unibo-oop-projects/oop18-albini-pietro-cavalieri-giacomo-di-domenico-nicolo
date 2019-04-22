@@ -9,7 +9,6 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.NinePatch;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
-import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.Button;
 import com.badlogic.gdx.scenes.scene2d.ui.Cell;
@@ -23,6 +22,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
 
 import todo.launcher.LauncherOptions;
 import todo.rooms.RoomController;
+import todo.screens.RoomScreen;
 import todo.utils.UIConstants;
 
 public class PlaybackControlsImpl implements PlaybackControls {
@@ -44,10 +44,10 @@ public class PlaybackControlsImpl implements PlaybackControls {
     private final Button slowButton;
     private final Button clearButton;
 
-    public PlaybackControlsImpl(final RoomController roomController, final Stage stage) {
+    public PlaybackControlsImpl(final RoomController roomController, final RoomScreen screen) {
         this.roomController = Objects.requireNonNull(roomController);
         this.table = new Table();
-        this.table.setBounds(0, 0, stage.getWidth() * 0.67f, stage.getHeight());
+        this.table.setBounds(0, 0, screen.getStage().getWidth() * 0.67f, screen.getStage().getHeight());
         // Create the skin
         this.skin = new Skin();
         this.skin.add("play", new Texture(Gdx.files.internal("assets/buttons/play.png")));
@@ -98,7 +98,7 @@ public class PlaybackControlsImpl implements PlaybackControls {
                 e -> roomController.onIncreaseSpeed());
         // Make the info button
         final Button infoButton = makeButton("info", UIConstants.BLUE_BUTTON_PATCH, SMALL_BUTTON_PAD,
-                e -> roomController.onInfo());
+                e -> screen.showLevelDescription());
         // Make the exit button
         final Button exitButton = makeButton("exit", UIConstants.BLUE_BUTTON_PATCH, SMALL_BUTTON_PAD,
                 e -> roomController.onExit());
@@ -116,7 +116,7 @@ public class PlaybackControlsImpl implements PlaybackControls {
         if (LauncherOptions.getInstance().isDebugModeEnabled()) {
             this.table.setDebug(true, true);
         }
-        stage.addActor(this.table);
+        screen.getStage().addActor(this.table);
     }
 
     @Override

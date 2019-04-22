@@ -14,14 +14,14 @@ class SimpleProgramInstructionActor extends BaseProgramInstructionActor {
     private final Instruction instruction;
 
     SimpleProgramInstructionActor(final Instruction instruction, final RoomController roomController,
-            final NinePatch image, final String text, final float width) {
-        super(instruction, roomController, image, UIConstants.ARIAL_FILE, text, width);
+            final ProgramUI programUI, final NinePatch image, final String text, final float width) {
+        super(instruction, roomController, programUI, image, UIConstants.ARIAL_FILE, text, width);
         this.instruction = instruction;
     }
 
     @Override
     public InstructionActor copy() {
-        return new SimpleProgramInstructionActor(this.instruction, super.getRoomController(), super.getImage(),
-                super.getText(), super.getWidth());
+        return new SimpleProgramInstructionActor(this.instruction, super.getRoomController(), super.getProgramUI(),
+                super.getImage(), super.getText(), super.getWidth());
     }
 }

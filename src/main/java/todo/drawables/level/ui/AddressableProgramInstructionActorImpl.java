@@ -37,8 +37,9 @@ class AddressableProgramInstructionActorImpl extends BaseProgramInstructionActor
 
     AddressableProgramInstructionActorImpl(final AddressableInstruction instruction,
             final Function<Integer, AddressableInstruction> instructionFunction, final RoomController roomController,
-            final NinePatch image, final String text, final float width, final List<Integer> addressSpace) {
-        super(instruction, roomController, image, UIConstants.ARIAL_FILE, text, width);
+            final ProgramUI programUI, final NinePatch image, final String text, final float width,
+            final List<Integer> addressSpace) {
+        super(instruction, roomController, programUI, image, UIConstants.ARIAL_FILE, text, width);
         this.instructionFunction = Objects.requireNonNull(instructionFunction);
         this.address = instruction.getMemoryAddress();
         this.addressSpace = Objects.requireNonNull(addressSpace);
@@ -56,8 +57,8 @@ class AddressableProgramInstructionActorImpl extends BaseProgramInstructionActor
     @Override
     public InstructionActor copy() {
         return new AddressableProgramInstructionActorImpl((AddressableInstruction) super.getInstruction(),
-                this.instructionFunction, super.getRoomController(), super.getImage(), super.getText(),
-                super.getWidth(), this.addressSpace);
+                this.instructionFunction, super.getRoomController(), super.getProgramUI(), super.getImage(),
+                super.getText(), super.getWidth(), this.addressSpace);
     }
 
     @Override
