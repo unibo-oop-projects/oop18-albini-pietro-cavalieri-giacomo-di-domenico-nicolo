@@ -11,8 +11,11 @@ import todo.drawables.level.ui.dialogs.DialogResponse;
 import todo.drawables.level.ui.dialogs.GameDialogImpl;
 import todo.drawables.level.ui.playback.PlaybackControls;
 import todo.entities.Entity;
+import todo.rooms.Room;
 
 public interface RoomScreen extends Screen {
+    Room getRoom();
+
     Stage getStage();
 
     ProgramUI getProgramUI();

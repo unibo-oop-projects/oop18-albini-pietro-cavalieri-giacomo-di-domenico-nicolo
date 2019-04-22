@@ -10,6 +10,7 @@ import todo.controller.Controller;
 import todo.drawables.screens.ResolutionManagerImpl;
 import todo.level.Level;
 import todo.rooms.RoomControllerImpl;
+import todo.screens.RoomScreenImpl;
 
 public class MenuObserverImpl implements MenuObserver {
     private final Controller gameController;
@@ -29,7 +30,7 @@ public class MenuObserverImpl implements MenuObserver {
     @Override
     public void openLevelScreen(final Level level) {
         this.game.setScreen(
-                new RoomControllerImpl(this.gameController.loadLevel(level.getTitle()), this).getRoomScreen());
+                new RoomScreenImpl(new RoomControllerImpl(this.gameController.loadLevel(level.getTitle()), this)));
     }
 
     @Override

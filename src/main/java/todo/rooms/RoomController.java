@@ -159,11 +159,4 @@ public interface RoomController {
      * @return the instructions in the program
      */
     List<Instruction> getInstructions();
-
-    /**
-     * When called (at each frame) it causes the update of its taskManager
-     *
-     * @param deltaTime
-     */
-    void onUpdate(float deltaTime);
 }

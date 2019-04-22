@@ -28,6 +28,7 @@ import todo.entities.tasks.common.Vector2InterpolateTask;
 import todo.rooms.Room;
 import todo.rooms.RoomController;
 import todo.rooms.RoomEventListener;
+import todo.screens.RoomScreen;
 import todo.vm.Action;
 import todo.vm.ActionKind;
 import todo.vm.Value;
@@ -40,26 +41,28 @@ public abstract class AbstractRoomTask implements LoopableTask {
     private Optional<LoopableTask> playerTask;
     protected final RoomEventListener roomEventListener;
     private final RoomController roomController;
+    private final RoomScreen roomScreen;
     private final Room room;
     private final Player player;
     private final float valueBoxSize;
     private final float playerWidth;
     private final Map<ActionKind, Consumer<Action>> animations;
 
-    public AbstractRoomTask(final RoomController roomController, final ExecutionController execution,
-            final RoomEventListener roomEventListener) {
+    public AbstractRoomTask(final RoomController roomController, final RoomScreen roomScreen,
+            final ExecutionController execution, final RoomEventListener roomEventListener) {
         this.playerTask = Optional.empty();
         this.executingTasks = new ArrayList<>();
         this.execution = Objects.requireNonNull(execution);
         this.roomEventListener = Objects.requireNonNull(roomEventListener);
         this.roomController = Objects.requireNonNull(roomController);
-        this.room = this.roomController.getRoom();
+        this.roomScreen = Objects.requireNonNull(roomScreen);
+        this.room = this.roomScreen.getRoom();
         this.player = this.room.getPlayer();
         this.valueBoxSize = ResolutionManagerImpl.getInstance()
                                                  .getCurrentAspectRatio()
                                                  .getManifest()
                                                  .getScaledValueBoxSize();
-        this.playerWidth = this.roomController.getRoomScreen().getDrawableOf(this.player).getWidth();
+        this.playerWidth = this.roomScreen.getDrawableOf(this.player).getWidth();
         // Define all the supported animations
         this.animations = new EnumMap<>(ActionKind.class);
         this.animations.put(ActionKind.DROP_MAIN_HAND, this::animateDropMainHand);
@@ -99,7 +102,7 @@ public abstract class AbstractRoomTask implements LoopableTask {
         interpolate(hand.getPosition(), this.player.getPosition().cpy().add(hand.getRelativePosition().x, 0),
                 hand::setPosition, this.roomController.getAnimationsSpeed().baseSpeed(), Interpolation.bounce);
         call(() -> {
-            this.roomController.getRoomScreen().removeEntity(hand);
+            this.roomScreen.removeEntity(hand);
             this.player.discardHand();
         });
     }
@@ -151,7 +154,7 @@ public abstract class AbstractRoomTask implements LoopableTask {
             final Optional<ValueBox> old = memoryArea.getValueBox(action.getMemoryAddress());
             final ValueBox copy = this.player.getHand().get().copy();
             memoryArea.setValueBox(action.getMemoryAddress(), registerEntity(copy));
-            old.ifPresent(box -> this.roomController.getRoomScreen().removeEntity(box));
+            old.ifPresent(box -> this.roomScreen.removeEntity(box));
         });
     }
 
@@ -164,7 +167,7 @@ public abstract class AbstractRoomTask implements LoopableTask {
             final ValueBox newBox = new ValueBoxImpl.Builder().value(newValue).build();
             final Optional<ValueBox> old = this.player.getHand();
             this.player.setHand(registerEntity(newBox.copy()));
-            old.ifPresent(box -> this.roomController.getRoomScreen().removeEntity(box));
+            old.ifPresent(box -> this.roomScreen.removeEntity(box));
             repositionHand();
         });
         interpolatePlayerHeight(this.valueBoxSize, this.player.getHeight());
@@ -244,7 +247,7 @@ public abstract class AbstractRoomTask implements LoopableTask {
     }
 
     private <T extends Entity> T registerEntity(final T entity) {
-        this.roomController.getRoomScreen().addEntities(entity);
+        this.roomScreen.addEntities(entity);
         return entity;
     }
 

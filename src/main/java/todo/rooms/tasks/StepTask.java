@@ -3,13 +3,14 @@ package todo.rooms.tasks;
 import todo.controller.ExecutionController;
 import todo.rooms.RoomController;
 import todo.rooms.RoomEventListener;
+import todo.screens.RoomScreen;
 
 public class StepTask extends AbstractRoomTask {
     private boolean hasStepped;
 
-    public StepTask(final RoomController roomController, final ExecutionController execution,
-            final RoomEventListener roomEventListener) {
-        super(roomController, execution, roomEventListener);
+    public StepTask(final RoomController roomController, final RoomScreen roomScreen,
+            final ExecutionController execution, final RoomEventListener roomEventListener) {
+        super(roomController, roomScreen, execution, roomEventListener);
         this.hasStepped = false;
     }
 

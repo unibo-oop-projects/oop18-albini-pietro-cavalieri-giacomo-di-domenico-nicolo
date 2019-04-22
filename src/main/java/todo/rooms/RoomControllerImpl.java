@@ -197,11 +197,6 @@ public class RoomControllerImpl implements RoomController {
         return this.levelController.getProgram().getInstructions();
     }
 
-    @Override
-    public void onUpdate(final float deltaTime) {
-        this.taskManager.tick(deltaTime);
-    }
-
     private void startExecution() {
         if (!this.execution.isPresent() || this.execution.get().hasFinished()) {
             this.execution = Optional.of(this.levelController.start());

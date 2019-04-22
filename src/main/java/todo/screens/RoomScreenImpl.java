@@ -136,6 +136,11 @@ public final class RoomScreenImpl implements RoomScreen {
     }
 
     @Override
+    public Room getRoom() {
+        return this.room;
+    }
+
+    @Override
     public Stage getStage() {
         return this.stage;
     }
