@@ -10,7 +10,7 @@ import todo.vm.Value;
  * {@link Value} at the beginning of the list. It is not meant to be used for
  * other purposes.
  */
-public class ValueComparator implements Comparator<Value> {
+public class EmptyValueComparator implements Comparator<Value> {
 
     @Override
     public int compare(final Value o1, final Value o2) {

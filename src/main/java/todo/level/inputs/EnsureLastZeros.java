@@ -7,9 +7,7 @@ import todo.utils.Checks;
 import todo.vm.Value;
 
 /**
- * IMPORTANT! You must always call this {@link InputModifier} after
- * {@link ShuffleInput}, otherwise it would be useless. This modifier adds zeros
- * at the end of the input.
+ * This modifier adds zeros at the end of the input.
  */
 public class EnsureLastZeros extends AbstractInputModifier {
 
