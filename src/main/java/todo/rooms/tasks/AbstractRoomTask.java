@@ -26,6 +26,7 @@ import todo.entities.tasks.LoopableTaskManager;
 import todo.entities.tasks.common.FloatInterpolateTask;
 import todo.entities.tasks.common.RunAfterTask;
 import todo.entities.tasks.common.Vector2InterpolateTask;
+import todo.rooms.AnimationsSpeed;
 import todo.rooms.Room;
 import todo.rooms.RoomEventListener;
 import todo.screens.RoomScreen;
@@ -41,6 +42,7 @@ public abstract class AbstractRoomTask implements LoopableTask {
     private Optional<LoopableTask> playerTask;
     protected final RoomEventListener roomEventListener;
     private final RoomController roomController;
+    private final AnimationsSpeed animationsSpeed;
     private final RoomScreen roomScreen;
     private final Room room;
     private final Player player;
@@ -49,13 +51,15 @@ public abstract class AbstractRoomTask implements LoopableTask {
     private final Map<ActionKind, Consumer<Action>> animations;
 
     public AbstractRoomTask(final RoomController roomController, final RoomScreen roomScreen,
-            final ExecutionController execution, final RoomEventListener roomEventListener) {
+            final AnimationsSpeed animationsSpeed, final ExecutionController execution,
+            final RoomEventListener roomEventListener) {
         this.playerTask = Optional.empty();
         this.executingTasks = new ArrayList<>();
         this.execution = Objects.requireNonNull(execution);
         this.roomEventListener = Objects.requireNonNull(roomEventListener);
         this.roomController = Objects.requireNonNull(roomController);
         this.roomScreen = Objects.requireNonNull(roomScreen);
+        this.animationsSpeed = Objects.requireNonNull(animationsSpeed);
         this.room = this.roomScreen.getRoom();
         this.player = this.room.getPlayer();
         this.valueBoxSize = ResolutionManagerImpl.getInstance()
@@ -100,7 +104,7 @@ public abstract class AbstractRoomTask implements LoopableTask {
     private void animateDropMainHand(final Action action) {
         final ValueBox hand = this.player.getHand().get();
         interpolate(hand.getPosition(), this.player.getPosition().cpy().add(hand.getRelativePosition().x, 0),
-                hand::setPosition, this.roomController.getAnimationsSpeed().baseSpeed(), Interpolation.bounce);
+                hand::setPosition, this.animationsSpeed.baseSpeed(), Interpolation.bounce);
         call(() -> {
             this.roomScreen.removeEntity(hand);
             this.player.discardHand();
@@ -203,14 +207,13 @@ public abstract class AbstractRoomTask implements LoopableTask {
         }
         pushFinishedTask();
         this.playerTask = Optional.of(new Vector2InterpolateTask(start, end, updatePosition,
-                this.roomController.getAnimationsSpeed().baseSpeed() * speedMultiplier, interpolation));
+                this.animationsSpeed.baseSpeed() * speedMultiplier, interpolation));
     }
 
     private void interpolatePlayerHeight(final float start, final float end) {
         pushFinishedTask();
         this.playerTask = Optional.of(new FloatInterpolateTask(start, end, anchorHand(this.player::setHeight),
-                this.roomController.getAnimationsSpeed().baseSpeed() * HEIGHT_MOVEMENT_DURATION_MULTIPLIER,
-                Interpolation.linear));
+                this.animationsSpeed.baseSpeed() * HEIGHT_MOVEMENT_DURATION_MULTIPLIER, Interpolation.linear));
     }
 
     private void interpolatePlayerDownUpAndCall(final Runnable runnable) {

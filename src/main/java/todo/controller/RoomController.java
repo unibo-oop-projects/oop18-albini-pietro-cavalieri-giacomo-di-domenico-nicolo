@@ -3,7 +3,6 @@ package todo.controller;
 import java.util.List;
 import java.util.Optional;
 
-import todo.rooms.AnimationsSpeed;
 import todo.vm.instructions.Instruction;
 
 /**
@@ -23,11 +22,6 @@ public interface RoomController {
      * @return the execution controller
      */
     Optional<ExecutionController> getExecutionController();
-
-    /**
-     * @return the speed of animations
-     */
-    AnimationsSpeed getAnimationsSpeed();
 
     /**
      * Called when the user wants to play the program.
@@ -84,31 +78,6 @@ public interface RoomController {
      *         been pressed)
      */
     boolean canStep();
-
-    /**
-     * Called when the user wants to exit the room and go back to the main menu.
-     */
-    void onExit();
-
-    /**
-     * Called when the user wants to speed up the simulation.
-     */
-    void onIncreaseSpeed();
-
-    /**
-     * @return true if the user can go faster
-     */
-    boolean canIncreaseSpeed();
-
-    /**
-     * Called when the user wants to slow down the simulation.
-     */
-    void onDecreaseSpeed();
-
-    /**
-     * @return true if the user can go slower
-     */
-    boolean canDecreaseSpeed();
 
     /**
      * Called when the user wants to clear the program.

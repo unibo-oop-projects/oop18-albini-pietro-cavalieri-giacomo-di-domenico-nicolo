@@ -15,6 +15,7 @@ import todo.events.ParsingErrorEvent;
 import todo.events.PathologicalInputEvent;
 import todo.events.SuccessfulExecutionEvent;
 import todo.events.WrongOutputEvent;
+import todo.menu.MenuObserver;
 import todo.screens.RoomScreen;
 import todo.vm.parser.ParserException;
 import todo.vm.parser.Span;
@@ -23,13 +24,15 @@ public class RoomEventListenerImpl implements RoomEventListener {
     private final static String RED = "#CC0404";
     private final static String GREEN = "#157115";
     private final RoomController roomController;
+    private final MenuObserver menuObserver;
     private final RoomScreen roomScreen;
     private final List<Runnable> deferredRunnables;
 
     public RoomEventListenerImpl(final RoomController roomController, final RoomScreen roomScreen,
-            final EventManager manager) {
+            final MenuObserver menuObserver, final EventManager manager) {
         this.roomController = Objects.requireNonNull(roomController);
         this.roomScreen = Objects.requireNonNull(roomScreen);
+        this.menuObserver = Objects.requireNonNull(menuObserver);
         this.deferredRunnables = new ArrayList<>();
         manager.listen(WrongOutputEvent.class, deferred(this::handleWrongOutput));
         manager.listen(ExecutionErrorEvent.class, deferred(this::handleExecutionError));
@@ -74,7 +77,7 @@ public class RoomEventListenerImpl implements RoomEventListener {
                 "Congratulations, your program works!\n\nOptional challenges:\n" + instructions + "\n" + steps, r -> {
                     this.roomController.onStop();
                     if (r == DialogResponse.GO_TO_MENU) {
-                        this.roomController.onExit();
+                        this.menuObserver.openMenuScreen();
                     }
                 }, GameDialogImpl.ButtonColor.GREEN, DialogResponse.OK, DialogResponse.GO_TO_MENU);
     }

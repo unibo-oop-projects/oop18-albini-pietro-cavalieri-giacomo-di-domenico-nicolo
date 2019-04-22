@@ -36,15 +36,20 @@ import todo.entities.tasks.QueuedLoopableTaskManager;
 import todo.events.EventManager;
 import todo.events.ExecutionStateChangedEvent;
 import todo.events.GameStateChangedEvent;
+import todo.menu.MenuObserver;
+import todo.rooms.AnimationsSpeed;
+import todo.rooms.AnimationsSpeedImpl;
 import todo.rooms.Room;
 import todo.rooms.RoomEventListener;
 import todo.rooms.RoomEventListenerImpl;
 import todo.rooms.RoomImpl;
 import todo.rooms.tasks.StepTask;
 import todo.rooms.tasks.VmTask;
+import todo.utils.UIConstants;
 
 public final class RoomScreenImpl implements RoomScreen {
     private final RoomController roomController;
+    private final AnimationsSpeed animationsSpeed;
     private final RoomEventListener eventListener;
     private final LoopableTaskManager taskManager;
     private final List<Entity> entities;
@@ -59,9 +64,9 @@ public final class RoomScreenImpl implements RoomScreen {
     private final DrawableFactory drawableFactory;
     private Room room;
 
-    public RoomScreenImpl(final RoomController roomController) {
+    public RoomScreenImpl(final RoomController roomController, final MenuObserver menuObserver) {
         this.roomController = Objects.requireNonNull(roomController);
-        this.eventListener = new RoomEventListenerImpl(roomController, this,
+        this.eventListener = new RoomEventListenerImpl(roomController, this, Objects.requireNonNull(menuObserver),
                 roomController.getLevelController().getEventManager());
         this.entities = new ArrayList<>();
         this.newEntities = new ArrayList<>();
@@ -69,11 +74,15 @@ public final class RoomScreenImpl implements RoomScreen {
         this.drawables = new TreeMap<>();
         this.entitiesToDrawables = new HashMap<>();
         this.taskManager = new QueuedLoopableTaskManager();
+        // Create the animations speed
+        this.animationsSpeed = new AnimationsSpeedImpl(UIConstants.ANIMATIONS_BASE_SECONDS,
+                UIConstants.ANIMATIONS_INCREMENTS, UIConstants.ANIMATIONS_MIN_INCREMENTS,
+                UIConstants.ANIMATIONS_MAX_INCREMENTS);
         // Create the UI
         this.stage = new Stage(ResolutionManagerImpl.getInstance().getCurrentViewport());
         Gdx.input.setInputProcessor(this.stage);
         this.programUI = new ProgramUIImpl(roomController, this.stage);
-        this.playbackControls = new PlaybackControlsImpl(roomController, this);
+        this.playbackControls = new PlaybackControlsImpl(roomController, this, menuObserver, this.animationsSpeed);
         // Make the sprite batch and the drawables factory
         this.batch = new SpriteBatch();
         this.drawableFactory = new DrawableFactoryImpl();
@@ -83,12 +92,12 @@ public final class RoomScreenImpl implements RoomScreen {
         eventManager.listen(ExecutionStateChangedEvent.class, e -> {
             switch (e) {
                 case PLAY:
-                    this.taskManager.add(new VmTask(roomController, this,
+                    this.taskManager.add(new VmTask(roomController, this, this.animationsSpeed,
                             this.roomController.getExecutionController().get(), this.eventListener));
                     this.eventListener.animationsCompleted();
                     break;
                 case STEP:
-                    this.taskManager.add(new StepTask(roomController, this,
+                    this.taskManager.add(new StepTask(roomController, this, this.animationsSpeed,
                             this.roomController.getExecutionController().get(), this.eventListener));
                     this.eventListener.animationsCompleted();
                     break;
@@ -243,15 +252,14 @@ public final class RoomScreenImpl implements RoomScreen {
                                                                           // type inference screws up
                                                                           .map(val -> Optional.ofNullable(val))
                                                                           .collect(Collectors.toList());
-        this.room = new RoomImpl.Builder(
-                this.roomController.getAnimationsSpeed()).initialInput(initialInput)
-                                                         .memoryArea(
-                                                                 this.roomController.getLevelController()
-                                                                                    .getLevelMemoryAreaWidth(),
-                                                                 this.roomController.getLevelController()
-                                                                                    .getLevelMemoryAreaHeight(),
-                                                                 initialMemory)
-                                                         .build();
+        this.room = new RoomImpl.Builder(this.animationsSpeed).initialInput(initialInput)
+                                                              .memoryArea(
+                                                                      this.roomController.getLevelController()
+                                                                                         .getLevelMemoryAreaWidth(),
+                                                                      this.roomController.getLevelController()
+                                                                                         .getLevelMemoryAreaHeight(),
+                                                                      initialMemory)
+                                                              .build();
         // Clear everything
         this.entities.clear();
         this.entitiesToDrawables.clear();

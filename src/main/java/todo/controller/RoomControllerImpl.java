@@ -7,28 +7,18 @@ import java.util.Optional;
 import todo.events.EventManager;
 import todo.events.ExecutionStateChangedEvent;
 import todo.events.GameStateChangedEvent;
-import todo.menu.MenuObserver;
-import todo.rooms.AnimationsSpeed;
-import todo.rooms.AnimationsSpeedImpl;
 import todo.utils.Checks;
-import todo.utils.UIConstants;
 import todo.vm.instructions.Instruction;
 
 public class RoomControllerImpl implements RoomController {
     private final LevelController levelController;
-    private final MenuObserver menuObserver;
-    private final AnimationsSpeed animationsSpeed;
     private final EventManager eventManager;
     private Optional<ExecutionController> execution;
     private PlayState playState;
 
-    public RoomControllerImpl(final LevelController levelController, final MenuObserver menuObserver) {
+    public RoomControllerImpl(final LevelController levelController) {
         this.levelController = Objects.requireNonNull(levelController);
-        this.menuObserver = Objects.requireNonNull(menuObserver);
         this.execution = Optional.empty();
-        this.animationsSpeed = new AnimationsSpeedImpl(UIConstants.ANIMATIONS_BASE_SECONDS,
-                UIConstants.ANIMATIONS_INCREMENTS, UIConstants.ANIMATIONS_MIN_INCREMENTS,
-                UIConstants.ANIMATIONS_MAX_INCREMENTS);
         this.playState = PlayState.NONE;
         this.eventManager = levelController.getEventManager();
     }
@@ -41,11 +31,6 @@ public class RoomControllerImpl implements RoomController {
     @Override
     public Optional<ExecutionController> getExecutionController() {
         return this.execution;
-    }
-
-    @Override
-    public AnimationsSpeed getAnimationsSpeed() {
-        return this.animationsSpeed;
     }
 
     @Override
@@ -121,31 +106,6 @@ public class RoomControllerImpl implements RoomController {
     public void replace(final Instruction oldInstruction, final Instruction newInstruction) {
         this.levelController.getProgram().replace(getPosition(oldInstruction), newInstruction);
         refreshScreen();
-    }
-
-    @Override
-    public void onExit() {
-        this.menuObserver.openMenuScreen();
-    }
-
-    @Override
-    public void onIncreaseSpeed() {
-        this.animationsSpeed.increase();
-    }
-
-    @Override
-    public boolean canIncreaseSpeed() {
-        return this.animationsSpeed.canIncrease();
-    }
-
-    @Override
-    public void onDecreaseSpeed() {
-        this.animationsSpeed.decrease();
-    }
-
-    @Override
-    public boolean canDecreaseSpeed() {
-        return this.animationsSpeed.canDecrease();
     }
 
     @Override
