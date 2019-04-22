@@ -7,9 +7,9 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Graphics.DisplayMode;
 
 import todo.controller.Controller;
+import todo.controller.RoomControllerImpl;
 import todo.drawables.screens.ResolutionManagerImpl;
 import todo.level.Level;
-import todo.rooms.RoomControllerImpl;
 import todo.screens.RoomScreenImpl;
 
 public class MenuObserverImpl implements MenuObserver {

@@ -17,6 +17,7 @@ import com.badlogic.gdx.graphics.GL30;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 
+import todo.controller.RoomController;
 import todo.drawables.Drawable;
 import todo.drawables.DrawableFactory;
 import todo.drawables.DrawableFactoryImpl;
@@ -30,14 +31,22 @@ import todo.drawables.screens.ResolutionManagerImpl;
 import todo.entities.Entity;
 import todo.entities.level.ValueBox;
 import todo.entities.level.ValueBoxImpl;
-import todo.events.ExecutionEndedEvent;
+import todo.entities.tasks.LoopableTaskManager;
+import todo.entities.tasks.QueuedLoopableTaskManager;
+import todo.events.EventManager;
+import todo.events.ExecutionStateChangedEvent;
 import todo.events.GameStateChangedEvent;
 import todo.rooms.Room;
-import todo.rooms.RoomController;
+import todo.rooms.RoomEventListener;
+import todo.rooms.RoomEventListenerImpl;
 import todo.rooms.RoomImpl;
+import todo.rooms.tasks.StepTask;
+import todo.rooms.tasks.VmTask;
 
 public final class RoomScreenImpl implements RoomScreen {
     private final RoomController roomController;
+    private final RoomEventListener eventListener;
+    private final LoopableTaskManager taskManager;
     private final List<Entity> entities;
     private final List<Entity> newEntities;
     private final List<Entity> entitiesToRemove;
@@ -52,11 +61,14 @@ public final class RoomScreenImpl implements RoomScreen {
 
     public RoomScreenImpl(final RoomController roomController) {
         this.roomController = Objects.requireNonNull(roomController);
+        this.eventListener = new RoomEventListenerImpl(roomController, this,
+                roomController.getLevelController().getEventManager());
         this.entities = new ArrayList<>();
         this.newEntities = new ArrayList<>();
         this.entitiesToRemove = new ArrayList<>();
         this.drawables = new TreeMap<>();
         this.entitiesToDrawables = new HashMap<>();
+        this.taskManager = new QueuedLoopableTaskManager();
         // Create the UI
         this.stage = new Stage(ResolutionManagerImpl.getInstance().getCurrentViewport());
         Gdx.input.setInputProcessor(this.stage);
@@ -65,12 +77,31 @@ public final class RoomScreenImpl implements RoomScreen {
         // Make the sprite batch and the drawables factory
         this.batch = new SpriteBatch();
         this.drawableFactory = new DrawableFactoryImpl();
-        this.roomController.getLevelController()
-                           .getEventManager()
-                           .listen(GameStateChangedEvent.class, this::refreshScreen);
-        this.roomController.getLevelController().getEventManager().listen(ExecutionEndedEvent.class, this::refreshRoom);
+        // Register the events
+        final EventManager eventManager = this.roomController.getLevelController().getEventManager();
+        eventManager.listen(GameStateChangedEvent.class, this::refreshScreen);
+        eventManager.listen(ExecutionStateChangedEvent.class, e -> {
+            switch (e) {
+                case PLAY:
+                    this.taskManager.add(new VmTask(roomController, this,
+                            this.roomController.getExecutionController().get(), this.eventListener));
+                    this.eventListener.animationsCompleted();
+                    break;
+                case STEP:
+                    this.taskManager.add(new StepTask(roomController, this,
+                            this.roomController.getExecutionController().get(), this.eventListener));
+                    this.eventListener.animationsCompleted();
+                    break;
+                case STOP:
+                    this.taskManager.removeAll();
+                    refreshRoom();
+                    break;
+                default:
+                    throw new IllegalArgumentException("Not every enum state is handled");
+            }
+        });
         // Run the handlers for initialization
-        refreshRoom(new ExecutionEndedEvent());
+        refreshRoom();
         refreshScreen(new GameStateChangedEvent());
     }
 
@@ -81,7 +112,8 @@ public final class RoomScreenImpl implements RoomScreen {
     @Override
     public void render(final float delta) {
         Gdx.gl.glClear(GL30.GL_COLOR_BUFFER_BIT);
-        this.roomController.onUpdate(delta);
+        this.taskManager.tick(delta);
+        this.playbackControls.refresh();
         updateEntitiesList();
         this.entities.forEach(e -> e.update(delta));
         this.batch.begin();
@@ -188,7 +220,7 @@ public final class RoomScreenImpl implements RoomScreen {
         this.playbackControls.refresh();
     }
 
-    private void refreshRoom(final ExecutionEndedEvent event) {
+    private void refreshRoom() {
         final List<ValueBox> initialInput = this.roomController.getLevelController()
                                                                .getCurrentInput()
                                                                .stream()

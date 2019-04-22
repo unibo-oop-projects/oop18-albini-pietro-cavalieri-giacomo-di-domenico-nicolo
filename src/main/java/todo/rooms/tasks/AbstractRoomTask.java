@@ -12,6 +12,7 @@ import com.badlogic.gdx.math.Interpolation;
 import com.badlogic.gdx.math.Vector2;
 
 import todo.controller.ExecutionController;
+import todo.controller.RoomController;
 import todo.drawables.screens.ResolutionManagerImpl;
 import todo.entities.Entity;
 import todo.entities.level.InputBelt;
@@ -26,7 +27,6 @@ import todo.entities.tasks.common.FloatInterpolateTask;
 import todo.entities.tasks.common.RunAfterTask;
 import todo.entities.tasks.common.Vector2InterpolateTask;
 import todo.rooms.Room;
-import todo.rooms.RoomController;
 import todo.rooms.RoomEventListener;
 import todo.screens.RoomScreen;
 import todo.vm.Action;

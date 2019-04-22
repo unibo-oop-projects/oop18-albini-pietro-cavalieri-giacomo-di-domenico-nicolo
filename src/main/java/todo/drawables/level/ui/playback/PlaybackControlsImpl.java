@@ -20,8 +20,8 @@ import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
 
+import todo.controller.RoomController;
 import todo.launcher.LauncherOptions;
-import todo.rooms.RoomController;
 import todo.screens.RoomScreen;
 import todo.utils.UIConstants;
 

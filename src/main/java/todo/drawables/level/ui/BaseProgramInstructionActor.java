@@ -9,7 +9,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.DragAndDrop.Payload;
 import com.badlogic.gdx.scenes.scene2d.utils.DragAndDrop.Source;
 import com.badlogic.gdx.scenes.scene2d.utils.DragAndDrop.Target;
 
-import todo.rooms.RoomController;
+import todo.controller.RoomController;
 import todo.vm.instructions.Instruction;
 
 /**

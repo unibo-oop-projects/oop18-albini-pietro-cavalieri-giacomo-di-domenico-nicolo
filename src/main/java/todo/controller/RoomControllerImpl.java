@@ -1,28 +1,22 @@
-package todo.rooms;
+package todo.controller;
 
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
-import todo.controller.ExecutionController;
-import todo.controller.LevelController;
-import todo.entities.tasks.LoopableTaskManager;
-import todo.entities.tasks.QueuedLoopableTaskManager;
 import todo.events.EventManager;
-import todo.events.ExecutionEndedEvent;
+import todo.events.ExecutionStateChangedEvent;
 import todo.events.GameStateChangedEvent;
 import todo.menu.MenuObserver;
-import todo.rooms.tasks.StepTask;
-import todo.rooms.tasks.VmTask;
+import todo.rooms.AnimationsSpeed;
+import todo.rooms.AnimationsSpeedImpl;
 import todo.utils.Checks;
 import todo.utils.UIConstants;
 import todo.vm.instructions.Instruction;
 
 public class RoomControllerImpl implements RoomController {
-    private final LoopableTaskManager taskManager;
     private final LevelController levelController;
     private final MenuObserver menuObserver;
-    private final RoomEventListener eventListener;
     private final AnimationsSpeed animationsSpeed;
     private final EventManager eventManager;
     private Optional<ExecutionController> execution;
@@ -31,9 +25,7 @@ public class RoomControllerImpl implements RoomController {
     public RoomControllerImpl(final LevelController levelController, final MenuObserver menuObserver) {
         this.levelController = Objects.requireNonNull(levelController);
         this.menuObserver = Objects.requireNonNull(menuObserver);
-        this.taskManager = new QueuedLoopableTaskManager();
         this.execution = Optional.empty();
-        this.eventListener = new RoomEventListenerImpl(this, levelController.getEventManager());
         this.animationsSpeed = new AnimationsSpeedImpl(UIConstants.ANIMATIONS_BASE_SECONDS,
                 UIConstants.ANIMATIONS_INCREMENTS, UIConstants.ANIMATIONS_MIN_INCREMENTS,
                 UIConstants.ANIMATIONS_MAX_INCREMENTS);
@@ -61,7 +53,7 @@ public class RoomControllerImpl implements RoomController {
         Checks.require(!isPlaying(), IllegalStateException.class, "The game is already playing.");
         startExecution();
         this.playState = PlayState.FULLY;
-        this.taskManager.add(new VmTask(this, this.execution.get(), this.eventListener));
+        this.eventManager.dispatch(ExecutionStateChangedEvent.PLAY);
         refreshScreen();
     }
 
@@ -70,7 +62,7 @@ public class RoomControllerImpl implements RoomController {
         Checks.require(canStep(), IllegalStateException.class, "The game can not be stepped.");
         startExecution();
         this.playState = PlayState.STEP;
-        this.taskManager.add(new StepTask(this, this.execution.get(), this.eventListener));
+        this.eventManager.dispatch(ExecutionStateChangedEvent.STEP);
         refreshScreen();
     }
 
@@ -80,7 +72,6 @@ public class RoomControllerImpl implements RoomController {
             this.execution.get().stop();
             this.playState = PlayState.NONE;
         }
-        this.taskManager.removeAll();
         refreshRoom();
         refreshScreen();
     }
@@ -200,7 +191,6 @@ public class RoomControllerImpl implements RoomController {
     private void startExecution() {
         if (!this.execution.isPresent() || this.execution.get().hasFinished()) {
             this.execution = Optional.of(this.levelController.start());
-            this.eventListener.animationsCompleted();
         }
     }
 
@@ -209,7 +199,7 @@ public class RoomControllerImpl implements RoomController {
     }
 
     private void refreshRoom() {
-        this.eventManager.dispatch(new ExecutionEndedEvent());
+        this.eventManager.dispatch(ExecutionStateChangedEvent.STOP);
     }
 
     private enum PlayState {

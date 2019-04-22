@@ -16,7 +16,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
 
-import todo.rooms.RoomController;
+import todo.controller.RoomController;
 import todo.utils.UIConstants;
 import todo.vm.instructions.AddressableInstruction;
 import todo.vm.instructions.Instruction;

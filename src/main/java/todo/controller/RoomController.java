@@ -1,10 +1,9 @@
-package todo.rooms;
+package todo.controller;
 
 import java.util.List;
 import java.util.Optional;
 
-import todo.controller.ExecutionController;
-import todo.controller.LevelController;
+import todo.rooms.AnimationsSpeed;
 import todo.vm.instructions.Instruction;
 
 /**

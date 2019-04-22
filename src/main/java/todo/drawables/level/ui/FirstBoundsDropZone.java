@@ -2,7 +2,7 @@ package todo.drawables.level.ui;
 
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 
-import todo.rooms.RoomController;
+import todo.controller.RoomController;
 import todo.utils.UIConstants;
 
 /**

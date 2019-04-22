@@ -6,6 +6,7 @@ import java.util.Objects;
 import java.util.function.Consumer;
 
 import todo.controller.OptimizationGoal;
+import todo.controller.RoomController;
 import todo.drawables.level.ui.dialogs.DialogResponse;
 import todo.drawables.level.ui.dialogs.GameDialogImpl;
 import todo.events.EventManager;
@@ -18,7 +19,7 @@ import todo.screens.RoomScreen;
 import todo.vm.parser.ParserException;
 import todo.vm.parser.Span;
 
-class RoomEventListenerImpl implements RoomEventListener {
+public class RoomEventListenerImpl implements RoomEventListener {
     private final static String RED = "#CC0404";
     private final static String GREEN = "#157115";
     private final RoomController roomController;

@@ -11,7 +11,7 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
-import todo.rooms.RoomController;
+import todo.controller.RoomController;
 import todo.utils.UniqueId;
 import todo.vm.instructions.Add;
 import todo.vm.instructions.AddressableInstruction;

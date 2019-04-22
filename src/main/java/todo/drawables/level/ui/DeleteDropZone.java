@@ -5,7 +5,7 @@ import java.util.Objects;
 import com.badlogic.gdx.scenes.scene2d.utils.DragAndDrop.Payload;
 import com.badlogic.gdx.scenes.scene2d.utils.DragAndDrop.Source;
 
-import todo.rooms.RoomController;
+import todo.controller.RoomController;
 
 /**
  * This internal use only class represents the delete drop zone, that goes on
