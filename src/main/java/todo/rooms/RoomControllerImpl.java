@@ -3,19 +3,17 @@ package todo.rooms;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 import todo.controller.ExecutionController;
 import todo.controller.LevelController;
-import todo.entities.level.ValueBox;
-import todo.entities.level.ValueBoxImpl;
 import todo.entities.tasks.LoopableTaskManager;
 import todo.entities.tasks.QueuedLoopableTaskManager;
+import todo.events.EventManager;
+import todo.events.ExecutionEndedEvent;
+import todo.events.GameStateChangedEvent;
 import todo.menu.MenuObserver;
 import todo.rooms.tasks.StepTask;
 import todo.rooms.tasks.VmTask;
-import todo.screens.RoomScreen;
-import todo.screens.RoomScreenImpl;
 import todo.utils.Checks;
 import todo.utils.UIConstants;
 import todo.vm.instructions.Instruction;
@@ -24,13 +22,11 @@ public class RoomControllerImpl implements RoomController {
     private final LoopableTaskManager taskManager;
     private final LevelController levelController;
     private final MenuObserver menuObserver;
-    private final RoomScreen roomScreen;
     private final RoomEventListener eventListener;
     private final AnimationsSpeed animationsSpeed;
-    private Room room;
+    private final EventManager eventManager;
     private Optional<ExecutionController> execution;
     private PlayState playState;
-    private boolean uiLocked;
 
     public RoomControllerImpl(final LevelController levelController, final MenuObserver menuObserver) {
         this.levelController = Objects.requireNonNull(levelController);
@@ -42,25 +38,12 @@ public class RoomControllerImpl implements RoomController {
                 UIConstants.ANIMATIONS_INCREMENTS, UIConstants.ANIMATIONS_MIN_INCREMENTS,
                 UIConstants.ANIMATIONS_MAX_INCREMENTS);
         this.playState = PlayState.NONE;
-        this.uiLocked = false;
-        refreshRoom();
-        this.roomScreen = new RoomScreenImpl(this);
-        refreshScreen();
-    }
-
-    @Override
-    public Room getRoom() {
-        return this.room;
+        this.eventManager = levelController.getEventManager();
     }
 
     @Override
     public LevelController getLevelController() {
         return this.levelController;
-    }
-
-    @Override
-    public RoomScreen getRoomScreen() {
-        return this.roomScreen;
     }
 
     @Override
@@ -78,7 +61,6 @@ public class RoomControllerImpl implements RoomController {
         Checks.require(!isPlaying(), IllegalStateException.class, "The game is already playing.");
         startExecution();
         this.playState = PlayState.FULLY;
-        this.uiLocked = true;
         this.taskManager.add(new VmTask(this, this.execution.get(), this.eventListener));
         refreshScreen();
     }
@@ -88,7 +70,6 @@ public class RoomControllerImpl implements RoomController {
         Checks.require(canStep(), IllegalStateException.class, "The game can not be stepped.");
         startExecution();
         this.playState = PlayState.STEP;
-        this.uiLocked = true;
         this.taskManager.add(new StepTask(this, this.execution.get(), this.eventListener));
         refreshScreen();
     }
@@ -99,10 +80,8 @@ public class RoomControllerImpl implements RoomController {
             this.execution.get().stop();
             this.playState = PlayState.NONE;
         }
-        this.uiLocked = false;
         this.taskManager.removeAll();
         refreshRoom();
-        this.roomScreen.reloadRoom();
         refreshScreen();
     }
 
@@ -159,11 +138,6 @@ public class RoomControllerImpl implements RoomController {
     }
 
     @Override
-    public void onInfo() {
-        this.roomScreen.showLevelDescription();
-    }
-
-    @Override
     public void onIncreaseSpeed() {
         this.animationsSpeed.increase();
     }
@@ -208,11 +182,6 @@ public class RoomControllerImpl implements RoomController {
     }
 
     @Override
-    public boolean isUiLocked() {
-        return this.uiLocked;
-    }
-
-    @Override
     public boolean canStep() {
         isPlaying(); // Update the state
         return this.playState != PlayState.FULLY;
@@ -224,48 +193,13 @@ public class RoomControllerImpl implements RoomController {
     }
 
     @Override
-    public int getInstructionsCount() {
-        return this.levelController.getProgram().getInstructions().size();
+    public List<Instruction> getInstructions() {
+        return this.levelController.getProgram().getInstructions();
     }
 
     @Override
     public void onUpdate(final float deltaTime) {
         this.taskManager.tick(deltaTime);
-        getRoomScreen().getPlaybackControls().refresh();
-    }
-
-    private void refreshRoom() {
-        final List<ValueBox> initialInput = this.levelController.getCurrentInput()
-                                                                .stream()
-                                                                .filter(val -> val.isPresent())
-                                                                .map(val -> new ValueBoxImpl.Builder().value(val)
-                                                                                                      .build())
-                                                                .collect(Collectors.toList());
-        final List<Optional<ValueBox>> initialMemory = this.levelController.getLevelMemoryAddresses()
-                                                                           .stream()
-                                                                           .map(val -> {
-                                                                               if (val.isPresent()) {
-                                                                                   return new ValueBoxImpl.Builder().value(
-                                                                                           val).build();
-                                                                               } else {
-                                                                                   return null;
-                                                                               }
-                                                                           })
-                                                                           // This is done in two steps otherwise Java's
-                                                                           // type inference screws up
-                                                                           .map(val -> Optional.ofNullable(val))
-                                                                           .collect(Collectors.toList());
-        this.room = new RoomImpl.Builder(this.animationsSpeed).initialInput(initialInput)
-                                                              .memoryArea(
-                                                                      this.levelController.getLevelMemoryAreaWidth(),
-                                                                      this.levelController.getLevelMemoryAreaHeight(),
-                                                                      initialMemory)
-                                                              .build();
-    }
-
-    private void refreshScreen() {
-        this.roomScreen.getProgramUI().refresh(this.levelController.getProgram().getInstructions());
-        this.roomScreen.getPlaybackControls().refresh();
     }
 
     private void startExecution() {
@@ -273,6 +207,14 @@ public class RoomControllerImpl implements RoomController {
             this.execution = Optional.of(this.levelController.start());
             this.eventListener.animationsCompleted();
         }
+    }
+
+    private void refreshScreen() {
+        this.eventManager.dispatch(new GameStateChangedEvent());
+    }
+
+    private void refreshRoom() {
+        this.eventManager.dispatch(new ExecutionEndedEvent());
     }
 
     private enum PlayState {

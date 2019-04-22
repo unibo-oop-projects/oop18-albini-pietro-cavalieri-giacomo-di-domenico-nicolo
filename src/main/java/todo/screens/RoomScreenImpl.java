@@ -6,9 +6,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.GL30;
@@ -26,7 +28,13 @@ import todo.drawables.level.ui.playback.PlaybackControls;
 import todo.drawables.level.ui.playback.PlaybackControlsImpl;
 import todo.drawables.screens.ResolutionManagerImpl;
 import todo.entities.Entity;
+import todo.entities.level.ValueBox;
+import todo.entities.level.ValueBoxImpl;
+import todo.events.ExecutionEndedEvent;
+import todo.events.GameStateChangedEvent;
+import todo.rooms.Room;
 import todo.rooms.RoomController;
+import todo.rooms.RoomImpl;
 
 public final class RoomScreenImpl implements RoomScreen {
     private final RoomController roomController;
@@ -40,6 +48,7 @@ public final class RoomScreenImpl implements RoomScreen {
     private final PlaybackControls playbackControls;
     private final Stage stage;
     private final DrawableFactory drawableFactory;
+    private Room room;
 
     public RoomScreenImpl(final RoomController roomController) {
         this.roomController = Objects.requireNonNull(roomController);
@@ -52,13 +61,17 @@ public final class RoomScreenImpl implements RoomScreen {
         this.stage = new Stage(ResolutionManagerImpl.getInstance().getCurrentViewport());
         Gdx.input.setInputProcessor(this.stage);
         this.programUI = new ProgramUIImpl(roomController, this.stage);
-        this.playbackControls = new PlaybackControlsImpl(roomController, this.stage);
+        this.playbackControls = new PlaybackControlsImpl(roomController, this);
         // Make the sprite batch and the drawables factory
         this.batch = new SpriteBatch();
         this.drawableFactory = new DrawableFactoryImpl();
-        // Make the room
-        reloadRoom();
-        showLevelDescription();
+        this.roomController.getLevelController()
+                           .getEventManager()
+                           .listen(GameStateChangedEvent.class, this::refreshScreen);
+        this.roomController.getLevelController().getEventManager().listen(ExecutionEndedEvent.class, this::refreshRoom);
+        // Run the handlers for initialization
+        refreshRoom(new ExecutionEndedEvent());
+        refreshScreen(new GameStateChangedEvent());
     }
 
     @Override
@@ -123,6 +136,11 @@ public final class RoomScreenImpl implements RoomScreen {
     }
 
     @Override
+    public Stage getStage() {
+        return this.stage;
+    }
+
+    @Override
     public ProgramUI getProgramUI() {
         return this.programUI;
     }
@@ -135,20 +153,6 @@ public final class RoomScreenImpl implements RoomScreen {
     @Override
     public Drawable<? extends Entity> getDrawableOf(final Entity entity) {
         return this.entitiesToDrawables.get(entity);
-    }
-
-    @Override
-    public void reloadRoom() {
-        // Clear everything
-        this.entities.clear();
-        this.entitiesToDrawables.clear();
-        this.drawables.clear();
-        // Add the new entities for the new room
-        addEntities(this.roomController.getRoom().getFloor(), this.roomController.getRoom().getInputBelt(),
-                this.roomController.getRoom().getOutputBelt(), this.roomController.getRoom().getPlayer());
-        this.roomController.getRoom().getMemoryArea().ifPresent(ma -> addEntities(ma));
-        this.roomController.getRoom().getMemoryArea().ifPresent(ma -> ma.getValueBoxes().forEach(b -> addEntities(b)));
-        this.roomController.getRoom().getInputBelt().getValueBoxes().forEach(b -> addEntities(b));
     }
 
     @Override
@@ -172,5 +176,53 @@ public final class RoomScreenImpl implements RoomScreen {
         new GameDialogImpl(this.stage, this.roomController.getLevelController().getLevelDescription(), p -> {
             // Do nothing on button press.
         }, GameDialogImpl.ButtonColor.GREEN, DialogResponse.OK).show();
+    }
+
+    private void refreshScreen(final GameStateChangedEvent event) {
+        this.programUI.refresh(this.roomController.getInstructions());
+        this.playbackControls.refresh();
+    }
+
+    private void refreshRoom(final ExecutionEndedEvent event) {
+        final List<ValueBox> initialInput = this.roomController.getLevelController()
+                                                               .getCurrentInput()
+                                                               .stream()
+                                                               .filter(val -> val.isPresent())
+                                                               .map(val -> new ValueBoxImpl.Builder().value(val)
+                                                                                                     .build())
+                                                               .collect(Collectors.toList());
+        final List<Optional<ValueBox>> initialMemory = this.roomController.getLevelController()
+                                                                          .getLevelMemoryAddresses()
+                                                                          .stream()
+                                                                          .map(val -> {
+                                                                              if (val.isPresent()) {
+                                                                                  return new ValueBoxImpl.Builder().value(
+                                                                                          val).build();
+                                                                              } else {
+                                                                                  return null;
+                                                                              }
+                                                                          })
+                                                                          // This is done in two steps otherwise Java's
+                                                                          // type inference screws up
+                                                                          .map(val -> Optional.ofNullable(val))
+                                                                          .collect(Collectors.toList());
+        this.room = new RoomImpl.Builder(
+                this.roomController.getAnimationsSpeed()).initialInput(initialInput)
+                                                         .memoryArea(
+                                                                 this.roomController.getLevelController()
+                                                                                    .getLevelMemoryAreaWidth(),
+                                                                 this.roomController.getLevelController()
+                                                                                    .getLevelMemoryAreaHeight(),
+                                                                 initialMemory)
+                                                         .build();
+        // Clear everything
+        this.entities.clear();
+        this.entitiesToDrawables.clear();
+        this.drawables.clear();
+        // Add the new entities for the new room
+        addEntities(this.room.getFloor(), this.room.getInputBelt(), this.room.getOutputBelt(), this.room.getPlayer());
+        this.room.getMemoryArea().ifPresent(ma -> addEntities(ma));
+        this.room.getMemoryArea().ifPresent(ma -> ma.getValueBoxes().forEach(b -> addEntities(b)));
+        this.room.getInputBelt().getValueBoxes().forEach(b -> addEntities(b));
     }
 }
