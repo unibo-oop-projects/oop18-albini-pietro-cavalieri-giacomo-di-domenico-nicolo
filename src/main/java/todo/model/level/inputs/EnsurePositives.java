@@ -1,27 +1,26 @@
 package todo.model.level.inputs;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.Random;
 
 import todo.utils.Checks;
 import todo.vm.Value;
 
-public class EnsurePositives extends AbstractInputModifier {
-    private static final int POSITIVE_BOUND = 10;
-
-    public EnsurePositives(final int minCount) {
-        super(minCount);
-    }
+public class EnsurePositives extends AbstractModifierWithCount implements ModifierWithBound {
+    private int bound;
 
     @Override
-    protected List<Value> modify(final List<Value> input, final Optional<Integer> minCount) {
-        Checks.require(minCount.isPresent(), IllegalArgumentException.class);
+    protected List<Value> modify(final List<Value> input) {
         input.sort(new EmptyValueComparator());
-        for (int i = 0; i < minCount.get(); i++) {
-            input.set(i, Value.number(new Random().nextInt(POSITIVE_BOUND)));
+        for (int i = 0; i < getCount(); i++) {
+            input.set(i, Value.number(new Random().nextInt(this.bound)));
         }
         return input;
     }
 
+    @Override
+    public void setBound(final int bound) {
+        Checks.require(bound > 0, IllegalArgumentException.class);
+        this.bound = bound;
+    }
 }
