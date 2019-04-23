@@ -4,7 +4,11 @@
 		<progressiveNumber ref="6"/>
 		<memoryAddresses rows="3" columns="1"/>
 		<description ref="Send each thing from INPUT to OUTPUT. BUT, if a number is negative, first remove its negative sign."/>
-		<inputGenerator size="10" max="10" min="-10">RandomIntegersGenerator</inputGenerator>
+		<inputGenerator size="10" max="10" min="-10">
+			<EnsureZeros minCount="1"/>
+			<EnsureNegatives minCount="1"/>
+			<ShuffleInput/>
+		</inputGenerator>
 		<allowedInstructions>
 			<input/>
 			<output/>

@@ -3,8 +3,8 @@
 		<title ref="Copy Floor"/>
 		<progressiveNumber ref="3"/>
 		<memoryAddresses rows="2" columns="3"/>
-		<description ref="Ignore the INPUT for now, and just send the following 3 letters to the OUTPUT: O O P"/>
-		<inputGenerator>ZeroTerminatedStringsGenerator</inputGenerator>
+		<description ref="Ignore the INPUT for now, and just send the following 4 letters to the OUTPUT: J A V A"/>
+		<inputGenerator size="4" max="-98" min="-99"/>
 		<allowedInstructions>
 			<input/>
 			<output/>
@@ -12,19 +12,21 @@
 			<jump/>
 		</allowedInstructions>
 		<solution>
-			<copyFrom index="4"/>
+			<copyFrom index="1"/>
 			<output/>
 			<copyFrom index="4"/>
 			<output/>
-			<copyFrom index="2"/>
+			<copyFrom index ="0"/>
+			<output/>
+			<copyFrom index="4"/>
 			<output/>
 		</solution>
 		<addressesValues>
-			<address index="0" format="ascii" value="85"/>
+			<address index="0" format="ascii" value="86"/>
 			<address index="1" format="ascii" value="74"/>
 			<address index="2" format="ascii" value="80"/>
 			<address index="3" format="ascii" value="71"/>
-			<address index="4" format="ascii" value="79"/> 
+			<address index="4" format="ascii" value="65"/> 
 			<address index="5" format="ascii" value="69"/>
 		</addressesValues>
 	</level>

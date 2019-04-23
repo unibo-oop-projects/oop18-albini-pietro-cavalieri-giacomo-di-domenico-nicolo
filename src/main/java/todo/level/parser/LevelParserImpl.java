@@ -9,6 +9,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
@@ -22,6 +24,8 @@ import org.xml.sax.SAXException;
 import todo.level.Level;
 import todo.level.LevelImpl.LevelBuilder;
 import todo.level.inputs.InputGenerator;
+import todo.level.inputs.InputModifier;
+import todo.level.inputs.RandomIntegersGenerator;
 import todo.vm.Value;
 import todo.vm.instructions.Instruction;
 import todo.vm.instructions.Jump;
@@ -40,10 +44,19 @@ public class LevelParserImpl implements LevelParser {
     private static final String ADDRESSES_VALUES_NODE = "addressesValues";
     private static final String ALLOWED_INSTRUCTIONS_NODE = "allowedInstructions";
     private static final String SOLUTION_NODE = "solution";
+
     private static final String INDEX_ATTRIBUTE = "index";
     private static final String LABEL_ATTRIBUTE = "label";
     private static final String FORMAT_ATTRIBUTE = "format";
     private static final String VALUE_ATTRIBUTE = "value";
+    private static final String REF_ATTRIBUTE = "ref";
+    private static final String SIZE_ATTRIBUTE = "size";
+    private static final String COUNT_ATTRIBUTE = "minCount";
+
+    private static final String ROWS_TAG = "rows";
+    private static final String COLUMNS_TAG = "columns";
+
+    private static final String GENERIC_SETTER = "set";
     private static final String ASCII_FORMAT = "ascii";
 
     private LevelBuilder builder;
@@ -78,11 +91,11 @@ public class LevelParserImpl implements LevelParser {
 
     private void parseSimpleInformations() {
         // null is safe because it is blocked in the builder
-        parseTag(TITLE_NODE, "ref", this.builder::setTitle);
-        parseTag(MEMORY_ADDRESSES_NODE, "rows", n -> this.builder.setMemoryRows(Integer.parseInt(n)));
-        parseTag(MEMORY_ADDRESSES_NODE, "columns", n -> this.builder.setMemoryColumns(Integer.parseInt(n)));
-        parseTag(DESCRIPTION_NODE, "ref", this.builder::setDescription);
-        parseTag(PROGRESSIVE_NUMBER_NODE, "ref", n -> this.builder.setNumber(Integer.parseInt(n)));
+        parseTag(TITLE_NODE, REF_ATTRIBUTE, this.builder::setTitle);
+        parseTag(MEMORY_ADDRESSES_NODE, ROWS_TAG, n -> this.builder.setMemoryRows(Integer.parseInt(n)));
+        parseTag(MEMORY_ADDRESSES_NODE, COLUMNS_TAG, n -> this.builder.setMemoryColumns(Integer.parseInt(n)));
+        parseTag(DESCRIPTION_NODE, REF_ATTRIBUTE, this.builder::setDescription);
+        parseTag(PROGRESSIVE_NUMBER_NODE, REF_ATTRIBUTE, n -> this.builder.setNumber(Integer.parseInt(n)));
     }
 
     private void parseTag(final String parameter, final String attributeName, final Consumer<String> setter) {
@@ -91,19 +104,47 @@ public class LevelParserImpl implements LevelParser {
     }
 
     private void parseInputGenerator() throws LevelParsingException {
-        final Node inputNode = this.level.getElementsByTagName(INPUT_GENERATOR_NODE).item(0);
-        final String className = inputNode.getTextContent();
-        // Used for generator too, but it never has a position, hence the empty Optional
-        final InputGenerator generator = getInstance(className, InputGenerator.class, Optional.empty(), INPUTS_PACKAGE);
-        if (inputNode.getNodeType() == Node.ELEMENT_NODE) {
-            final Element inputElement = (Element) inputNode;
-            for (int i = 0; i < inputElement.getAttributes().getLength(); i++) {
-                final Node attribute = inputElement.getAttributes().item(i);
+        final Node generatorNode = this.level.getElementsByTagName(INPUT_GENERATOR_NODE).item(0);
+        // Initialize input
+        List<Value> values = null;
+        if (generatorNode.getNodeType() == Node.ELEMENT_NODE) {
+            final Element element = (Element) generatorNode;
+            if (element.hasAttribute(SIZE_ATTRIBUTE)) {
+                final int inputSize = Integer.parseInt(element.getAttribute(SIZE_ATTRIBUTE));
+                values = Stream.generate(Value::empty).limit(inputSize).collect(Collectors.toList());
+            }
+        }
+        // Pass it through all the modifiers
+        final NodeList generatorList = generatorNode.getChildNodes();
+        for (int i = 0; i < generatorList.getLength(); i++) {
+            if (generatorList.item(i).getNodeType() == Node.ELEMENT_NODE) {
+                final Element element = (Element) generatorList.item(i);
+                final InputModifier modifier;
+                if (element.hasAttribute(COUNT_ATTRIBUTE)) {
+                    modifier = getInstance(element.getTagName(), InputModifier.class,
+                            Optional.of(Integer.parseInt(element.getAttribute(COUNT_ATTRIBUTE))), INPUTS_PACKAGE);
+                } else {
+                    modifier = getInstance(element.getTagName(), InputModifier.class, Optional.empty(), INPUTS_PACKAGE);
+                }
+                modifier.setInitialValues(values);
+                modifier.update();
+            }
+        }
+        // Create the InputGenerator
+        final InputGenerator generator = new RandomIntegersGenerator(values);
+        // Set min and max for the Generator
+        if (generatorNode.getNodeType() == Node.ELEMENT_NODE) {
+            final Element inputElement = (Element) generatorList;
+            for (int j = 0; j < inputElement.getAttributes().getLength(); j++) {
+                final Node attribute = inputElement.getAttributes().item(j);
+                if (attribute.getNodeName().equals(SIZE_ATTRIBUTE)) {
+                    break;
+                }
                 final String setter = attribute.getNodeName().substring(0, 1).toUpperCase()
                         + attribute.getNodeName().substring(1);
                 try {
                     generator.getClass()
-                             .getMethod("set" + setter, int.class)
+                             .getMethod(GENERIC_SETTER + setter, int.class)
                              .invoke(generator, Integer.parseInt(attribute.getNodeValue()));
                 } catch (final IllegalAccessException e) {
                     throw new LevelParsingException(
@@ -201,12 +242,12 @@ public class LevelParserImpl implements LevelParser {
         }
     }
 
-    private <T> T getInstance(final String className, final Class<T> parent, final Optional<Integer> position,
+    private <T> T getInstance(final String className, final Class<T> parent, final Optional<Integer> variable,
             final String... packages) throws LevelParsingException {
         final Class<T> found = getClassFromName(className, parent, packages);
         try {
-            if (position.isPresent()) {
-                return found.getConstructor(int.class).newInstance(position.get());
+            if (variable.isPresent()) {
+                return found.getConstructor(int.class).newInstance(variable.get());
             } else {
                 return found.newInstance();
             }
@@ -215,7 +256,7 @@ public class LevelParserImpl implements LevelParser {
         } catch (final IllegalAccessException e) {
             throw new LevelParsingException("You don't have access to the class: " + className);
         } catch (final NoSuchMethodException e) {
-            throw new LevelParsingException("No constructor with int argument found for class: " + className);
+            throw new LevelParsingException("No constructor with that argument found for class: " + className);
         } catch (final InvocationTargetException e) {
             throw new LevelParsingException("An exception was found while calling methods on class: " + className);
         }
