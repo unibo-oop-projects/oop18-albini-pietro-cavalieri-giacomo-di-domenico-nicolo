@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Random;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import todo.utils.Checks;
 import todo.vm.Value;
@@ -14,18 +15,26 @@ import todo.vm.Value;
  * random integers.
  */
 public class RandomIntegersGenerator implements InputGenerator {
-    private final List<Value> values;
+    private List<Value> values;
+    private final List<InputModifier> modifiers;
     private int minValue;
     private int maxValue;
+    private int size;
 
-    public RandomIntegersGenerator(final List<Value> values) {
-        Checks.require(!values.isEmpty(), IllegalArgumentException.class);
-        this.values = Objects.requireNonNull(values);
+    public RandomIntegersGenerator(final List<InputModifier> modifiers) {
+        this.modifiers = Objects.requireNonNull(modifiers);
     }
 
     @Override
     public List<Value> getNewInput() {
         Checks.require(this.maxValue >= this.minValue, IllegalStateException.class);
+        Checks.require(this.size > 0, IllegalStateException.class);
+
+        this.values = Stream.generate(Value::empty).limit(this.size).collect(Collectors.toList());
+
+        for (final InputModifier modifier : this.modifiers) {
+            this.values = modifier.setInitialValues(this.values).update();
+        }
         return this.values.stream().map(val -> {
             if (!val.isPresent()) {
                 return Value.number(new Random().nextInt(this.maxValue - this.minValue) + this.minValue);
@@ -43,6 +52,12 @@ public class RandomIntegersGenerator implements InputGenerator {
     @Override
     public InputGenerator setMax(final int max) {
         this.maxValue = max;
+        return this;
+    }
+
+    @Override
+    public InputGenerator setSize(final int size) {
+        this.size = size;
         return this;
     }
 }

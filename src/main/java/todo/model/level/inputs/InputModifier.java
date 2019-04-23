@@ -10,9 +10,11 @@ import todo.vm.Value;
  */
 public interface InputModifier {
     /**
-     * Modifies the wrapped {@link Input}
+     * Modifies the wrapped input
+     *
+     * @return the modified input
      */
-    public void update();
+    public List<Value> update();
 
     /**
      * @param values the values to be modified by this modifier
