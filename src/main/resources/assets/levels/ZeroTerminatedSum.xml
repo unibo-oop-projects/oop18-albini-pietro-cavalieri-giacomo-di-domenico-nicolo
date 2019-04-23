@@ -8,7 +8,7 @@
 			<EnsureZeros minCount="5"/>
 			<EnsureNegatives minCount="2"/>
 			<ShuffleInput/>
-			<EnsureLastZeros minCount="1"/>
+			<EnsureLastZero/>
 		</inputGenerator>
 		<allowedInstructions>
 			<input/>
