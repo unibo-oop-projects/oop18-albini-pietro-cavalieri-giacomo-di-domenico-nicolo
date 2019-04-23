@@ -11,9 +11,9 @@ import org.junit.Test;
 
 import todo.model.level.LevelImpl;
 import todo.model.level.inputs.EnsureLastZero;
-import todo.model.level.inputs.EnsureNegatives;
 import todo.model.level.inputs.EnsureZeros;
 import todo.model.level.inputs.InputModifier;
+import todo.model.level.inputs.ModifierWithCount;
 import todo.model.level.inputs.RandomIntegersGenerator;
 import todo.model.level.inputs.ShuffleInput;
 import todo.vm.Value;
@@ -37,8 +37,9 @@ public class ZeroTerminatedSumTest extends BaseParserTest {
     public void init() {
 
         final List<InputModifier> modifiers = new ArrayList<>();
-        modifiers.add(new EnsureZeros(5));
-        modifiers.add(new EnsureNegatives(2));
+        final ModifierWithCount zeros = new EnsureZeros();
+        zeros.setCount(5);
+        modifiers.add(zeros);
         modifiers.add(new ShuffleInput());
         modifiers.add(new EnsureLastZero());
         final RandomIntegersGenerator generator = new RandomIntegersGenerator(modifiers);

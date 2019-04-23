@@ -13,6 +13,8 @@ import todo.model.level.LevelImpl;
 import todo.model.level.inputs.EnsureNegatives;
 import todo.model.level.inputs.EnsureZeros;
 import todo.model.level.inputs.InputModifier;
+import todo.model.level.inputs.ModifierWithBound;
+import todo.model.level.inputs.ModifierWithCount;
 import todo.model.level.inputs.RandomIntegersGenerator;
 import todo.model.level.inputs.ShuffleInput;
 import todo.vm.Value;
@@ -34,8 +36,15 @@ public class AbsolutePositivityTest extends BaseParserTest {
     public void init() {
 
         final List<InputModifier> modifiers = new ArrayList<>();
-        modifiers.add(new EnsureZeros(1));
-        modifiers.add(new EnsureNegatives(1));
+        final ModifierWithCount zeros = new EnsureZeros();
+        zeros.setCount(1);
+        final ModifierWithCount negatives = new EnsureNegatives();
+        negatives.setCount(1);
+        final ModifierWithBound negBound = (ModifierWithBound) negatives;
+        negBound.setBound(-10);
+
+        modifiers.add(zeros);
+        modifiers.add(negatives);
         modifiers.add(new ShuffleInput());
         final RandomIntegersGenerator generator = new RandomIntegersGenerator(modifiers);
         generator.setMax(10).setMin(-10).setSize(10);

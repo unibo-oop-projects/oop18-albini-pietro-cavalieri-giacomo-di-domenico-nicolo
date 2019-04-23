@@ -16,31 +16,46 @@ public class ModifierTest {
 
     @Before
     public void init() {
-        this.initialValues = Stream.generate(Value::empty).limit(10).collect(Collectors.toList());
+        this.initialValues = Stream.generate(Value::empty).limit(20).collect(Collectors.toList());
     }
 
     @Test
     public void testEnsureZero() {
-        new EnsureZeros(2).setInitialValues(this.initialValues).update();
+        final ModifierWithCount mod = new EnsureZeros();
+        mod.setInitialValues(this.initialValues);
+        mod.setCount(2);
+        mod.update();
         assertTrue(
                 this.initialValues.stream().filter(Value::isPresent).filter(val -> val.asNumber() == 0).count() == 2);
     }
 
     @Test
     public void testEnsureNegative() {
-        new EnsureNegatives(2).setInitialValues(this.initialValues).update();
+        final ModifierWithCount mod = new EnsureNegatives();
+        mod.setInitialValues(this.initialValues);
+        mod.setCount(2);
+        final ModifierWithBound modBound = (ModifierWithBound) mod;
+        modBound.setBound(-10);
+        modBound.update();
         assertTrue(this.initialValues.stream().filter(Value::isPresent).filter(val -> val.asNumber() < 0).count() == 2);
     }
 
     @Test
     public void testEnsurePositive() {
-        new EnsurePositives(2).setInitialValues(this.initialValues).update();
+        final ModifierWithCount mod = new EnsurePositives();
+        mod.setInitialValues(this.initialValues);
+        mod.setCount(2);
+        final ModifierWithBound modBound = (ModifierWithBound) mod;
+        modBound.setBound(10);
+        modBound.update();
         assertTrue(this.initialValues.stream().filter(Value::isPresent).filter(val -> val.asNumber() > 0).count() == 2);
     }
 
     @Test
     public void testEnsureChars() {
-        new EnsureChars(2).setInitialValues(this.initialValues).update();
+        final ModifierWithCount mod = new EnsureChars();
+        mod.setCount(2);
+        mod.setInitialValues(this.initialValues).update();
         assertTrue(this.initialValues.stream().filter(Value::isASCII).count() == 2);
     }
 

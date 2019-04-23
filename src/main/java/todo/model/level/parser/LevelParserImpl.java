@@ -23,6 +23,8 @@ import todo.model.level.Level;
 import todo.model.level.LevelImpl.LevelBuilder;
 import todo.model.level.inputs.InputGenerator;
 import todo.model.level.inputs.InputModifier;
+import todo.model.level.inputs.ModifierWithBound;
+import todo.model.level.inputs.ModifierWithCount;
 import todo.model.level.inputs.RandomIntegersGenerator;
 import todo.vm.Value;
 import todo.vm.instructions.Instruction;
@@ -49,6 +51,7 @@ public class LevelParserImpl implements LevelParser {
     private static final String VALUE_ATTRIBUTE = "value";
     private static final String REF_ATTRIBUTE = "ref";
     private static final String COUNT_ATTRIBUTE = "minCount";
+    private static final String BOUND_ATTRIBUTE = "bound";
 
     private static final String ROWS_TAG = "rows";
     private static final String COLUMNS_TAG = "columns";
@@ -110,13 +113,17 @@ public class LevelParserImpl implements LevelParser {
         for (int i = 0; i < generatorList.getLength(); i++) {
             if (generatorList.item(i).getNodeType() == Node.ELEMENT_NODE) {
                 final Element element = (Element) generatorList.item(i);
+                final InputModifier mod = getInstance(element.getTagName(), InputModifier.class, Optional.empty(),
+                        INPUTS_PACKAGE);
                 if (element.hasAttribute(COUNT_ATTRIBUTE)) {
-                    modifiers.add(getInstance(element.getTagName(), InputModifier.class,
-                            Optional.of(Integer.parseInt(element.getAttribute(COUNT_ATTRIBUTE))), INPUTS_PACKAGE));
-                } else {
-                    modifiers.add(
-                            getInstance(element.getTagName(), InputModifier.class, Optional.empty(), INPUTS_PACKAGE));
+                    final ModifierWithCount modWithCount = (ModifierWithCount) mod;
+                    modWithCount.setCount(Integer.parseInt(element.getAttribute(COUNT_ATTRIBUTE)));
                 }
+                if (element.hasAttribute(BOUND_ATTRIBUTE)) {
+                    final ModifierWithBound modWithBound = (ModifierWithBound) mod;
+                    modWithBound.setBound(Integer.parseInt(element.getAttribute(BOUND_ATTRIBUTE)));
+                }
+                modifiers.add(mod);
             }
         }
         // Create the InputGenerator
