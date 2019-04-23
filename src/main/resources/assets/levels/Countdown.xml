@@ -4,9 +4,10 @@
 		<progressiveNumber ref="7"/>
 		<memoryAddresses rows="2" columns="5"/>
 		<description ref="For each number in the INPUT send that number to the OUTPUT, followed by all numbers down to (or up to) zero.&#10;It's a countdown!&#10;You got new commands!"/>
-		<inputGenerator size="4" max="10" min="1">
+		<inputGenerator size="4" max="10" min="-10">
 			<EnsureZeros minCount="1"/>
 			<EnsureNegatives minCount="1"/>
+			<EnsurePositives minCount="1"/>
 			<ShuffleInput/>
 		</inputGenerator>
 		<allowedInstructions>

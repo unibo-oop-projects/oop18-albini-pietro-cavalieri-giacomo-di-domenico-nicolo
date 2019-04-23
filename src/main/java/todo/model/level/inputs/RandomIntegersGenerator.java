@@ -27,12 +27,16 @@ public class RandomIntegersGenerator implements InputGenerator {
 
     @Override
     public List<Value> getNewInput() {
-        Checks.require(this.maxValue >= this.minValue, IllegalStateException.class);
+        Checks.require(this.maxValue > this.minValue, IllegalStateException.class);
         Checks.require(this.size > 0, IllegalStateException.class);
         this.values = Stream.generate(Value::empty).limit(this.size).collect(Collectors.toList());
-        for (final InputModifier modifier : this.modifiers) {
-            this.values = modifier.setInitialValues(this.values).update();
-        }
+        this.modifiers.forEach(mod -> mod.setInitialValues(this.values).update());
+        Checks.requireOnIterable(this.values, val -> {
+            if (val.isPresent() && !val.isASCII()) {
+                return (val.asNumber() <= this.maxValue) && (val.asNumber() >= this.minValue);
+            }
+            return true;
+        }, IllegalStateException.class);
         return this.values.stream().map(val -> {
             if (!val.isPresent()) {
                 return Value.number(new Random().nextInt(this.maxValue - this.minValue) + this.minValue);

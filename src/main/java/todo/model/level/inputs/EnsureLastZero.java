@@ -6,7 +6,7 @@ import java.util.Optional;
 import todo.vm.Value;
 
 /**
- * This modifier adds a zero at the end of the input.
+ * This modifier sets the last {@link Value} of the input to zero.
  */
 public class EnsureLastZero extends AbstractInputModifier {
 

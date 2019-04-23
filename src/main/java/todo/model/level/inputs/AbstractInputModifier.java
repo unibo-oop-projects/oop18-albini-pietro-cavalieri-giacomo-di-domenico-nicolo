@@ -34,8 +34,7 @@ public abstract class AbstractInputModifier implements InputModifier {
 
     @Override
     public final List<Value> update() {
-        this.input = modify(this.input, this.minCount);
-        return this.input;
+        return modify(this.input, this.minCount);
     }
 
     protected abstract List<Value> modify(final List<Value> input, final Optional<Integer> minCount);

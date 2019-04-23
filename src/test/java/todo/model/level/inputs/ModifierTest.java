@@ -33,6 +33,12 @@ public class ModifierTest {
     }
 
     @Test
+    public void testEnsurePositive() {
+        new EnsurePositives(2).setInitialValues(this.initialValues).update();
+        assertTrue(this.initialValues.stream().filter(Value::isPresent).filter(val -> val.asNumber() > 0).count() == 2);
+    }
+
+    @Test
     public void testEnsureChars() {
         new EnsureChars(2).setInitialValues(this.initialValues).update();
         assertTrue(this.initialValues.stream().filter(Value::isASCII).count() == 2);
