@@ -7,7 +7,7 @@ import com.badlogic.gdx.Game;
 import todo.controller.Controller;
 import todo.controller.ControllerImpl;
 import todo.controller.clipboard.SystemClipboard;
-import todo.menu.MenuObserverImpl;
+import todo.view.menu.MenuObserverImpl;
 
 public class TodoGame extends Game {
     private final Controller gameController;

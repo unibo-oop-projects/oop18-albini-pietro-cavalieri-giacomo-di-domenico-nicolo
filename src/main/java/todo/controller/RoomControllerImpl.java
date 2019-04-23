@@ -4,9 +4,9 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
-import todo.events.EventManager;
-import todo.events.ExecutionStateChangedEvent;
-import todo.events.GameStateChangedEvent;
+import todo.controller.events.EventManager;
+import todo.controller.events.ExecutionStateChangedEvent;
+import todo.controller.events.GameStateChangedEvent;
 import todo.utils.Checks;
 import todo.vm.instructions.Instruction;
 

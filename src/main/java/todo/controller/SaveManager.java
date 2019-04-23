@@ -10,9 +10,9 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import todo.controller.clipboard.ClipboardProvider;
-import todo.controller.program.Program;
-import todo.controller.program.ProgramImpl;
-import todo.level.Level;
+import todo.model.level.Level;
+import todo.model.program.Program;
+import todo.model.program.ProgramImpl;
 import todo.vm.instructions.Instruction;
 import todo.vm.parser.ParserException;
 import todo.vm.parser.ParserImpl;

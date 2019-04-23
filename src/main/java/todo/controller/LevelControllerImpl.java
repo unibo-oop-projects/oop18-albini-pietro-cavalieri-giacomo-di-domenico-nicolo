@@ -6,14 +6,14 @@ import java.util.Objects;
 import java.util.Set;
 
 import todo.controller.clipboard.ClipboardProvider;
-import todo.controller.program.Program;
-import todo.events.EventManager;
-import todo.events.EventManagerImpl;
-import todo.events.ExecutionErrorEvent;
-import todo.events.PathologicalInputEvent;
-import todo.events.SuccessfulExecutionEvent;
-import todo.events.WrongOutputEvent;
-import todo.level.Level;
+import todo.controller.events.EventManager;
+import todo.controller.events.EventManagerImpl;
+import todo.controller.events.ExecutionErrorEvent;
+import todo.controller.events.PathologicalInputEvent;
+import todo.controller.events.SuccessfulExecutionEvent;
+import todo.controller.events.WrongOutputEvent;
+import todo.model.level.Level;
+import todo.model.program.Program;
 import todo.vm.Value;
 import todo.vm.instructions.Instruction;
 

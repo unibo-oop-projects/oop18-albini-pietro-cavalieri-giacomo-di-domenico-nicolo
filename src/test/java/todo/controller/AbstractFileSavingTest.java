@@ -9,9 +9,9 @@ import java.util.stream.Collectors;
 import org.junit.After;
 import org.junit.Before;
 
-import todo.controller.program.DummyClipboard;
-import todo.controller.program.Program;
-import todo.controller.program.ProgramImpl;
+import todo.model.program.DummyClipboard;
+import todo.model.program.Program;
+import todo.model.program.ProgramImpl;
 import todo.vm.instructions.Instruction;
 
 /**

@@ -16,8 +16,8 @@ import com.badlogic.gdx.scenes.scene2d.ui.TextButton.TextButtonStyle;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
 
-import todo.level.Level;
-import todo.menu.MenuScreen;
+import todo.model.level.Level;
+import todo.view.menu.MenuScreen;
 
 public final class UIConstants {
     private static final Texture GREEN_BUTTON_TEXTURE = new Texture(Gdx.files.internal("assets/buttons/green.png"));

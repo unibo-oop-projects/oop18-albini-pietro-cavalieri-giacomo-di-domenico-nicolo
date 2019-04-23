@@ -11,12 +11,12 @@ import java.util.Optional;
 
 import org.junit.Test;
 
-import todo.controller.program.DummyClipboard;
-import todo.controller.program.Program;
-import todo.events.ExecutionErrorEvent;
-import todo.events.PathologicalInputEvent;
-import todo.events.SuccessfulExecutionEvent;
-import todo.events.WrongOutputEvent;
+import todo.controller.events.ExecutionErrorEvent;
+import todo.controller.events.PathologicalInputEvent;
+import todo.controller.events.SuccessfulExecutionEvent;
+import todo.controller.events.WrongOutputEvent;
+import todo.model.program.DummyClipboard;
+import todo.model.program.Program;
 import todo.vm.instructions.Input;
 import todo.vm.instructions.Instruction;
 import todo.vm.instructions.Jump;

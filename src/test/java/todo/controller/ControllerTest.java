@@ -7,7 +7,7 @@ import java.util.NoSuchElementException;
 
 import org.junit.Test;
 
-import todo.controller.program.DummyClipboard;
+import todo.model.program.DummyClipboard;
 
 public class ControllerTest {
     private final static String LEVEL_TITLE = "Busy Mail Room";
@@ -26,15 +26,5 @@ public class ControllerTest {
     @Test(expected = NoSuchElementException.class)
     public void testLoadUnexistingLevel() {
         this.controller.loadLevel("MailRoom");
-    }
-
-    @Test(expected = IllegalArgumentException.class)
-    public void testOverflowGameSpeed() {
-        this.controller.setGameSpeed(2);
-    }
-
-    @Test(expected = IllegalArgumentException.class)
-    public void testUnderflowGameSpeed() {
-        this.controller.setGameSpeed(-2);
     }
 }
