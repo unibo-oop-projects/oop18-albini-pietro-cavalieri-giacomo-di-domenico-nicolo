@@ -9,7 +9,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.DragAndDrop.Payload;
 import com.badlogic.gdx.scenes.scene2d.utils.DragAndDrop.Source;
 import com.badlogic.gdx.scenes.scene2d.utils.DragAndDrop.Target;
 
-import todo.rooms.RoomController;
+import todo.controller.RoomController;
 import todo.vm.instructions.Instruction;
 
 /**
@@ -24,11 +24,12 @@ abstract class BaseProgramInstructionActor extends BaseInstructionActor implemen
     private final Target dragTarget;
 
     BaseProgramInstructionActor(final Instruction instruction, final RoomController roomController,
-            final NinePatch image, final FileHandle fontFile, final String text, final float width) {
+            final ProgramUI programUI, final NinePatch image, final FileHandle fontFile, final String text,
+            final float width) {
         super(instruction.getClass(), image, fontFile, text, width);
         this.instruction = Objects.requireNonNull(instruction);
         this.roomController = Objects.requireNonNull(roomController);
-        this.programUI = roomController.getRoomScreen().getProgramUI();
+        this.programUI = Objects.requireNonNull(programUI);
         this.dragSource = new Source(getActor()) {
             @Override
             public Payload dragStart(final InputEvent event, final float x, final float y, final int pointer) {
@@ -99,7 +100,11 @@ abstract class BaseProgramInstructionActor extends BaseInstructionActor implemen
         super.dispose();
     }
 
-    protected RoomController getRoomController() {
+    protected final RoomController getRoomController() {
         return this.roomController;
+    }
+
+    protected final ProgramUI getProgramUI() {
+        return this.programUI;
     }
 }

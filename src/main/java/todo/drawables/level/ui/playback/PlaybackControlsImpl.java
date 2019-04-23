@@ -9,7 +9,6 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.NinePatch;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
-import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.Button;
 import com.badlogic.gdx.scenes.scene2d.ui.Cell;
@@ -21,8 +20,11 @@ import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
 
+import todo.controller.RoomController;
 import todo.launcher.LauncherOptions;
-import todo.rooms.RoomController;
+import todo.menu.MenuObserver;
+import todo.rooms.AnimationsSpeed;
+import todo.screens.RoomScreen;
 import todo.utils.UIConstants;
 
 public class PlaybackControlsImpl implements PlaybackControls {
@@ -31,6 +33,7 @@ public class PlaybackControlsImpl implements PlaybackControls {
 
     private final Skin skin;
     private final RoomController roomController;
+    private final AnimationsSpeed animationsSpeed;
     private final Table table;
     private final ImageButtonStyle playStyle;
     private final ImageButtonStyle stopStyle;
@@ -44,10 +47,12 @@ public class PlaybackControlsImpl implements PlaybackControls {
     private final Button slowButton;
     private final Button clearButton;
 
-    public PlaybackControlsImpl(final RoomController roomController, final Stage stage) {
+    public PlaybackControlsImpl(final RoomController roomController, final RoomScreen screen,
+            final MenuObserver menuObserver, final AnimationsSpeed animationsSpeed) {
         this.roomController = Objects.requireNonNull(roomController);
+        this.animationsSpeed = Objects.requireNonNull(animationsSpeed);
         this.table = new Table();
-        this.table.setBounds(0, 0, stage.getWidth() * 0.67f, stage.getHeight());
+        this.table.setBounds(0, 0, screen.getStage().getWidth() * 0.67f, screen.getStage().getHeight());
         // Create the skin
         this.skin = new Skin();
         this.skin.add("play", new Texture(Gdx.files.internal("assets/buttons/play.png")));
@@ -92,16 +97,16 @@ public class PlaybackControlsImpl implements PlaybackControls {
                 e -> roomController.onClear());
         // Make the slow button
         this.slowButton = makeButton("slow", UIConstants.BROWN_BUTTON_PATCH, SMALL_BUTTON_PAD,
-                e -> roomController.onDecreaseSpeed());
+                e -> animationsSpeed.decrease());
         // Make the fast button
         this.fastButton = makeButton("fast", UIConstants.BROWN_BUTTON_PATCH, SMALL_BUTTON_PAD,
-                e -> roomController.onIncreaseSpeed());
+                e -> animationsSpeed.increase());
         // Make the info button
         final Button infoButton = makeButton("info", UIConstants.BLUE_BUTTON_PATCH, SMALL_BUTTON_PAD,
-                e -> roomController.onInfo());
+                e -> screen.showLevelDescription());
         // Make the exit button
         final Button exitButton = makeButton("exit", UIConstants.BLUE_BUTTON_PATCH, SMALL_BUTTON_PAD,
-                e -> roomController.onExit());
+                e -> menuObserver.openMenuScreen());
         addToTable(exitButton, SMALL_BUTTON_SIZE).expand();
         addToTable(infoButton, SMALL_BUTTON_SIZE);
         addToTable(this.slowButton, SMALL_BUTTON_SIZE);
@@ -116,7 +121,7 @@ public class PlaybackControlsImpl implements PlaybackControls {
         if (LauncherOptions.getInstance().isDebugModeEnabled()) {
             this.table.setDebug(true, true);
         }
-        stage.addActor(this.table);
+        screen.getStage().addActor(this.table);
     }
 
     @Override
@@ -143,10 +148,10 @@ public class PlaybackControlsImpl implements PlaybackControls {
         this.stepButton.setTouchable(canStep ? Touchable.enabled : Touchable.disabled);
         this.stepButton.setColor(canStep ? Color.WHITE : Color.RED);
         // Check if the speed controls can be used
-        final boolean canIncreaseSpeed = this.roomController.canIncreaseSpeed();
+        final boolean canIncreaseSpeed = this.animationsSpeed.canIncrease();
         this.fastButton.setTouchable(canIncreaseSpeed ? Touchable.enabled : Touchable.disabled);
         this.fastButton.setColor(canIncreaseSpeed ? Color.WHITE : Color.RED);
-        final boolean canDecreaseSpeed = this.roomController.canDecreaseSpeed();
+        final boolean canDecreaseSpeed = this.animationsSpeed.canDecrease();
         this.slowButton.setTouchable(canDecreaseSpeed ? Touchable.enabled : Touchable.disabled);
         this.slowButton.setColor(canDecreaseSpeed ? Color.WHITE : Color.RED);
     }

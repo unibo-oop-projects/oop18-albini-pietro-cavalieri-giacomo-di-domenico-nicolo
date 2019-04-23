@@ -12,6 +12,7 @@ import com.badlogic.gdx.math.Interpolation;
 import com.badlogic.gdx.math.Vector2;
 
 import todo.controller.ExecutionController;
+import todo.controller.RoomController;
 import todo.drawables.screens.ResolutionManagerImpl;
 import todo.entities.Entity;
 import todo.entities.level.InputBelt;
@@ -25,9 +26,10 @@ import todo.entities.tasks.LoopableTaskManager;
 import todo.entities.tasks.common.FloatInterpolateTask;
 import todo.entities.tasks.common.RunAfterTask;
 import todo.entities.tasks.common.Vector2InterpolateTask;
+import todo.rooms.AnimationsSpeed;
 import todo.rooms.Room;
-import todo.rooms.RoomController;
 import todo.rooms.RoomEventListener;
+import todo.screens.RoomScreen;
 import todo.vm.Action;
 import todo.vm.ActionKind;
 import todo.vm.Value;
@@ -40,26 +42,31 @@ public abstract class AbstractRoomTask implements LoopableTask {
     private Optional<LoopableTask> playerTask;
     protected final RoomEventListener roomEventListener;
     private final RoomController roomController;
+    private final AnimationsSpeed animationsSpeed;
+    private final RoomScreen roomScreen;
     private final Room room;
     private final Player player;
     private final float valueBoxSize;
     private final float playerWidth;
     private final Map<ActionKind, Consumer<Action>> animations;
 
-    public AbstractRoomTask(final RoomController roomController, final ExecutionController execution,
+    public AbstractRoomTask(final RoomController roomController, final RoomScreen roomScreen,
+            final AnimationsSpeed animationsSpeed, final ExecutionController execution,
             final RoomEventListener roomEventListener) {
         this.playerTask = Optional.empty();
         this.executingTasks = new ArrayList<>();
         this.execution = Objects.requireNonNull(execution);
         this.roomEventListener = Objects.requireNonNull(roomEventListener);
         this.roomController = Objects.requireNonNull(roomController);
-        this.room = this.roomController.getRoom();
+        this.roomScreen = Objects.requireNonNull(roomScreen);
+        this.animationsSpeed = Objects.requireNonNull(animationsSpeed);
+        this.room = this.roomScreen.getRoom();
         this.player = this.room.getPlayer();
         this.valueBoxSize = ResolutionManagerImpl.getInstance()
                                                  .getCurrentAspectRatio()
                                                  .getManifest()
                                                  .getScaledValueBoxSize();
-        this.playerWidth = this.roomController.getRoomScreen().getDrawableOf(this.player).getWidth();
+        this.playerWidth = this.roomScreen.getDrawableOf(this.player).getWidth();
         // Define all the supported animations
         this.animations = new EnumMap<>(ActionKind.class);
         this.animations.put(ActionKind.DROP_MAIN_HAND, this::animateDropMainHand);
@@ -97,9 +104,9 @@ public abstract class AbstractRoomTask implements LoopableTask {
     private void animateDropMainHand(final Action action) {
         final ValueBox hand = this.player.getHand().get();
         interpolate(hand.getPosition(), this.player.getPosition().cpy().add(hand.getRelativePosition().x, 0),
-                hand::setPosition, this.roomController.getAnimationsSpeed().baseSpeed(), Interpolation.bounce);
+                hand::setPosition, this.animationsSpeed.baseSpeed(), Interpolation.bounce);
         call(() -> {
-            this.roomController.getRoomScreen().removeEntity(hand);
+            this.roomScreen.removeEntity(hand);
             this.player.discardHand();
         });
     }
@@ -151,7 +158,7 @@ public abstract class AbstractRoomTask implements LoopableTask {
             final Optional<ValueBox> old = memoryArea.getValueBox(action.getMemoryAddress());
             final ValueBox copy = this.player.getHand().get().copy();
             memoryArea.setValueBox(action.getMemoryAddress(), registerEntity(copy));
-            old.ifPresent(box -> this.roomController.getRoomScreen().removeEntity(box));
+            old.ifPresent(box -> this.roomScreen.removeEntity(box));
         });
     }
 
@@ -164,7 +171,7 @@ public abstract class AbstractRoomTask implements LoopableTask {
             final ValueBox newBox = new ValueBoxImpl.Builder().value(newValue).build();
             final Optional<ValueBox> old = this.player.getHand();
             this.player.setHand(registerEntity(newBox.copy()));
-            old.ifPresent(box -> this.roomController.getRoomScreen().removeEntity(box));
+            old.ifPresent(box -> this.roomScreen.removeEntity(box));
             repositionHand();
         });
         interpolatePlayerHeight(this.valueBoxSize, this.player.getHeight());
@@ -200,14 +207,13 @@ public abstract class AbstractRoomTask implements LoopableTask {
         }
         pushFinishedTask();
         this.playerTask = Optional.of(new Vector2InterpolateTask(start, end, updatePosition,
-                this.roomController.getAnimationsSpeed().baseSpeed() * speedMultiplier, interpolation));
+                this.animationsSpeed.baseSpeed() * speedMultiplier, interpolation));
     }
 
     private void interpolatePlayerHeight(final float start, final float end) {
         pushFinishedTask();
         this.playerTask = Optional.of(new FloatInterpolateTask(start, end, anchorHand(this.player::setHeight),
-                this.roomController.getAnimationsSpeed().baseSpeed() * HEIGHT_MOVEMENT_DURATION_MULTIPLIER,
-                Interpolation.linear));
+                this.animationsSpeed.baseSpeed() * HEIGHT_MOVEMENT_DURATION_MULTIPLIER, Interpolation.linear));
     }
 
     private void interpolatePlayerDownUpAndCall(final Runnable runnable) {
@@ -244,7 +250,7 @@ public abstract class AbstractRoomTask implements LoopableTask {
     }
 
     private <T extends Entity> T registerEntity(final T entity) {
-        this.roomController.getRoomScreen().addEntities(entity);
+        this.roomScreen.addEntities(entity);
         return entity;
     }
 

@@ -1,15 +1,18 @@
 package todo.rooms.tasks;
 
 import todo.controller.ExecutionController;
-import todo.rooms.RoomController;
+import todo.controller.RoomController;
+import todo.rooms.AnimationsSpeed;
 import todo.rooms.RoomEventListener;
+import todo.screens.RoomScreen;
 
 public class StepTask extends AbstractRoomTask {
     private boolean hasStepped;
 
-    public StepTask(final RoomController roomController, final ExecutionController execution,
+    public StepTask(final RoomController roomController, final RoomScreen roomScreen,
+            final AnimationsSpeed animationsSpeed, final ExecutionController execution,
             final RoomEventListener roomEventListener) {
-        super(roomController, execution, roomEventListener);
+        super(roomController, roomScreen, animationsSpeed, execution, roomEventListener);
         this.hasStepped = false;
     }
 

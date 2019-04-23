@@ -1,10 +1,8 @@
-package todo.rooms;
+package todo.controller;
 
+import java.util.List;
 import java.util.Optional;
 
-import todo.controller.ExecutionController;
-import todo.controller.LevelController;
-import todo.screens.RoomScreen;
 import todo.vm.instructions.Instruction;
 
 /**
@@ -13,19 +11,9 @@ import todo.vm.instructions.Instruction;
  */
 public interface RoomController {
     /**
-     * @return the room
-     */
-    Room getRoom();
-
-    /**
      * @return the level controller
      */
     LevelController getLevelController();
-
-    /**
-     * @return the room screen
-     */
-    RoomScreen getRoomScreen();
 
     /**
      * This method returns the execution controller only if the program is currently
@@ -34,11 +22,6 @@ public interface RoomController {
      * @return the execution controller
      */
     Optional<ExecutionController> getExecutionController();
-
-    /**
-     * @return the speed of animations
-     */
-    AnimationsSpeed getAnimationsSpeed();
 
     /**
      * Called when the user wants to play the program.
@@ -91,45 +74,10 @@ public interface RoomController {
     boolean isPlaying();
 
     /**
-     * @return true if the UI is locked
-     */
-    boolean isUiLocked();
-
-    /**
      * @return true if the program can be stepped (i.e. only when play has not yet
      *         been pressed)
      */
     boolean canStep();
-
-    /**
-     * Called when the user wants to exit the room and go back to the main menu.
-     */
-    void onExit();
-
-    /**
-     * Called when the user wants to get the details about this level.
-     */
-    void onInfo();
-
-    /**
-     * Called when the user wants to speed up the simulation.
-     */
-    void onIncreaseSpeed();
-
-    /**
-     * @return true if the user can go faster
-     */
-    boolean canIncreaseSpeed();
-
-    /**
-     * Called when the user wants to slow down the simulation.
-     */
-    void onDecreaseSpeed();
-
-    /**
-     * @return true if the user can go slower
-     */
-    boolean canDecreaseSpeed();
 
     /**
      * Called when the user wants to clear the program.
@@ -176,14 +124,7 @@ public interface RoomController {
     int getPosition(Instruction instruction);
 
     /**
-     * @return the number of instructions in the program
+     * @return the instructions in the program
      */
-    int getInstructionsCount();
-
-    /**
-     * When called (at each frame) it causes the update of its taskManager
-     *
-     * @param deltaTime
-     */
-    void onUpdate(float deltaTime);
+    List<Instruction> getInstructions();
 }
