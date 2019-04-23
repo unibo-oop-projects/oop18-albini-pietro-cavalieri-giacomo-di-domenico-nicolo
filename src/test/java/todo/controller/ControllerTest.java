@@ -27,14 +27,4 @@ public class ControllerTest {
     public void testLoadUnexistingLevel() {
         this.controller.loadLevel("MailRoom");
     }
-
-    @Test(expected = IllegalArgumentException.class)
-    public void testOverflowGameSpeed() {
-        this.controller.setGameSpeed(2);
-    }
-
-    @Test(expected = IllegalArgumentException.class)
-    public void testUnderflowGameSpeed() {
-        this.controller.setGameSpeed(-2);
-    }
 }
