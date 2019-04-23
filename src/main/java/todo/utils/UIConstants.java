@@ -135,13 +135,13 @@ public final class UIConstants {
      * @param level the {@link Level} for this button
      * @return a new {@link TextButton} for the {@link Level}
      */
-    public static TextButton fromLevelToButton(final Level level) {
+    public static TextButton fromLevelToButton(final int index) {
         final NinePatch levelPatch = new NinePatch(LEVEL_BUTTON_TEXTURE, BUTTON_PATCH_SIZE, BUTTON_PATCH_SIZE,
                 BUTTON_PATCH_SIZE, BUTTON_PATCH_SIZE);
         final NinePatchDrawable levelDrawable = new NinePatchDrawable(levelPatch);
         final TextButtonStyle numbersStyle = new TextButtonStyle(levelDrawable, levelDrawable, levelDrawable,
                 generateFont(ARIAL_BOLD_FONT_FILE, Color.BLACK, 16));
-        return new TextButton(Integer.toString(level.getProgressiveNumber()), numbersStyle);
+        return new TextButton(Integer.toString(index), numbersStyle);
     }
 
     /**

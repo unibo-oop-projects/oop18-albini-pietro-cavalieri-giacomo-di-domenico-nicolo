@@ -8,7 +8,6 @@ import com.badlogic.gdx.Graphics.DisplayMode;
 
 import todo.controller.Controller;
 import todo.controller.RoomControllerImpl;
-import todo.model.level.Level;
 import todo.view.drawables.screens.ResolutionManagerImpl;
 import todo.view.screens.RoomScreenImpl;
 
@@ -28,9 +27,8 @@ public class MenuObserverImpl implements MenuObserver {
     }
 
     @Override
-    public void openLevelScreen(final Level level) {
-        this.game.setScreen(
-                new RoomScreenImpl(new RoomControllerImpl(this.gameController.loadLevel(level.getTitle())), this));
+    public void openLevelScreen(final String title) {
+        this.game.setScreen(new RoomScreenImpl(new RoomControllerImpl(this.gameController.loadLevel(title)), this));
     }
 
     @Override
