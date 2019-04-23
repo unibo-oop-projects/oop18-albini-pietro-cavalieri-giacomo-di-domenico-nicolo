@@ -9,10 +9,6 @@ import java.util.stream.Stream;
 import org.junit.Before;
 import org.junit.Test;
 
-import todo.model.level.inputs.EnsureChars;
-import todo.model.level.inputs.EnsureLastZeros;
-import todo.model.level.inputs.EnsureNegatives;
-import todo.model.level.inputs.EnsureZeros;
 import todo.vm.Value;
 
 public class ModifierTest {
@@ -44,7 +40,7 @@ public class ModifierTest {
 
     @Test
     public void testEnsureLastZero() {
-        new EnsureLastZeros(1).setInitialValues(this.initialValues).update();
+        new EnsureLastZero().setInitialValues(this.initialValues).update();
         assertTrue(this.initialValues.get(this.initialValues.size() - 1).equals(Value.number(0)));
     }
 }

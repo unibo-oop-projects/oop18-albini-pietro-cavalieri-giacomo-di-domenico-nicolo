@@ -1,7 +1,6 @@
 package todo.model.level;
 
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
+import java.util.ArrayList;
 
 import org.junit.Test;
 
@@ -23,8 +22,7 @@ public class LevelBuilderTest {
         new LevelBuilder().setTitle("Busy Mail Room")
                           .setMemoryRows(0)
                           .setMemoryColumns(0)
-                          .setInputGenerator(new RandomIntegersGenerator(
-                                  Stream.generate(Value::empty).limit(10).collect(Collectors.toList())))
+                          .setInputGenerator(new RandomIntegersGenerator(new ArrayList<>()))
                           .addAllowedInstruction(Input.class)
                           .addToSolution(new Input())
                           .addValueToAddress(Value.number(0), 0)
@@ -35,8 +33,7 @@ public class LevelBuilderTest {
     public void testDoubleCreationBuilder() {
         final LevelBuilder builder = new LevelBuilder();
         builder.setTitle("Mail Room")
-               .setInputGenerator(new RandomIntegersGenerator(
-                       Stream.generate(Value::empty).limit(10).collect(Collectors.toList())))
+               .setInputGenerator(new RandomIntegersGenerator(new ArrayList<>()))
                .addAllowedInstruction(Input.class)
                .setDescription("Foo")
                .addAllowedInstruction(Output.class)
@@ -46,8 +43,7 @@ public class LevelBuilderTest {
                .addValueToAddress(Value.number(0), 0)
                .build();
         builder.setTitle("Mail Room")
-               .setInputGenerator(new RandomIntegersGenerator(
-                       Stream.generate(Value::empty).limit(10).collect(Collectors.toList())))
+               .setInputGenerator(new RandomIntegersGenerator(new ArrayList<>()))
                .addAllowedInstruction(Input.class)
                .setDescription("Foo")
                .addAllowedInstruction(Output.class)
