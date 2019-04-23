@@ -43,23 +43,24 @@ public class MenuScreen implements ObservableScreen {
         final Table levelsTable = new Table();
         final ScrollPane scrollPane = new ScrollPane(levelsTable);
 
-        titles.stream().forEach(lev -> {
-            final TextButton btn = UIConstants.fromLevelToButton(titles.size() - titles.indexOf(lev));
+        for (int i = 0; i < titles.size(); i++) {
+            final String level = titles.get(i);
+            final TextButton btn = UIConstants.fromLevelToButton(titles.size() - i);
             btn.addListener(new ChangeListener() {
                 @Override
                 public void changed(final ChangeEvent event, final Actor actor) {
-                    MenuScreen.this.observer.openLevelScreen(lev);
+                    MenuScreen.this.observer.openLevelScreen(level);
                 }
             });
             levelsTable.add(btn).padRight(10);
             levelsTable.add(
-                    new Label(lev, UIConstants.labelStyleFromFont(UIConstants.JOYSTIX_FONT_FILE, Color.BLACK, 20)));
+                    new Label(level, UIConstants.labelStyleFromFont(UIConstants.JOYSTIX_FONT_FILE, Color.BLACK, 20)));
             levelsTable.row();
-            if ((titles.size() - titles.indexOf(lev)) != 1) {
+            if ((titles.size() - i) != 1) {
                 levelsTable.add(new Image(UIConstants.ARROW_PATCH)).left().padLeft(5);
                 levelsTable.row();
             }
-        });
+        }
 
         scrollPane.layout();
         scrollPane.scrollTo(0, 0, 0, 0);
