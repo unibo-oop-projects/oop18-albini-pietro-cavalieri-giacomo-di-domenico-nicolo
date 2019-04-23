@@ -1,7 +1,7 @@
 package todo.view.menu;
 
+import java.util.List;
 import java.util.Objects;
-import java.util.Set;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
@@ -19,7 +19,6 @@ import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.Align;
 
 import todo.launcher.LauncherOptions;
-import todo.model.level.Level;
 import todo.utils.UIConstants;
 import todo.view.drawables.screens.ResolutionManagerImpl;
 
@@ -27,7 +26,7 @@ public class MenuScreen implements ObservableScreen {
     private final Stage stage;
     private MenuObserver observer;
 
-    public MenuScreen(final Set<Level> levels) {
+    public MenuScreen(final List<String> titles) {
         this.stage = new Stage(ResolutionManagerImpl.getInstance().getCurrentViewport());
 
         final Table mainTable = new Table();
@@ -44,25 +43,23 @@ public class MenuScreen implements ObservableScreen {
         final Table levelsTable = new Table();
         final ScrollPane scrollPane = new ScrollPane(levelsTable);
 
-        levels.stream()
-              .sorted((x, y) -> Integer.compare(y.getProgressiveNumber(), x.getProgressiveNumber()))
-              .forEach(lev -> {
-                  final TextButton btn = UIConstants.fromLevelToButton(lev);
-                  btn.addListener(new ChangeListener() {
-                      @Override
-                      public void changed(final ChangeEvent event, final Actor actor) {
-                          MenuScreen.this.observer.openLevelScreen(lev);
-                      }
-                  });
-                  levelsTable.add(btn).padRight(10);
-                  levelsTable.add(new Label(lev.getTitle(),
-                          UIConstants.labelStyleFromFont(UIConstants.JOYSTIX_FONT_FILE, Color.BLACK, 20)));
-                  levelsTable.row();
-                  if (lev.getProgressiveNumber() != 1) {
-                      levelsTable.add(new Image(UIConstants.ARROW_PATCH)).left().padLeft(5);
-                      levelsTable.row();
-                  }
-              });
+        titles.stream().forEach(lev -> {
+            final TextButton btn = UIConstants.fromLevelToButton(titles.size() - titles.indexOf(lev));
+            btn.addListener(new ChangeListener() {
+                @Override
+                public void changed(final ChangeEvent event, final Actor actor) {
+                    MenuScreen.this.observer.openLevelScreen(lev);
+                }
+            });
+            levelsTable.add(btn).padRight(10);
+            levelsTable.add(
+                    new Label(lev, UIConstants.labelStyleFromFont(UIConstants.JOYSTIX_FONT_FILE, Color.BLACK, 20)));
+            levelsTable.row();
+            if ((titles.size() - titles.indexOf(lev)) != 1) {
+                levelsTable.add(new Image(UIConstants.ARROW_PATCH)).left().padLeft(5);
+                levelsTable.row();
+            }
+        });
 
         scrollPane.layout();
         scrollPane.scrollTo(0, 0, 0, 0);

@@ -2,7 +2,6 @@ package todo.view.menu;
 
 import com.badlogic.gdx.Graphics.DisplayMode;
 
-import todo.model.level.Level;
 import todo.view.screens.RoomScreen;
 
 public interface MenuObserver {
@@ -11,7 +10,7 @@ public interface MenuObserver {
      *
      * @param level the level to be uploaded
      */
-    void openLevelScreen(Level level);
+    void openLevelScreen(String title);
 
     /**
      * Set the {@link SettingsScreen}

@@ -1,8 +1,6 @@
 package todo.controller;
 
-import java.util.Set;
-
-import todo.model.level.Level;
+import java.util.List;
 
 public interface Controller {
     /**
@@ -15,7 +13,8 @@ public interface Controller {
     LevelController loadLevel(String levelName);
 
     /**
-     * @return a {@link Set} of all available levels
+     * @return a {@link List} of all available levels' titles, sorted by their
+     *         progressive number
      */
-    Set<Level> getAvailableLevels();
+    List<String> getAvailableLevels();
 }

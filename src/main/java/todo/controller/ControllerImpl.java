@@ -1,9 +1,9 @@
 package todo.controller;
 
 import java.io.IOException;
-import java.util.Collections;
+import java.util.List;
 import java.util.Objects;
-import java.util.Set;
+import java.util.stream.Collectors;
 
 import todo.controller.clipboard.ClipboardProvider;
 import todo.model.level.Level;
@@ -25,7 +25,11 @@ public class ControllerImpl implements Controller {
     }
 
     @Override
-    public Set<Level> getAvailableLevels() {
-        return Collections.unmodifiableSet(this.levels.getAllLevels());
+    public List<String> getAvailableLevels() {
+        return this.levels.getAllLevels()
+                          .stream()
+                          .sorted((x, y) -> Integer.compare(y.getProgressiveNumber(), x.getProgressiveNumber()))
+                          .map(Level::getTitle)
+                          .collect(Collectors.toList());
     }
 }
