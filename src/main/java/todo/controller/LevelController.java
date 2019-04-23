@@ -3,8 +3,8 @@ package todo.controller;
 import java.util.List;
 import java.util.Set;
 
-import todo.controller.program.Program;
-import todo.events.EventManager;
+import todo.controller.events.EventManager;
+import todo.model.program.Program;
 import todo.vm.Value;
 import todo.vm.instructions.Instruction;
 

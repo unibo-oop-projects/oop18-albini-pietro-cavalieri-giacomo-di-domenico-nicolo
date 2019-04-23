@@ -6,9 +6,9 @@ import java.util.Objects;
 import java.util.Set;
 
 import todo.controller.clipboard.ClipboardProvider;
-import todo.level.Level;
-import todo.level.LevelsStorage;
-import todo.level.LevelsStorageImpl;
+import todo.model.level.Level;
+import todo.model.level.LevelsStorage;
+import todo.model.level.LevelsStorageImpl;
 import todo.utils.Checks;
 
 public class ControllerImpl implements Controller {

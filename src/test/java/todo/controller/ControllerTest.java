@@ -7,7 +7,7 @@ import java.util.NoSuchElementException;
 
 import org.junit.Test;
 
-import todo.controller.program.DummyClipboard;
+import todo.model.program.DummyClipboard;
 
 public class ControllerTest {
     private final static String LEVEL_TITLE = "Busy Mail Room";

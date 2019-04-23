@@ -11,8 +11,8 @@ import java.util.List;
 
 import org.junit.Test;
 
-import todo.controller.program.DummyClipboard;
-import todo.controller.program.Program;
+import todo.model.program.DummyClipboard;
+import todo.model.program.Program;
 import todo.vm.instructions.Decr;
 import todo.vm.instructions.Input;
 import todo.vm.instructions.Instruction;

@@ -2,7 +2,7 @@ package todo.controller;
 
 import java.util.Set;
 
-import todo.level.Level;
+import todo.model.level.Level;
 
 public interface Controller {
     /**

@@ -11,10 +11,10 @@ import java.util.stream.IntStream;
 
 import org.junit.Test;
 
-import todo.controller.program.DummyClipboard;
-import todo.controller.program.Program;
-import todo.events.ExecutionErrorEvent;
-import todo.events.WrongOutputEvent;
+import todo.controller.events.ExecutionErrorEvent;
+import todo.controller.events.WrongOutputEvent;
+import todo.model.program.DummyClipboard;
+import todo.model.program.Program;
 import todo.vm.ActionKind;
 import todo.vm.instructions.CopyFrom;
 import todo.vm.instructions.Input;

@@ -3,11 +3,11 @@ package todo.controller;
 import java.util.List;
 import java.util.Objects;
 
-import todo.events.ExecutionErrorEvent;
-import todo.events.PathologicalInputEvent;
-import todo.events.SuccessfulExecutionEvent;
-import todo.events.WrongOutputEvent;
-import todo.level.Level;
+import todo.controller.events.ExecutionErrorEvent;
+import todo.controller.events.PathologicalInputEvent;
+import todo.controller.events.SuccessfulExecutionEvent;
+import todo.controller.events.WrongOutputEvent;
+import todo.model.level.Level;
 import todo.utils.Checks;
 import todo.vm.Action;
 import todo.vm.Value;
