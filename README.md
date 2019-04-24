@@ -4,6 +4,9 @@
 realizzato come progetto per il corso di Programmazione ad Oggetti 2018-2019
 (Laurea in Ingegneria e Scienze Informatiche, Università di Bologna).
 
+Il contenuto di questo repository è rilasciato sotto licenza MIT. Vedere il
+file `LICENSE` per maggiori dettagli.
+
 [hrm]: https://tomorrowcorporation.com/humanresourcemachine
 
 ## Build
