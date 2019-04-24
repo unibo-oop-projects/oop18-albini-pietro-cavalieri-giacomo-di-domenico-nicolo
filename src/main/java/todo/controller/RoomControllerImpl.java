@@ -120,9 +120,6 @@ public class RoomControllerImpl implements RoomController {
 
     @Override
     public boolean isPlaying() {
-        if (this.execution.isPresent() && this.execution.get().hasFinished()) {
-            this.playState = PlayState.NONE;
-        }
         return this.playState != PlayState.NONE;
     }
 
@@ -134,7 +131,6 @@ public class RoomControllerImpl implements RoomController {
 
     @Override
     public boolean canStep() {
-        isPlaying(); // Update the state
         return this.playState != PlayState.FULLY;
     }
 
