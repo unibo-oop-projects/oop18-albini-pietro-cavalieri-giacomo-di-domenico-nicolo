@@ -5,6 +5,6 @@ public class InfiniteLoopException extends VmRuntimeException {
 
     @Override
     public String toString() {
-        return "The program is stuck in an infinte loop";
+        return "The program is stuck in an infinite loop";
     }
 }

@@ -29,6 +29,8 @@ class AddressableProgramInstructionActorImpl extends BaseProgramInstructionActor
         implements AddressableProgramInstructionActor {
     private static final int MAX_VISIBLE_ADDRESSES = 4;
     private static final float FONT_TO_SELECTBOX_RATIO = 0.5f;
+    private static final float SELECTBOX_PAD = 8f;
+    private static final float SELECTBOX_WIDTH_RATIO = 0.25f;
 
     private final Function<Integer, AddressableInstruction> instructionFunction;
     private int address;
@@ -94,7 +96,7 @@ class AddressableProgramInstructionActorImpl extends BaseProgramInstructionActor
                 listStyle);
         this.addressBox = new SelectBox<>(selectBoxStyle);
         this.addressBox.setMaxListCount(MAX_VISIBLE_ADDRESSES);
-        btn.add(this.addressBox).expand().pad(8f).width(width / 6).center().right();
+        btn.add(this.addressBox).expand().pad(SELECTBOX_PAD).width(width * SELECTBOX_WIDTH_RATIO).center().right();
         return btn;
     }
 }
