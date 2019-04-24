@@ -132,7 +132,9 @@ public class ProgramImpl implements Program {
     public void copy() {
         if (!this.instructions.isEmpty()) {
             final Printer printer = new PrinterImpl();
-            this.instructions.stream().map(instr -> (PrintableInstruction) instr).forEach(printer::add);
+            this.instructions.stream()
+                             .map(instr -> (PrintableInstruction) instr)
+                             .forEach(printer::add);
             this.clipboard.set(printer.generate());
         }
     }

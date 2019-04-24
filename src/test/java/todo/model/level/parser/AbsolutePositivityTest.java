@@ -75,9 +75,11 @@ public class AbsolutePositivityTest extends BaseParserTest {
     @Override
     @Test
     public void testInput() {
-        super.parsedLevel.getInput().stream().map(Value::asNumber).forEach(nat -> {
-            assertTrue(nat >= -10 && nat <= 10);
-        });
+        super.parsedLevel.getInput().stream()
+                                    .map(Value::asNumber)
+                                    .forEach(nat -> {
+                                        assertTrue(nat >= -10 && nat <= 10);
+                                    });
         assertEquals(10, super.parsedLevel.getInput().size());
     }
 

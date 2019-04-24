@@ -50,7 +50,9 @@ public final class SaveManager {
         }
 
         final Printer printer = new PrinterImpl();
-        programToSave.getInstructions().stream().map(instr -> (PrintableInstruction) instr).forEach(printer::add);
+        programToSave.getInstructions().stream()
+                                       .map(instr -> (PrintableInstruction) instr)
+                                       .forEach(printer::add);
         try (Writer writer = Files.newBufferedWriter(
                 Paths.get(SAVE_DIRECTORY + System.getProperty("file.separator") + levelController.getLevelTitle()))) {
             writer.write(printer.generate());

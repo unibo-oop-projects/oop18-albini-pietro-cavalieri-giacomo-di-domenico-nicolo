@@ -52,7 +52,10 @@ class RemoveCommand extends AbstractCommand {
     }
 
     private int indexOf(final UniqueId id) {
-        return this.instructions.stream().map(Instruction::getId).collect(Collectors.toList()).indexOf(id);
+        return this.instructions.stream()
+                                .map(Instruction::getId)
+                                .collect(Collectors.toList())
+                                .indexOf(id);
     }
 
     private Instruction getFromId(final UniqueId id) {

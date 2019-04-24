@@ -49,7 +49,9 @@ public abstract class AbstractFileSavingTest {
 
     protected Program createSimpleProgram(final List<Instruction> instructionList) {
         return new ProgramImpl(instructionList,
-                instructionList.stream().map(Instruction::getClass).collect(Collectors.toSet()), new DummyClipboard(),
+                instructionList.stream()
+                               .map(Instruction::getClass)
+                               .collect(Collectors.toSet()), new DummyClipboard(),
                 this.levelController.getEventManager());
     }
 
