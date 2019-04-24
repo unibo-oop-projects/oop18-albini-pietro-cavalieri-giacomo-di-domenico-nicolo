@@ -52,7 +52,10 @@ public class ZeroTerminatedSumTest extends BaseParserTest {
 
         super.builtLevel = new LevelImpl.LevelBuilder().setTitle("Zero Terminated Sum")
                                                        .setDescription(
-                                                               "The INPUT is filled with zero terminated strings!\nAdd together all the numbers in each string. When you reach the end of a string (marked by a ZERO), put your sum in the OUTPUT.\nReset and repeat for each string.")
+                                                               "The INPUT is filled with zero terminated strings!"
+                                                                       + "\nAdd together all the numbers in each string. "
+                                                                       + "When you reach the end of a string (marked by a ZERO), "
+                                                                       + "put your sum in the OUTPUT.\nReset and repeat for each string.")
                                                        .setInputGenerator(generator)
                                                        .setMemoryRows(2)
                                                        .setMemoryColumns(3)
@@ -95,9 +98,7 @@ public class ZeroTerminatedSumTest extends BaseParserTest {
     @Test
     public void testInput() {
         final List<Value> values = super.parsedLevel.getInput();
-        values.stream()
-              .map(Value::asNumber)
-              .forEach(val -> assertTrue(val <= 10 && val >= -10));
+        values.stream().map(Value::asNumber).forEach(val -> assertTrue(val <= 10 && val >= -10));
         assertTrue(values.stream().filter(val -> val.asNumber() == 0).count() >= 5);
         assertTrue(values.stream().filter(val -> val.asNumber() < 0).count() >= 2);
         assertEquals(Value.number(0), values.get(values.size() - 1));
