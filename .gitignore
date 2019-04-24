@@ -11,5 +11,9 @@
 # Game stuff
 /.todo-debug
 
+# Report stuff
+/report/build
+/report/src/images/**/*.pdf
+
 # Blender backups
 .blend1
