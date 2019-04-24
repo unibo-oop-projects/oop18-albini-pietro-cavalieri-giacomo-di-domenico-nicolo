@@ -385,23 +385,23 @@ da lui incollato. Tramite questo approccio l'aggiunta del nuovo evento
 \begin{figure}[H]
 \centering
 \includegraphics{images/design/cavalieri/events}
-\caption{Schema UML della struttura di EventManager e LevelController
-che ne fa uso}
+\caption{
+    Schema UML della struttura di \texttt{EventManager} e
+    \texttt{LevelController} che ne fa uso
+}
 \end{figure}
 
 \subsubsection{FileSavingTests}
 
-Durante l'esecuzione dei test è sorto il problema di evitare la
-sovrascrittura di eventuali programmi scritti dall'utente e salvati su
-file in automatico dalla applicazione. Per risolvere tale problema
-massimizzando il riuso di codice ho adottato il pattern \emph{Template
-Method} realizzando una classe di test \texttt{AbstractFileSavingTest}
-che mantenesse la logica necessaria ad eseguire un backup
-temporaneo dei programmi dell'utente per poi ripristinarli una volta
-terminato il test. In tal proposito i metodi template sono
-\texttt{prepareTest} e \texttt{restoreProgram} i quali chiamano
-rispettivamente i metodi protetti \texttt{onBefore} e \texttt{onAfter}
-(con implementazione di default vuota).
+Durante l'esecuzione dei test è sorto il problema di evitare la sovrascrittura
+di eventuali programmi scritti dall'utente e salvati su file in automatico
+dalla applicazione. Per risolvere tale problema massimizzando il riuso di
+codice ho adottato il pattern \emph{Template Method} realizzando una classe di
+test \texttt{AbstractFileSavingTest} che mantenesse la logica necessaria ad
+eseguire un backup temporaneo dei programmi dell'utente per poi ripristinarli
+una volta terminato il test. In tal proposito i metodi template sono
+\texttt{prepareTest} e \texttt{restoreProgram} i quali chiamano rispettivamente
+i metodi protetti e astratti \texttt{onBefore} e \texttt{onAfter}.
 
 Così facendo ogni test che estende tale classe potrà semplicemente
 stabilire le politiche da adottare prima e dopo l'esecuzione di ciascun
@@ -461,11 +461,13 @@ robusta.
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{images/design/didomenico/entity-builder}
-\caption{Schema UML dei builder. Ogni entità ha come classe innestata
-statica un'implementazione della rispettiva interfaccia builder. S è il
-self-type, mentre E è il tipo dell'entità prodotta. In BeltBuilder, E
-viene ristretto per poter accettare solo sottotipi dell'interfaccia
-Belt.}
+\caption{
+    Schema UML dei builder. Ogni entità ha come classe innestata statica
+    un'implementazione della rispettiva interfaccia builder. \texttt{S} è il
+    self-type, mentre \texttt{E} è il tipo dell'entità prodotta. In
+    \texttt{BeltBuilder}, \texttt{E} viene ristretto per poter accettare solo
+    sottotipi dell'interfaccia Belt.
+}
 \end{figure}
 
 \subsubsection{Drawable}
@@ -617,8 +619,10 @@ essere usato dal resto del codice.
 \begin{figure}[H]
 \centering
 \includegraphics{images/design/guerra/level-storage}
-\caption{Schema UML della relazione tra Level - LevelStorage -
-LevelParser}
+\caption{
+    Schema UML della relazione tra \texttt{Level} - \texttt{LevelStorage} -
+    \texttt{LevelParser}
+}
 \end{figure}
 
 Le principali challenges nello sviluppo del parser sono stati l'utilizzo

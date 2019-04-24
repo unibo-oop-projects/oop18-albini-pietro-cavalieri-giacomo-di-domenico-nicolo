@@ -9,17 +9,17 @@ scritto fosse corretto, sia di effettuare modifiche successivamente con
 la confidenza di non causare problemi a parti del gioco fino a prima
 funzionanti.
 
-Oltre ad eseguire i test localmente, abbiamo configurato nel repository
-in cui è avvenuto lo sviluppo un servizio di CI (continuous integration)
-in modo che ogni modifica venisse testata automaticamente su Linux,
-macOS e Windows. In particolare abbiamo utilizzato Travis CI come
-piattaforma di CI e Gradle per poter eseguire agilmente i test al di
-fuori di Eclipse. Questo ha permesso a tutti i membri del gruppo di fare
-modifiche a codice dipendente dalla piattaforma (per esempio la gestione
-dei file di salvataggio) senza preoccuparsi di testare manualmente su
-ogni sistema operativo. Inoltre il CI ha fornito un feedback immediato
-durante la review delle modifiche altrui, eliminando la necessità di
-scaricare il codice localmente ed eseguire i test.
+Oltre ad eseguire i test localmente, abbiamo configurato nel repository in cui
+è avvenuto lo sviluppo un servizio di CI (continuous integration) in modo che
+ogni modifica venisse testata automaticamente su Linux, macOS e Windows
+(quest'ultimo solo per un periodo limitato di tempo a causa di problemi con il
+servizio di CI). In particolare abbiamo utilizzato Travis CI come piattaforma
+di CI e Gradle per poter eseguire agilmente i test al di fuori di Eclipse.
+Questo ha permesso a tutti i membri del gruppo di fare modifiche a codice
+dipendente dalla piattaforma (per esempio la gestione dei file di salvataggio)
+senza preoccuparsi di testare manualmente su ogni sistema operativo. Inoltre il
+CI ha fornito un feedback immediato durante la review delle modifiche altrui,
+eliminando la necessità di scaricare il codice localmente ed eseguire i test.
 
 L'interfaccia grafica è stata testata manualmente durante lo sviluppo, e
 i test sono stati compiuti aprendo un livello, creando il programma
