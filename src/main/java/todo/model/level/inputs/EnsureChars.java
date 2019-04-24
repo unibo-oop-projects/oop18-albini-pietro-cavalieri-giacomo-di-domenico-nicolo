@@ -10,7 +10,7 @@ import todo.vm.Value;
  * Right now it places them at the beginning, if {@link ShuffleInput} is called
  * after they will be in random positions.
  */
-public class EnsureChars extends AbstractModifierWithCount implements ModifierWithCount {
+public class EnsureChars extends AbstractModifierWithCount {
     private static final int A = 65;
     private static final int Z = 90;
 
