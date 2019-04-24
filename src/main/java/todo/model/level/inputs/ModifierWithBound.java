@@ -8,5 +8,5 @@ public interface ModifierWithBound extends InputModifier {
     /**
      * @param bound the maximum/minimum {@link Value} for the element to be added
      */
-    public void setBound(int bound);
+    void setBound(int bound);
 }

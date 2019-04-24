@@ -72,7 +72,7 @@ public class ExecutionControllerImpl implements ExecutionController {
         return resultingAction;
     }
 
-    private final boolean isOutputCorrect(final List<Value> correctOutput, final List<Value> userOutput) {
+    private boolean isOutputCorrect(final List<Value> correctOutput, final List<Value> userOutput) {
         return !(userOutput.size() > correctOutput.size()
                 || !correctOutput.subList(0, userOutput.size()).equals(userOutput));
     }

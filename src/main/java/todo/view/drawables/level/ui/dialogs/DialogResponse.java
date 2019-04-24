@@ -15,7 +15,7 @@ public enum DialogResponse {
 
     private final String buttonText;
 
-    private DialogResponse(final String buttonText) {
+    DialogResponse(final String buttonText) {
         this.buttonText = buttonText;
     }
 
