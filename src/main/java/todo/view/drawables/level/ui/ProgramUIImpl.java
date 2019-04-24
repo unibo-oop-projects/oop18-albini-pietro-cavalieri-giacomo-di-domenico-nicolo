@@ -3,6 +3,7 @@ package todo.view.drawables.level.ui;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -77,12 +78,11 @@ public class ProgramUIImpl implements ProgramUI {
         // Create the commands group, where all the possible instructions are present
         final Group commandsGroup = new VerticalGroup();
         commandsGroup.setWidth(uiWidth / 2);
+        final Set<Class<? extends Instruction>> allowed = roomController.getLevelController()
+                                                                        .getLevelAllowedInstructions();
         final List<Class<? extends Instruction>> instructionsOrder = instructionStyling.getInstructionActorOrder()
                                                                                        .stream()
-                                                                                       .filter(c -> roomController.getLevelController()
-                                                                                                                  .getLevelAllowedInstructions()
-                                                                                                                  .contains(
-                                                                                                                          c))
+                                                                                       .filter(c -> allowed.contains(c))
                                                                                        .collect(Collectors.toList());
         for (final Class<? extends Instruction> instruction : instructionsOrder) {
             final InstructionActor commandsButton = templateFactory.fromInstructionClass(instruction);

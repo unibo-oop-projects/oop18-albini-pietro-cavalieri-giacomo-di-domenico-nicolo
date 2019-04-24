@@ -231,35 +231,24 @@ public final class RoomScreenImpl implements RoomScreen {
 
     private void refreshRoom() {
         final List<ValueBox> initialInput = this.roomController.getLevelController()
-                                                               .getCurrentInput()
-                                                               .stream()
-                                                               .filter(val -> val.isPresent())
-                                                               .map(val -> new ValueBoxImpl.Builder().value(val)
-                                                                                                     .build())
-                                                               .collect(Collectors.toList());
+                .getCurrentInput()
+                .stream()
+                .filter(val -> val.isPresent())
+                .map(val -> new ValueBoxImpl.Builder().value(val).build())
+                .collect(Collectors.toList());
         final List<Optional<ValueBox>> initialMemory = this.roomController.getLevelController()
-                                                                          .getLevelMemoryAddresses()
-                                                                          .stream()
-                                                                          .map(val -> {
-                                                                              if (val.isPresent()) {
-                                                                                  return new ValueBoxImpl.Builder().value(
-                                                                                          val).build();
-                                                                              } else {
-                                                                                  return null;
-                                                                              }
-                                                                          })
-                                                                          // This is done in two steps otherwise Java's
-                                                                          // type inference screws up
-                                                                          .map(val -> Optional.ofNullable(val))
-                                                                          .collect(Collectors.toList());
-        this.room = new RoomImpl.Builder(this.animationsSpeed).initialInput(initialInput)
-                                                              .memoryArea(
-                                                                      this.roomController.getLevelController()
-                                                                                         .getLevelMemoryAreaWidth(),
-                                                                      this.roomController.getLevelController()
-                                                                                         .getLevelMemoryAreaHeight(),
-                                                                      initialMemory)
-                                                              .build();
+                .getLevelMemoryAddresses()
+                .stream()
+                .map(val -> val.isPresent() ? new ValueBoxImpl.Builder().value(val).build() : null)
+                // This is done in two steps otherwise Java's
+                // type inference screws up
+                .map(val -> Optional.ofNullable(val))
+                .collect(Collectors.toList());
+        this.room = new RoomImpl.Builder(this.animationsSpeed)
+                .initialInput(initialInput)
+                .memoryArea(this.roomController.getLevelController().getLevelMemoryAreaWidth(),
+                            this.roomController.getLevelController().getLevelMemoryAreaHeight(), initialMemory)
+                .build();
         // Clear everything
         this.entities.clear();
         this.entitiesToDrawables.clear();
