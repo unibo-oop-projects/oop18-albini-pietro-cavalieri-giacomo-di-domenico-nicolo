@@ -7,7 +7,11 @@ public enum DialogResponse {
     /**
      * The user pressed the OK button.
      */
-    OK("OK"), GO_TO_MENU("Go back to the menu");
+    OK("OK"),
+    /**
+     * The user pressed the GO BACK TO THE MENU button.
+     */
+    GO_TO_MENU("Go back to the menu");
 
     private final String buttonText;
 

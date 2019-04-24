@@ -139,8 +139,8 @@ public abstract class BaseDrawable<E extends Entity> implements Drawable<E> {
      *            position of the entity
      * @param rotDelta is the delta for the rotation relative to the absolute
      *            rotation of the entity
-     * @param scaleDelta is the delta for the transform relative to the absolute
-     *            scale of the entity
+     * @param scaleDelta is the delta for the scale relative to the absolute scale
+     *            of the entity
      */
     protected final void draw(final SpriteBatch batch, final TextureRegion textureRegion, final Vector2 posDelta,
             final float rotDelta, final Vector2 scaleDelta) {
