@@ -11,9 +11,6 @@ import java.util.stream.IntStream;
 import org.junit.Before;
 import org.junit.Test;
 
-import todo.view.entities.tasks.LoopableTask;
-import todo.view.entities.tasks.LoopableTaskManager;
-
 public abstract class BaseLoopableTaskManagerTest<T extends LoopableTaskManager> {
     private final T manager;
     private final int tasksCount;

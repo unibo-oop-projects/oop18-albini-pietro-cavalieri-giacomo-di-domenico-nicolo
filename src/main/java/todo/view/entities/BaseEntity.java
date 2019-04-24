@@ -144,7 +144,7 @@ public abstract class BaseEntity implements Entity {
      * @param <S> is the self type
      * @param <E> is the entity type to be spawned
      */
-    public static abstract class Builder<S extends Builder<? extends S, E>, E extends Entity>
+    public abstract static class Builder<S extends Builder<? extends S, E>, E extends Entity>
             implements EntityBuilder<S, E> {
         private static final Vector2 ONE = new Vector2(1, 1);
 

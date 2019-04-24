@@ -9,7 +9,7 @@ import todo.controller.RoomController;
 
 /**
  * This internal use only class represents the delete drop zone, that goes on
- * top of the game itself, allowing instruction dropped here to be deleted
+ * top of the game itself, allowing instruction dropped here to be deleted.
  */
 class DeleteDropZone extends BaseDropZone {
     private final RoomController roomController;
@@ -19,7 +19,7 @@ class DeleteDropZone extends BaseDropZone {
      *
      * @param roomController is the room controller
      */
-    public DeleteDropZone(final RoomController roomController, final ProgramUI programUI) {
+    DeleteDropZone(final RoomController roomController, final ProgramUI programUI) {
         super(programUI.getDragAndDrop());
         this.roomController = Objects.requireNonNull(roomController);
     }

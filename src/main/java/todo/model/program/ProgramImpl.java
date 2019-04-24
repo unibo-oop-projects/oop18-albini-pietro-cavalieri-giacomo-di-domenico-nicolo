@@ -27,7 +27,7 @@ import todo.vm.printer.PrinterImpl;
  * removing one.
  */
 public class ProgramImpl implements Program {
-    private final static int MAX_HISTORY_LAYERS = 20;
+    private static final int MAX_HISTORY_LAYERS = 20;
 
     private final Set<Class<? extends Instruction>> allowedInstructions;
     private final List<ProgramCommand> commandsHistory;
@@ -132,7 +132,9 @@ public class ProgramImpl implements Program {
     public void copy() {
         if (!this.instructions.isEmpty()) {
             final Printer printer = new PrinterImpl();
-            this.instructions.stream().map(instr -> (PrintableInstruction) instr).forEach(printer::add);
+            this.instructions.stream()
+                             .map(instr -> (PrintableInstruction) instr)
+                             .forEach(printer::add);
             this.clipboard.set(printer.generate());
         }
     }

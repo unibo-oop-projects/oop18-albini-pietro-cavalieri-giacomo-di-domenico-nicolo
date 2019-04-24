@@ -59,7 +59,7 @@ public abstract class BaseBelt extends BaseTaskAcceptingEntity<LoopableTaskManag
     }
 
     /**
-     * Get a reference to the modifiable collection for internal use
+     * Get a reference to the modifiable collection for internal use.
      *
      * @return the {@link Deque} that holds the {@link ValueBox}.
      */

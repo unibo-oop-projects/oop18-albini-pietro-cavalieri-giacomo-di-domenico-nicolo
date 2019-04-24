@@ -12,11 +12,12 @@ public interface EventManager {
      * Events, thus performing the required actions whenever of a handled type takes
      * place.
      *
-     * @param type    specifies the {@link Class} of the {@link Event} that will
-     *                trigger the handler to perform the associated action
+     * @param type specifies the {@link Class} of the {@link Event} that will
+     *            trigger the handler to perform the associated action
      * @param handler a {@link Consumer} that will consume an {@link Event} of type
-     *                T when the method {@link #dispatch} is called with an Event of
-     *                type T as parameter
+     *            T when the method {@link #dispatch} is called with an Event of
+     *            type T as parameter
+     * @param <T> the type of the Event
      */
     <T extends Event> void listen(Class<T> type, Consumer<T> handler);
 
@@ -27,7 +28,8 @@ public interface EventManager {
      * method {@link #listen}) to consume the Event passed as a parameter.
      *
      * @param event an {@link Event} that took place and has to be handled by the
-     *              manager
+     *            manager
+     * @param <T> the type of Event
      */
     <T extends Event> void dispatch(T event);
 }

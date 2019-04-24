@@ -92,9 +92,9 @@ public class AbsolutePositivityTest extends BaseParserTest {
     @Test
     public void testInput() {
         final List<Value> values = super.parsedLevel.getInput();
-        values.stream().map(Value::asNumber).forEach(nat -> {
-            assertTrue(nat >= -10 && nat <= 10);
-        });
+        values.stream()
+              .map(Value::asNumber)
+              .forEach(nat -> assertTrue(nat >= -10 && nat <= 10));
         assertTrue(values.stream().filter(val -> val.asNumber() == 0).count() > 0);
         assertTrue(values.stream().filter(val -> val.asNumber() < 0).count() > 0);
         assertEquals(10, super.parsedLevel.getInput().size());

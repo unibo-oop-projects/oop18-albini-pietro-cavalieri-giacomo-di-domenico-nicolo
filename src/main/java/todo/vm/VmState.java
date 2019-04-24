@@ -20,13 +20,13 @@ public interface VmState {
      * Set the value of an internal VM register.
      *
      * @param register the register name
-     * @param value    the new register value
+     * @param value the new register value
      * @throws NullPointerException if the value is null
      */
     void setRegister(Register register, Value value);
 
     /**
-     * Get the value stored in a memory address
+     * Get the value stored in a memory address.
      *
      * @param address the memory address to fetch
      * @return the value stored in the memory address
@@ -38,7 +38,7 @@ public interface VmState {
      * Set the value of a memory address.
      *
      * @param address the memory address to update
-     * @param value   the value to store
+     * @param value the value to store
      * @throws VmRuntimeException if the memory address does not exist
      */
     void setMemoryAddress(int address, Value value) throws VmRuntimeException;

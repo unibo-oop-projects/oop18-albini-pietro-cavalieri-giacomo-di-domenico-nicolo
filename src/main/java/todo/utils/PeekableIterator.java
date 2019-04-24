@@ -5,6 +5,8 @@ import java.util.Iterator;
 /**
  * A peekable iterator is an iterator that also allows to "peek" the next value,
  * returning it without consuming it.
+ * 
+ * @param <T> the type of the elements of the iterator
  */
 public interface PeekableIterator<T> extends Iterator<T> {
     /**

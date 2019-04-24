@@ -29,15 +29,15 @@ public class InterpolateTask<T> implements LoopableTask {
     /**
      * Create a new interpolation task.
      *
-     * @param interpolator  is the {@link Interpolator} instance that knows how to
-     *                      interpolate between values of the specified type
-     * @param from          is the starting value to be interpolated
-     * @param to            is the end value to be interpolated
-     * @param setter        is a {@link Consumer} that specifies how to apply the
-     *                      interpolated result
-     * @param duration      is the duration of the interpolation
+     * @param interpolator is the {@link Interpolator} instance that knows how to
+     *            interpolate between values of the specified type
+     * @param from is the starting value to be interpolated
+     * @param to is the end value to be interpolated
+     * @param setter is a {@link Consumer} that specifies how to apply the
+     *            interpolated result
+     * @param duration is the duration of the interpolation
      * @param interpolation is an instance of the {@link Interpolation} class that
-     *                      specifies how to interpolate the values
+     *            specifies how to interpolate the values
      */
     public InterpolateTask(final Interpolator<T> interpolator, final T from, final T to, final Consumer<T> setter,
             final float duration, final Interpolation interpolation) {

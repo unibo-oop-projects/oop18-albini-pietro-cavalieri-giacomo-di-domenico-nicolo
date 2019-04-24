@@ -5,7 +5,7 @@ import com.badlogic.gdx.scenes.scene2d.Stage;
 
 /**
  * This interface adds a method to return the {@link Stage} of the
- * {@link Screen}
+ * {@link Screen}.
  */
 public interface ObservableScreen extends Screen {
     /**
@@ -14,9 +14,9 @@ public interface ObservableScreen extends Screen {
     Stage getStage();
 
     /**
-     * Set a new {@link MenuObserver} for this {@link Screen}
+     * Set a new {@link MenuObserver} for this {@link Screen}.
      *
-     * @param observer
+     * @param observer the {@link MenuObserver} to be registered
      */
     void setObserver(MenuObserver observer);
 }

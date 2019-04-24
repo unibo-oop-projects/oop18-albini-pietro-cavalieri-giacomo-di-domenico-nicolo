@@ -8,8 +8,8 @@ import todo.view.entities.tasks.SequentialLoopableTaskManager;
 /**
  * This interface represents a player that has a
  * {@link SequentialLoopableTaskManager} that can accept a
- * {@link todo.view.entities.tasks.LoopableTask}. The player has a hand, that can
- * hold a {@link todo.entities.ValueBox}.
+ * {@link todo.view.entities.tasks.LoopableTask}. The player has a hand, that
+ * can hold a {@link todo.entities.ValueBox}.
  */
 public interface Player extends TaskAcceptingEntity<SequentialLoopableTaskManager> {
     /**

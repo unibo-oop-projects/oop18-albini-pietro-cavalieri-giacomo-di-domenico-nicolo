@@ -15,15 +15,15 @@ import todo.utils.Checks;
  * the subclasses to get the container that has been created as a constructor
  * parameter.
  *
- * @param <T> is the {@link java.util.Collection} of
- *            {@link todo.view.entities.tasks.LoopableTask} that will hold the tasks.
+ * @param <T> is the {@link Collection} of {@link LoopableTask} that will hold
+ *            the tasks.
  */
 public abstract class BaseLoopableTaskManager<T extends Collection<LoopableTask>> implements LoopableTaskManager {
 
     private final T container;
 
     /**
-     * Create a new base loopable task manager with the given task container
+     * Create a new base loopable task manager with the given task container.
      *
      * @param container is a collection of tasks
      */

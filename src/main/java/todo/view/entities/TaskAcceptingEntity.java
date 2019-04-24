@@ -8,7 +8,7 @@ import todo.view.entities.tasks.LoopableTaskManager;
  * manager.
  *
  * @param <M> is the {@link LoopableTaskManager} interface that the entity will
- *        have
+ *            have
  */
 public interface TaskAcceptingEntity<M extends LoopableTaskManager> extends Entity, LoopableTaskAcceptor<M> {
 

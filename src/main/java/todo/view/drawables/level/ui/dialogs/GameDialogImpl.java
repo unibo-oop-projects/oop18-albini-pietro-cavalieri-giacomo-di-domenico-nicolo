@@ -33,6 +33,8 @@ public class GameDialogImpl implements GameDialog {
      * @param text is the color-formattable text of the dialog
      * @param onButtonPress is a consumer of {@link DialogResponse} that contains
      *            the user's response to the dialog
+     * @param buttonColor the color of the button
+     * @param allowedResponses a comma-separated list of allowed responses
      */
     public GameDialogImpl(final Stage stage, final String text, final Consumer<DialogResponse> onButtonPress,
             final ButtonColor buttonColor, final DialogResponse... allowedResponses) {

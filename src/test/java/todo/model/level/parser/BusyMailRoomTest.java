@@ -52,9 +52,9 @@ public class BusyMailRoomTest extends BaseParserTest {
     @Override
     @Test
     public void testInput() {
-        super.parsedLevel.getInput().stream().map(Value::asNumber).forEach(nat -> {
-            assertTrue(nat >= 1 && nat <= 20);
-        });
+        super.parsedLevel.getInput().stream()
+                                    .map(Value::asNumber)
+                                    .forEach(nat -> assertTrue(nat >= 1 && nat <= 20));
         assertEquals(12, super.parsedLevel.getInput().size());
     }
 }

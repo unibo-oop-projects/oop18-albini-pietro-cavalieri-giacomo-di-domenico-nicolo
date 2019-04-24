@@ -85,7 +85,9 @@ public class ProgramInstructionActorFactoryImpl implements ProgramInstructionAct
 
     @Override
     public List<Integer> getUsedLabels() {
-        return this.instructionsToLabels.values().stream().distinct().collect(Collectors.toList());
+        return this.instructionsToLabels.values().stream()
+                                                 .distinct()
+                                                 .collect(Collectors.toList());
     }
 
     @Override

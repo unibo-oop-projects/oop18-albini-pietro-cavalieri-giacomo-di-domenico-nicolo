@@ -14,13 +14,13 @@ public class FloatInterpolateTask extends InterpolateTask<Float> {
     /**
      * Create a new float interpolation task.
      *
-     * @param from          is the starting value to be interpolated
-     * @param to            is the end value to be interpolated
-     * @param setter        is a {@link Consumer} that specifies how to apply the
-     *                      interpolated result
-     * @param duration      is the duration of the interpolation
+     * @param from is the starting value to be interpolated
+     * @param to is the end value to be interpolated
+     * @param setter is a {@link Consumer} that specifies how to apply the
+     *            interpolated result
+     * @param duration is the duration of the interpolation
      * @param interpolation is an instance of the {@link Interpolation} class that
-     *                      specifies how to interpolate the floats
+     *            specifies how to interpolate the floats
      */
     public FloatInterpolateTask(final float from, final float to, final Consumer<Float> setter, final float duration,
             final Interpolation interpolation) {

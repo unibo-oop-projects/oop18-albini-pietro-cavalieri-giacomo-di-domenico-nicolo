@@ -97,6 +97,7 @@ public interface Entity extends Updateable, Identifiable {
      *
      * @param visitor is the visitor of the entity
      * @return the value returned by the visitor
+     * @param <T> the type of the entity visited
      */
     <T> T visit(EntityVisitor<T> visitor);
 }

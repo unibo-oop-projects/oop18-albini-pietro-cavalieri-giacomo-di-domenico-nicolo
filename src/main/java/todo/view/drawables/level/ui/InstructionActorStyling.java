@@ -27,7 +27,7 @@ public interface InstructionActorStyling {
     String nameFromClass(Class<? extends Instruction> instructionClass);
 
     /**
-     * Get the order of the instrucions to be displayed
+     * Get the order of the instrucions to be displayed.
      *
      * @return the order of instructions
      */

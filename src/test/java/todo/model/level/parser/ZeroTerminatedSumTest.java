@@ -95,9 +95,9 @@ public class ZeroTerminatedSumTest extends BaseParserTest {
     @Test
     public void testInput() {
         final List<Value> values = super.parsedLevel.getInput();
-        values.stream().map(Value::asNumber).forEach(val -> {
-            assertTrue(val <= 10 && val >= -10);
-        });
+        values.stream()
+              .map(Value::asNumber)
+              .forEach(val -> assertTrue(val <= 10 && val >= -10));
         assertTrue(values.stream().filter(val -> val.asNumber() == 0).count() >= 5);
         assertTrue(values.stream().filter(val -> val.asNumber() < 0).count() >= 2);
         assertEquals(Value.number(0), values.get(values.size() - 1));

@@ -14,8 +14,8 @@ import todo.launcher.platforms.PlatformRegistry;
  * and starts the game with the correct flags specific for that platform.
  */
 public final class Launcher {
-    private final static String TO_LAUNCH = "todo.App";
-    private final static String DEBUG_FILE_NAME = ".todo-debug";
+    private static final String TO_LAUNCH = "todo.App";
+    private static final String DEBUG_FILE_NAME = ".todo-debug";
 
     private Launcher() {
     }

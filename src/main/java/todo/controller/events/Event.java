@@ -5,5 +5,8 @@ package todo.controller.events;
  * of the game.
  */
 public interface Event {
+    /**
+     * @return the message associated with this event
+     */
     String getMessage();
 }

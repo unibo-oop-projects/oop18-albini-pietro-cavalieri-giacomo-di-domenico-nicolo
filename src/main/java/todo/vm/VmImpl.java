@@ -105,7 +105,7 @@ public class VmImpl implements Vm {
         return register.isPresent() ? register.asNumber() : 0;
     }
 
-    private class State implements VmState {
+    private final class State implements VmState {
         private boolean shouldEnd;
         private final EnumMap<Register, Value> registers;
         private final List<Value> memoryAddresses;

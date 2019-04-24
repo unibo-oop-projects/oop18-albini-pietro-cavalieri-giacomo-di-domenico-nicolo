@@ -54,12 +54,9 @@ public class InterpolateTaskTest {
             this.manager.tick(1 / 5f);
         }
 
-        final List<Vector2> expected = Arrays.asList(new Vector2(2.8f, 1.8f),
-                                                     new Vector2(4.6f, 2.6f),
-                                                     new Vector2(6.4f, 3.4f),
-                                                     new Vector2(8.2f, 4.2f),
-                                                     new Vector2(10f, 5f));
-        
+        final List<Vector2> expected = Arrays.asList(new Vector2(2.8f, 1.8f), new Vector2(4.6f, 2.6f),
+                new Vector2(6.4f, 3.4f), new Vector2(8.2f, 4.2f), new Vector2(10f, 5f));
+
         for (int i = 0; i < expected.size(); i++) {
             assertTrue(expected.get(i).epsilonEquals(interpolatedValues.get(i), 0.001f));
         }

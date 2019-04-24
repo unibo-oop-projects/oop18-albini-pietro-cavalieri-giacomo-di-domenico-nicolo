@@ -61,6 +61,8 @@ public class ParserImpl implements Parser {
 
     /**
      * Create a new instance of the parser.
+     * 
+     * @param whitelistedInstructions the instructions that are allowed to be used
      */
     public ParserImpl(final Set<Class<? extends Instruction>> whitelistedInstructions) {
         this.whitelistedInstructions = Objects.requireNonNull(new HashSet<>((whitelistedInstructions)));
@@ -71,7 +73,7 @@ public class ParserImpl implements Parser {
         return new State(Objects.requireNonNull(input)).parse();
     }
 
-    private class State {
+    private final class State {
         private final String input;
         private final PeekableIterator<Token<?>> tokens;
         private final Map<String, Tuple2<Instruction, Span>> jumpTargets;
@@ -192,7 +194,7 @@ public class ParserImpl implements Parser {
         }
     }
 
-    private static class DummyTarget extends BaseInstruction {
+    private static final class DummyTarget extends BaseInstruction {
         private final String target;
         private final Span span;
 

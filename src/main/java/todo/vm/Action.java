@@ -52,6 +52,7 @@ public final class Action {
     }
 
     /**
+     * @param address the index of the memory address to be located
      * @return an Action representing a memory address being located
      */
     public static Action locateMemoryAddress(final int address) {
@@ -59,6 +60,7 @@ public final class Action {
     }
 
     /**
+     * @param address the index of the memory address whose content has to be copied
      * @return an Action representing a memory address being copied to the hand
      */
     public static Action copyFrom(final int address) {
@@ -66,6 +68,7 @@ public final class Action {
     }
 
     /**
+     * @param address the index of the memory address where to copy
      * @return an Action representing the hand being copied to the memory address
      */
     public static Action copyTo(final int address) {
@@ -73,6 +76,7 @@ public final class Action {
     }
 
     /**
+     * @param address the index of the memory address whose content has to be added
      * @return an Action representing adding the memory address to the hand
      */
     public static Action add(final int address) {
@@ -80,6 +84,7 @@ public final class Action {
     }
 
     /**
+     * @param address the index of the memory address whose content has to be subbed
      * @return an Action representing subtracting the memory address from the hand
      */
     public static Action sub(final int address) {
@@ -87,6 +92,8 @@ public final class Action {
     }
 
     /**
+     * @param address the index of the memory address whose content has to be
+     *            increased
      * @return an Action representing incrementing the content of a memory address
      */
     public static Action incr(final int address) {
@@ -94,6 +101,8 @@ public final class Action {
     }
 
     /**
+     * @param address the index of the memory address whose content has to be
+     *            decreased
      * @return an Action representing decrementing the content of a memory address
      */
     public static Action decr(final int address) {

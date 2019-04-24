@@ -49,6 +49,7 @@ public interface Vm {
 
     /**
      * @return the content of the provided memory address
+     * @param memoryAddress the index of the memory address
      * @throws NoSuchElementException if the memory address does not exist
      */
     Value getMemoryAddressContent(int memoryAddress);
