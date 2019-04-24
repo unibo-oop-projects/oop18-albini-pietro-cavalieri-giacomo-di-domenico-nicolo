@@ -8,8 +8,8 @@ package todo.view.entities.tasks;
 public interface SequentialLoopableTaskManager extends LoopableTaskManager {
     /**
      * Switch to the specified task, aborting the current one, causing it to execute
-     * its {@link todo.view.entities.tasks.LoopableTask#onDestroy()} method first. If the
-     * task does not exist, it gets added as the next to be run.
+     * its {@link todo.view.entities.tasks.LoopableTask#onDestroy()} method first.
+     * If the task does not exist, it gets added as the next to be run.
      *
      * @param task to be run
      */

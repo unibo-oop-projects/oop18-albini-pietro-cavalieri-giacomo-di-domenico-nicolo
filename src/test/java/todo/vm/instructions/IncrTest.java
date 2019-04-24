@@ -12,7 +12,6 @@ public class IncrTest extends BaseUnaryTest {
         unary(Value.number(41), Value.number(42));
     }
 
-
     @Test
     public void testPrintable() {
         assertPrintable("incr 5", new Incr(5));

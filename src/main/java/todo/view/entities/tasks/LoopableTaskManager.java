@@ -4,8 +4,8 @@ package todo.view.entities.tasks;
  * This interface represents a loopable task manager. Its implementations can
  * decide the task update policy (e.g. sequential or parallel) and are
  * responsible for calling correctly the various methods in the
- * {@link todo.view.entities.tasks.LoopableTask} interface. In case of a sequential
- * task policy (e.g. task queue), implement the
+ * {@link todo.view.entities.tasks.LoopableTask} interface. In case of a
+ * sequential task policy (e.g. task queue), implement the
  * {@link todo.view.entities.tasks.SequentialLoopableTaskManager} instead.
  */
 public interface LoopableTaskManager {

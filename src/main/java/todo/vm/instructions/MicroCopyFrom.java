@@ -13,7 +13,9 @@ class MicroCopyFrom implements MicroInstruction {
     @Override
     public Action execute(final VmState state, final VmCode code) throws VmRuntimeException {
         final int memoryAddress = state.getRegister(Register.RESOLVED_ADDRESS)
-                .orThrow(BrokenCodegenException.class, "No resolved address before calling copyfrom").asNumber();
+                                       .orThrow(BrokenCodegenException.class,
+                                               "No resolved address before calling copyfrom")
+                                       .asNumber();
         final Value content = state.getMemoryAddress(memoryAddress).orThrow(EmptyMemoryAddressException.class);
         state.setRegister(Register.MAIN_HAND, content);
         return Action.copyFrom(memoryAddress);

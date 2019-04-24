@@ -14,7 +14,7 @@ public interface LevelParser {
      * @return a new {@link Level} with the characteristics specified by the XML
      *         file
      * @throws LevelParsingException a custom made Exception for {@link Level}
-     *                               parsing related problems
+     *             parsing related problems
      */
     Level parseLevel(InputStream filePath) throws LevelParsingException;
 }

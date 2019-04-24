@@ -15,8 +15,9 @@ abstract class BaseMicroUnary implements MicroInstruction {
     @Override
     public Action execute(final VmState state, final VmCode code) throws VmRuntimeException {
         final int memoryAddress = state.getRegister(Register.RESOLVED_ADDRESS)
-                .orThrow(BrokenCodegenException.class, "No resolved address before calling a math microinstruction")
-                .asNumber();
+                                       .orThrow(BrokenCodegenException.class,
+                                               "No resolved address before calling a math microinstruction")
+                                       .asNumber();
         final Value content = state.getMemoryAddress(memoryAddress).orThrow(EmptyMemoryAddressException.class);
         Checks.require(!content.isASCII(), UnaryOpOnCharException.class);
         state.setMemoryAddress(memoryAddress, Value.number(calc(content.asNumber())));

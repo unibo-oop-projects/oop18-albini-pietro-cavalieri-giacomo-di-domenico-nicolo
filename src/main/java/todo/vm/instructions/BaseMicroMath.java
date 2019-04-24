@@ -15,8 +15,9 @@ abstract class BaseMicroMath implements MicroInstruction {
     public Action execute(final VmState state, final VmCode code) throws VmRuntimeException {
         final Value hand = state.getRegister(Register.MAIN_HAND).orThrow(EmptyHandException.class);
         final int memoryAddress = state.getRegister(Register.RESOLVED_ADDRESS)
-                .orThrow(BrokenCodegenException.class, "No resolved address before calling a math microinstruction")
-                .asNumber();
+                                       .orThrow(BrokenCodegenException.class,
+                                               "No resolved address before calling a math microinstruction")
+                                       .asNumber();
         final Value memory = state.getMemoryAddress(memoryAddress).orThrow(EmptyMemoryAddressException.class);
         state.setRegister(Register.MAIN_HAND, Value.number(calc(hand.asNumber(), memory.asNumber())));
         return getAction(memoryAddress);
