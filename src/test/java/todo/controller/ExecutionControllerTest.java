@@ -17,14 +17,11 @@ import todo.model.program.DummyClipboard;
 import todo.model.program.Program;
 import todo.vm.ActionKind;
 import todo.vm.instructions.CopyFrom;
-import todo.vm.instructions.Input;
 import todo.vm.instructions.Jump;
 import todo.vm.instructions.Output;
 
 public class ExecutionControllerTest extends AbstractFileSavingTest {
-    private static final String LEVEL_TITLE = "Busy Mail Room";
-    private static final String WRONG_OUTPUT_INFINITE_LOOP_LEVEL = "Copy Floor";
-    private static final String WRONG_OUTPUT_AFTER_GOOD_OUTPUT_LEVEL = "Copy Floor";
+    private static final String LEVEL_TITLE = "Copy Floor";
 
     private final Controller controller;
     private final List<String> errors;
@@ -42,9 +39,11 @@ public class ExecutionControllerTest extends AbstractFileSavingTest {
         final ExecutionController exec = startDefaultLevel();
         assertFalse(exec.hasFinished());
         assertTrue(exec.getOutput().isEmpty());
-        assertEquals(ActionKind.PICK_INPUT, exec.step().getKind());
+        assertEquals(ActionKind.LOCATE_MEMORY_ADDRESS, exec.step().getKind());
+        assertEquals(ActionKind.COPY_FROM, exec.step().getKind());
         assertEquals(ActionKind.DROP_OUTPUT, exec.step().getKind());
-        assertEquals(ActionKind.PICK_INPUT, exec.step().getKind());
+        assertEquals(ActionKind.LOCATE_MEMORY_ADDRESS, exec.step().getKind());
+        assertEquals(ActionKind.COPY_FROM, exec.step().getKind());
         assertEquals(ActionKind.DROP_OUTPUT, exec.step().getKind());
         // Executes the wrong instruction
         assertTrue(this.errors.isEmpty());
@@ -63,13 +62,13 @@ public class ExecutionControllerTest extends AbstractFileSavingTest {
     @Test(expected = IllegalStateException.class)
     public void testWrongStepAfterError() {
         final ExecutionController exec = startDefaultLevel();
-        IntStream.range(0, 5).forEach(i -> exec.step());
+        IntStream.range(0, 7).forEach(i -> exec.step());
         exec.step();
     }
 
     @Test
     public void testWrongOutputInfiniteLoop() throws IOException {
-        final LevelController level = loadLevel(WRONG_OUTPUT_INFINITE_LOOP_LEVEL);
+        final LevelController level = loadLevel(LEVEL_TITLE);
         final Program program = level.getProgram();
         // a JumpTarget is later moved here
         program.add(0, new CopyFrom(4));
@@ -85,7 +84,7 @@ public class ExecutionControllerTest extends AbstractFileSavingTest {
 
     @Test
     public void testWrongOutputAfterGoodOutput() throws IOException {
-        final LevelController level = loadLevel(WRONG_OUTPUT_AFTER_GOOD_OUTPUT_LEVEL);
+        final LevelController level = loadLevel(LEVEL_TITLE);
         final Program program = level.getProgram();
         program.add(0, new CopyFrom(4));
         program.add(1, new Output());
@@ -112,9 +111,9 @@ public class ExecutionControllerTest extends AbstractFileSavingTest {
     private ExecutionController startDefaultLevel() {
         final LevelController level = loadLevel(LEVEL_TITLE);
         final Program program = level.getProgram();
-        program.add(0, new Input());
+        program.add(0, new CopyFrom(1));
         program.add(1, new Output());
-        program.add(2, new Input());
+        program.add(2, new CopyFrom(4));
         program.add(3, new Output());
         program.add(4, new Output()); // Wrong Instruction to generate an error
         return level.start();

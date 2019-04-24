@@ -14,11 +14,11 @@ public interface InputModifier {
      *
      * @return the modified input
      */
-    public void update();
+    void update();
 
     /**
      * @param values the values to be modified by this modifier
      * @return this for fluent construction
      */
-    public InputModifier setInitialValues(List<Value> values);
+    InputModifier setInitialValues(List<Value> values);
 }

@@ -29,7 +29,8 @@ public class BusyMailRoomTest extends BaseParserTest {
 
         super.builtLevel = new LevelImpl.LevelBuilder().setTitle("Busy Mail Room")
                                                        .setDescription(
-                                                               "Grab each thing from the INPUT and drop each one into the OUTPUT. You have a new instruction!")
+                                                               "Grab each thing from the INPUT and drop each one into the OUTPUT. "
+                                                                       + "You have a new instruction!")
                                                        .setInputGenerator(generator)
                                                        .setMemoryRows(0)
                                                        .setMemoryColumns(0)
@@ -52,9 +53,7 @@ public class BusyMailRoomTest extends BaseParserTest {
     @Override
     @Test
     public void testInput() {
-        super.parsedLevel.getInput().stream()
-                                    .map(Value::asNumber)
-                                    .forEach(nat -> assertTrue(nat >= 1 && nat <= 20));
+        super.parsedLevel.getInput().stream().map(Value::asNumber).forEach(nat -> assertTrue(nat >= 1 && nat <= 20));
         assertEquals(12, super.parsedLevel.getInput().size());
     }
 }

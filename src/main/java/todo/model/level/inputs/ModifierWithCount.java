@@ -8,5 +8,5 @@ public interface ModifierWithCount extends InputModifier {
     /**
      * @param minCount the minimum count of elements to add
      */
-    public void setCount(int minCount);
+    void setCount(int minCount);
 }
