@@ -2,7 +2,6 @@ package todo.model.level.inputs;
 
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 
 import todo.utils.Checks;
 import todo.vm.Value;
@@ -14,16 +13,6 @@ import todo.vm.Value;
  */
 public abstract class AbstractInputModifier implements InputModifier {
     private List<Value> input;
-    private final Optional<Integer> minCount;
-
-    public AbstractInputModifier(final int minCount) {
-        Checks.require(minCount > 0, IllegalArgumentException.class);
-        this.minCount = Optional.of(minCount);
-    }
-
-    public AbstractInputModifier() {
-        this.minCount = Optional.empty();
-    }
 
     @Override
     public final InputModifier setInitialValues(final List<Value> values) {
@@ -34,9 +23,8 @@ public abstract class AbstractInputModifier implements InputModifier {
 
     @Override
     public final void update() {
-        this.input = modify(this.input, this.minCount);
+        modify(this.input);
     }
 
-    protected abstract List<Value> modify(final List<Value> input, final Optional<Integer> minCount);
-
+    protected abstract void modify(final List<Value> input);
 }

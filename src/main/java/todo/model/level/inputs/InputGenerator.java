@@ -29,4 +29,12 @@ public interface InputGenerator {
      * @return this allowing for fluent construction
      */
     InputGenerator setMax(int max);
+
+    /**
+     * Set the size of the input
+     *
+     * @param size the size of the input
+     * @return this allowing for fluent construction
+     */
+    InputGenerator setSize(int size);
 }

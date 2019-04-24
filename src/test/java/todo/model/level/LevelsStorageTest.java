@@ -6,19 +6,14 @@ import static org.junit.Assert.assertThat;
 import static org.junit.Assert.fail;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.NoSuchElementException;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import org.junit.Test;
 
-import todo.model.level.Level;
-import todo.model.level.LevelsStorage;
-import todo.model.level.LevelsStorageImpl;
 import todo.model.level.LevelImpl.LevelBuilder;
 import todo.model.level.inputs.InputGenerator;
 import todo.model.level.inputs.RandomIntegersGenerator;
-import todo.vm.Value;
 import todo.vm.instructions.Input;
 import todo.vm.instructions.Jump;
 import todo.vm.instructions.Output;
@@ -27,9 +22,8 @@ public class LevelsStorageTest {
     private static final String LEVEL_NAME = "Busy Mail Room";
 
     private Level getFirstLevel() {
-        final InputGenerator generator = new RandomIntegersGenerator(
-                Stream.generate(Value::empty).limit(12).collect(Collectors.toList()));
-        generator.setMin(1).setMax(20);
+        final InputGenerator generator = new RandomIntegersGenerator(new ArrayList<>());
+        generator.setMin(1).setMax(20).setSize(12);
         final Jump jump = new Jump();
         return new LevelBuilder().setTitle(LEVEL_NAME)
                                  .setDescription("Grab each thing from the INPUT and drop each one into the OUTPUT.")

@@ -9,8 +9,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
@@ -25,6 +23,8 @@ import todo.model.level.Level;
 import todo.model.level.LevelImpl.LevelBuilder;
 import todo.model.level.inputs.InputGenerator;
 import todo.model.level.inputs.InputModifier;
+import todo.model.level.inputs.ModifierWithBound;
+import todo.model.level.inputs.ModifierWithCount;
 import todo.model.level.inputs.RandomIntegersGenerator;
 import todo.vm.Value;
 import todo.vm.instructions.Instruction;
@@ -50,8 +50,8 @@ public class LevelParserImpl implements LevelParser {
     private static final String FORMAT_ATTRIBUTE = "format";
     private static final String VALUE_ATTRIBUTE = "value";
     private static final String REF_ATTRIBUTE = "ref";
-    private static final String SIZE_ATTRIBUTE = "size";
     private static final String COUNT_ATTRIBUTE = "minCount";
+    private static final String BOUND_ATTRIBUTE = "bound";
 
     private static final String ROWS_TAG = "rows";
     private static final String COLUMNS_TAG = "columns";
@@ -105,41 +105,34 @@ public class LevelParserImpl implements LevelParser {
 
     private void parseInputGenerator() throws LevelParsingException {
         final Node generatorNode = this.level.getElementsByTagName(INPUT_GENERATOR_NODE).item(0);
-        // Initialize input
-        List<Value> values = null;
-        if (generatorNode.getNodeType() == Node.ELEMENT_NODE) {
-            final Element element = (Element) generatorNode;
-            if (element.hasAttribute(SIZE_ATTRIBUTE)) {
-                final int inputSize = Integer.parseInt(element.getAttribute(SIZE_ATTRIBUTE));
-                values = Stream.generate(Value::empty).limit(inputSize).collect(Collectors.toList());
-            }
-        }
-        // Pass it through all the modifiers
+
+        // Create a list of modifiers
+        final List<InputModifier> modifiers = new ArrayList<>();
+
         final NodeList generatorList = generatorNode.getChildNodes();
         for (int i = 0; i < generatorList.getLength(); i++) {
             if (generatorList.item(i).getNodeType() == Node.ELEMENT_NODE) {
                 final Element element = (Element) generatorList.item(i);
-                final InputModifier modifier;
+                final InputModifier mod = getInstance(element.getTagName(), InputModifier.class, Optional.empty(),
+                        INPUTS_PACKAGE);
                 if (element.hasAttribute(COUNT_ATTRIBUTE)) {
-                    modifier = getInstance(element.getTagName(), InputModifier.class,
-                            Optional.of(Integer.parseInt(element.getAttribute(COUNT_ATTRIBUTE))), INPUTS_PACKAGE);
-                } else {
-                    modifier = getInstance(element.getTagName(), InputModifier.class, Optional.empty(), INPUTS_PACKAGE);
+                    final ModifierWithCount modWithCount = (ModifierWithCount) mod;
+                    modWithCount.setCount(Integer.parseInt(element.getAttribute(COUNT_ATTRIBUTE)));
                 }
-                modifier.setInitialValues(values);
-                modifier.update();
+                if (element.hasAttribute(BOUND_ATTRIBUTE)) {
+                    final ModifierWithBound modWithBound = (ModifierWithBound) mod;
+                    modWithBound.setBound(Integer.parseInt(element.getAttribute(BOUND_ATTRIBUTE)));
+                }
+                modifiers.add(mod);
             }
         }
         // Create the InputGenerator
-        final InputGenerator generator = new RandomIntegersGenerator(values);
-        // Set min and max for the Generator
+        final InputGenerator generator = new RandomIntegersGenerator(modifiers);
+        // Set min, max and size for the Generator
         if (generatorNode.getNodeType() == Node.ELEMENT_NODE) {
             final Element inputElement = (Element) generatorList;
             for (int j = 0; j < inputElement.getAttributes().getLength(); j++) {
                 final Node attribute = inputElement.getAttributes().item(j);
-                if (attribute.getNodeName().equals(SIZE_ATTRIBUTE)) {
-                    break;
-                }
                 final String setter = attribute.getNodeName().substring(0, 1).toUpperCase()
                         + attribute.getNodeName().substring(1);
                 try {
