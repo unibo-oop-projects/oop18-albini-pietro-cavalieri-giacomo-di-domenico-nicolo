@@ -26,5 +26,5 @@ public abstract class AbstractInputModifier implements InputModifier {
         modify(this.input);
     }
 
-    protected abstract List<Value> modify(final List<Value> input);
+    protected abstract void modify(final List<Value> input);
 }

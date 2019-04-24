@@ -15,11 +15,10 @@ public class EnsureChars extends AbstractModifierWithCount implements ModifierWi
     private static final int Z = 90;
 
     @Override
-    protected List<Value> modify(final List<Value> input) {
+    protected void modify(final List<Value> input) {
         input.sort(new EmptyValueComparator());
         for (int i = 0; i < getCount(); i++) {
             input.set(i, Value.ascii((char) (new Random().nextInt(Z - A) + A)));
         }
-        return input;
     }
 }

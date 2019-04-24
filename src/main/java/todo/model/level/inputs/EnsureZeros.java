@@ -12,11 +12,10 @@ import todo.vm.Value;
 public class EnsureZeros extends AbstractModifierWithCount {
 
     @Override
-    protected List<Value> modify(final List<Value> input) {
+    protected void modify(final List<Value> input) {
         input.sort(new EmptyValueComparator());
         for (int i = 0; i < getCount(); i++) {
             input.set(i, Value.number(0));
         }
-        return input;
     }
 }

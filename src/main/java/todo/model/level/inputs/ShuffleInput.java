@@ -11,9 +11,8 @@ import todo.vm.Value;
 public class ShuffleInput extends AbstractInputModifier {
 
     @Override
-    protected List<Value> modify(final List<Value> input) {
+    protected void modify(final List<Value> input) {
         Collections.shuffle(input);
-        return input;
     }
 
 }

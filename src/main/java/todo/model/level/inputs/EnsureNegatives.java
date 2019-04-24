@@ -16,13 +16,12 @@ public class EnsureNegatives extends AbstractModifierWithCount implements Modifi
     private Optional<Integer> bound;
 
     @Override
-    protected List<Value> modify(final List<Value> input) {
-        Checks.require(this.bound.isPresent(), UnsupportedOperationException.class);
+    protected void modify(final List<Value> input) {
+        Checks.require(this.bound.isPresent(), IllegalStateException.class);
         input.sort(new EmptyValueComparator());
         for (int i = 0; i < getCount(); i++) {
             input.set(i, Value.number(new Random().nextInt(this.bound.get()) - this.bound.get()));
         }
-        return input;
     }
 
     @Override

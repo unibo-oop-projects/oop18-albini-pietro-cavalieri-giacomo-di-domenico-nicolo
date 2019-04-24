@@ -16,9 +16,9 @@ public abstract class AbstractModifierWithCount extends AbstractInputModifier im
     }
 
     @Override
-    protected abstract List<Value> modify(List<Value> input);
+    protected abstract void modify(List<Value> input);
 
     protected int getCount() {
-        return this.minCount.orElseThrow(UnsupportedOperationException::new);
+        return this.minCount.orElseThrow(IllegalStateException::new);
     }
 }

@@ -10,8 +10,7 @@ import todo.vm.Value;
 public class EnsureLastZero extends AbstractInputModifier {
 
     @Override
-    protected List<Value> modify(final List<Value> input) {
+    protected void modify(final List<Value> input) {
         input.set(input.size() - 1, Value.number(0));
-        return input;
     }
 }

@@ -1,5 +1,6 @@
 package todo.model.level.inputs;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Random;
@@ -23,7 +24,7 @@ public class RandomIntegersGenerator implements InputGenerator {
 
     public RandomIntegersGenerator(final List<InputModifier> modifiers) {
         this.modifiers = Objects.requireNonNull(modifiers);
-        this.values = Stream.generate(Value::empty).limit(this.size).collect(Collectors.toList());
+        this.values = new ArrayList<>();
     }
 
     @Override
