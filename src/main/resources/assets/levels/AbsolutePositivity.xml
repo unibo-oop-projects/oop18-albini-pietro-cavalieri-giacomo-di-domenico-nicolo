@@ -6,7 +6,7 @@
 		<description ref="Send each thing from INPUT to OUTPUT. BUT, if a number is negative, first remove its negative sign."/>
 		<inputGenerator size="10" max="10" min="-10">
 			<EnsureZeros minCount="1"/>
-			<EnsureNegatives minCount="1"/>
+			<EnsureNegatives minCount="1" bound="-10"/>
 			<ShuffleInput/>
 		</inputGenerator>
 		<allowedInstructions>

@@ -3,14 +3,20 @@ package todo.model.level.parser;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.junit.Before;
 import org.junit.Test;
 
 import todo.model.level.LevelImpl;
+import todo.model.level.inputs.EnsureNegatives;
+import todo.model.level.inputs.EnsureZeros;
+import todo.model.level.inputs.InputModifier;
+import todo.model.level.inputs.ModifierWithBound;
+import todo.model.level.inputs.ModifierWithCount;
 import todo.model.level.inputs.RandomIntegersGenerator;
+import todo.model.level.inputs.ShuffleInput;
 import todo.vm.Value;
 import todo.vm.instructions.Add;
 import todo.vm.instructions.CopyFrom;
@@ -29,9 +35,19 @@ public class AbsolutePositivityTest extends BaseParserTest {
     @Before
     public void init() {
 
-        final RandomIntegersGenerator generator = new RandomIntegersGenerator(
-                Stream.generate(Value::empty).limit(10).collect(Collectors.toList()));
-        generator.setMax(10).setMin(-10);
+        final List<InputModifier> modifiers = new ArrayList<>();
+        final ModifierWithCount zeros = new EnsureZeros();
+        zeros.setCount(1);
+        final ModifierWithCount negatives = new EnsureNegatives();
+        negatives.setCount(1);
+        final ModifierWithBound negBound = (ModifierWithBound) negatives;
+        negBound.setBound(-10);
+
+        modifiers.add(zeros);
+        modifiers.add(negatives);
+        modifiers.add(new ShuffleInput());
+        final RandomIntegersGenerator generator = new RandomIntegersGenerator(modifiers);
+        generator.setMax(10).setMin(-10).setSize(10);
 
         final JumpInstruction goToInput = new Jump();
         final JumpInstruction ifPositive = new Jump();
@@ -75,9 +91,12 @@ public class AbsolutePositivityTest extends BaseParserTest {
     @Override
     @Test
     public void testInput() {
-        super.parsedLevel.getInput().stream()
-                                    .map(Value::asNumber)
-                                    .forEach(nat -> assertTrue(nat >= -10 && nat <= 10));
+        final List<Value> values = super.parsedLevel.getInput();
+        values.stream()
+              .map(Value::asNumber)
+              .forEach(nat -> assertTrue(nat >= -10 && nat <= 10));
+        assertTrue(values.stream().filter(val -> val.asNumber() == 0).count() > 0);
+        assertTrue(values.stream().filter(val -> val.asNumber() < 0).count() > 0);
         assertEquals(10, super.parsedLevel.getInput().size());
     }
 

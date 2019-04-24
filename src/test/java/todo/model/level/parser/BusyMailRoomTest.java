@@ -3,8 +3,7 @@ package todo.model.level.parser;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
+import java.util.ArrayList;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -23,9 +22,8 @@ public class BusyMailRoomTest extends BaseParserTest {
     @Before
     public void init() {
 
-        final RandomIntegersGenerator generator = new RandomIntegersGenerator(
-                Stream.generate(Value::empty).limit(12).collect(Collectors.toList()));
-        generator.setMax(10).setMin(1);
+        final RandomIntegersGenerator generator = new RandomIntegersGenerator(new ArrayList<>());
+        generator.setMax(10).setMin(1).setSize(12);
 
         final JumpInstruction mainLoop = new Jump();
 
