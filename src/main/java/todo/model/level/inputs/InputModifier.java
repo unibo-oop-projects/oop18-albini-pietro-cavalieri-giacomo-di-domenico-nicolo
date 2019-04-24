@@ -14,7 +14,7 @@ public interface InputModifier {
      *
      * @return the modified input
      */
-    public List<Value> update();
+    public void update();
 
     /**
      * @param values the values to be modified by this modifier

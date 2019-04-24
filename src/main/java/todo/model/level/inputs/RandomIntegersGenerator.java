@@ -15,7 +15,7 @@ import todo.vm.Value;
  * random integers.
  */
 public class RandomIntegersGenerator implements InputGenerator {
-    private List<Value> values;
+    private final List<Value> values;
     private final List<InputModifier> modifiers;
     private int minValue;
     private int maxValue;
@@ -23,13 +23,15 @@ public class RandomIntegersGenerator implements InputGenerator {
 
     public RandomIntegersGenerator(final List<InputModifier> modifiers) {
         this.modifiers = Objects.requireNonNull(modifiers);
+        this.values = Stream.generate(Value::empty).limit(this.size).collect(Collectors.toList());
     }
 
     @Override
     public List<Value> getNewInput() {
         Checks.require(this.maxValue > this.minValue, IllegalStateException.class);
         Checks.require(this.size > 0, IllegalStateException.class);
-        this.values = Stream.generate(Value::empty).limit(this.size).collect(Collectors.toList());
+        this.values.clear();
+        this.values.addAll(Stream.generate(Value::empty).limit(this.size).collect(Collectors.toList()));
         this.modifiers.forEach(mod -> mod.setInitialValues(this.values).update());
         return this.values.stream().map(val -> {
             if (!val.isPresent()) {
