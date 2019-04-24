@@ -38,6 +38,7 @@ public interface ExecutionController {
 
     /**
      * @return the content of the provided memory address
+     * @param memoryAddress the memory address whose content has to be retrieved
      * @throws NoSuchElementException if the memory address does not exist
      */
     Value getMemoryAddressContent(int memoryAddress);

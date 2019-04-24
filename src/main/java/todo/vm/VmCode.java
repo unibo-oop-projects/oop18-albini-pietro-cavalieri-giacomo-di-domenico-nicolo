@@ -31,8 +31,7 @@ public interface VmCode {
      * Get the {@link UniqueID} of the instruction that generated the
      * microinstruction at the provided index.
      *
-     * @param instr the index you want to look for
-     * @throws IllegalArgumentException if the microinstruction is not in the code
+     * @param idx the index of the instruction whose id has to be returned
      * @return the {@link UniqueId} of the related instruction
      */
     UniqueId getInstructionId(int idx);

@@ -10,7 +10,6 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import todo.controller.clipboard.ClipboardProvider;
-import todo.model.level.Level;
 import todo.model.program.Program;
 import todo.model.program.ProgramImpl;
 import todo.vm.instructions.Instruction;
@@ -22,10 +21,10 @@ import todo.vm.printer.PrinterImpl;
 
 /**
  * This is a class with static utility methods to load and save a program so
- * that the user will not lose his code upon closing the application
+ * that the user will not lose his code upon closing the application.
  */
 public final class SaveManager {
-    private final static String SAVE_DIRECTORY = System.getProperty("user.home") + System.getProperty("file.separator")
+    private static final String SAVE_DIRECTORY = System.getProperty("user.home") + System.getProperty("file.separator")
             + ".todo";
 
     static {
@@ -41,7 +40,8 @@ public final class SaveManager {
      * simply will not be saved.
      *
      * @param programToSave the {@link Program} that has to be saved permanently
-     * @param level the {@link Level} to which the {@link Program} is associated
+     * @param levelController the {@link LevelController} to which the
+     *            {@link Program} is associated
      */
     public static void saveProgram(final Program programToSave, final LevelController levelController) {
         // If the program passed would not be allowed by the level it is not saved
@@ -67,8 +67,8 @@ public final class SaveManager {
      * {@link #saveProgram} method and made to contain instructions not allowed by
      * the level it will not be loaded.
      *
-     * @param level the {@link Level} whose {@link Program} has to be retrieved (if
-     *            any)
+     * @param levelController the {@link LevelController} whose {@link Program} has
+     *            to be retrieved (if any)
      * @param clipboard the {@link ClipboardProvider} that will be used by the
      *            loaded {@link Level}
      * @return the {@link Program} associated with the level, it will be empty if

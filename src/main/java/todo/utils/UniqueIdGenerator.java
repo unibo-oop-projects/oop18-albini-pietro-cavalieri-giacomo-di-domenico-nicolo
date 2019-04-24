@@ -34,7 +34,7 @@ public class UniqueIdGenerator {
         private static final UniqueIdGenerator GENERATOR = new UniqueIdGenerator();
     }
 
-    private static class UniqueIdImpl implements UniqueId {
+    private static final class UniqueIdImpl implements UniqueId {
         private final int id;
 
         private UniqueIdImpl(final int id) {

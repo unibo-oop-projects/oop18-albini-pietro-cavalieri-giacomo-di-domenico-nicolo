@@ -12,7 +12,7 @@ import todo.view.entities.level.ValueBox;
  */
 public interface InputBeltBuilder<S extends InputBeltBuilder<? extends S>> extends BeltBuilder<S, InputBelt> {
     /**
-     * Add the specified initial boxes to the input belt
+     * Add the specified initial boxes to the input belt.
      *
      * @param boxes is a comma-separated argument list of the initial
      *            {@link ValueBox}.
@@ -21,7 +21,7 @@ public interface InputBeltBuilder<S extends InputBeltBuilder<? extends S>> exten
     S valueBoxes(ValueBox... boxes);
 
     /**
-     * Add the specified initial boxes to the input belt
+     * Add the specified initial boxes to the input belt.
      *
      * @param boxes is a list of the initial {@link ValueBox}.
      * @return the builder

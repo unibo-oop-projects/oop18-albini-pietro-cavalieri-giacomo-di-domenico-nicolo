@@ -17,7 +17,7 @@ import todo.vm.exceptions.VmRuntimeException;
 import todo.vm.instructions.Instruction;
 
 public class ExecutionControllerImpl implements ExecutionController {
-    private final static int N_CHECKS = 20;
+    private static final int N_CHECKS = 20;
 
     private final LevelController levelController;
     private final Level referenceLevel;

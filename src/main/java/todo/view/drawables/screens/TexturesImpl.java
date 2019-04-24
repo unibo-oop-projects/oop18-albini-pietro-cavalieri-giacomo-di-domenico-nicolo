@@ -51,7 +51,7 @@ public class TexturesImpl implements Textures {
         return new Tuple2<>(from, to);
     }
 
-    private class TextureImpl implements Texture {
+    private final class TextureImpl implements Texture {
         private final TextureRegion region;
         private final Vector2 from;
         private final Vector2 to;
@@ -93,7 +93,7 @@ public class TexturesImpl implements Textures {
         }
     }
 
-    private class ScaledTextureImpl implements Texture {
+    private final class ScaledTextureImpl implements Texture {
         private final Texture texture;
         private final float scale;
 

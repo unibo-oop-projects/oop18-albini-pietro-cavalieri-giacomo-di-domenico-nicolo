@@ -32,7 +32,7 @@ public class PrinterImpl implements Printer {
         return builder.toString();
     }
 
-    private class PrinterStateImpl implements PrinterState {
+    private final class PrinterStateImpl implements PrinterState {
         private final Map<UniqueId, String> jumpLabels;
 
         private PrinterStateImpl() {

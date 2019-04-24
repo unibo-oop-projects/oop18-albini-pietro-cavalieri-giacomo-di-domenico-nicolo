@@ -92,7 +92,7 @@ public class ResolutionManagerImpl implements ResolutionManager {
                      .get();
     }
 
-    private class State implements ResolutionUpdater {
+    private final class State implements ResolutionUpdater {
         private boolean fullscreen;
         private DisplayMode displayMode;
 

@@ -26,7 +26,7 @@ abstract class AbstractCommand implements ProgramCommand {
         onExecute();
     }
 
-    abstract protected void onExecute();
+    protected abstract void onExecute();
 
     @Override
     public final void unexecute() {
@@ -35,5 +35,5 @@ abstract class AbstractCommand implements ProgramCommand {
         onUnexecute();
     }
 
-    abstract protected void onUnexecute();
+    protected abstract void onUnexecute();
 }

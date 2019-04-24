@@ -18,7 +18,7 @@ class LastBoundsDropZone extends BaseBoundsDropZone {
      * @param width is the width of the zone
      * @param height is the height of the zone
      */
-    public LastBoundsDropZone(final RoomController roomController, final ProgramUI programUI, final float width,
+    LastBoundsDropZone(final RoomController roomController, final ProgramUI programUI, final float width,
             final float height) {
         this(roomController, programUI, new Image(UIConstants.TRANSPARENT_PATCH), width, height);
     }
@@ -32,7 +32,7 @@ class LastBoundsDropZone extends BaseBoundsDropZone {
      * @param width is the width of the zone
      * @param height is the height of the zone
      */
-    public LastBoundsDropZone(final RoomController roomController, final ProgramUI programUI, final Image image,
+    LastBoundsDropZone(final RoomController roomController, final ProgramUI programUI, final Image image,
             final float width, final float height) {
         super(roomController, programUI, image, width, height, () -> roomController.getInstructions().size(),
                 () -> roomController.getInstructions().size() - 1);

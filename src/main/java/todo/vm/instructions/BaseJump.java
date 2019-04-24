@@ -19,7 +19,7 @@ public abstract class BaseJump extends BaseInstruction implements JumpInstructio
         return this.target;
     }
 
-    private static class JumpTarget extends BaseInstruction implements JumpTargetInstruction {
+    private static final class JumpTarget extends BaseInstruction implements JumpTargetInstruction {
         private final UniqueId sourceId;
 
         private JumpTarget(final UniqueId sourceId) {

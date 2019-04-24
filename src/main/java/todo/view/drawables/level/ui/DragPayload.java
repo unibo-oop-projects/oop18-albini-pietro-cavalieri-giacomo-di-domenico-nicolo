@@ -15,12 +15,12 @@ class DragPayload {
     private final Optional<ProgramInstructionActor> programInstructionActor;
     private final Instruction instruction;
 
-    public DragPayload(final ProgramInstructionActor programInstructionActor) {
+    DragPayload(final ProgramInstructionActor programInstructionActor) {
         this.programInstructionActor = Optional.of(programInstructionActor);
         this.instruction = programInstructionActor.getInstruction();
     }
 
-    public DragPayload(final Instruction instruction) {
+    DragPayload(final Instruction instruction) {
         this.instruction = Objects.requireNonNull(instruction);
         this.programInstructionActor = Optional.empty();
     }

@@ -14,13 +14,15 @@ public interface ResolutionUpdater {
      * in {@link #getSupportedDisplayModes()}.
      *
      * @param mode is the display mode to use
+     * @return the updater
      */
     ResolutionUpdater setDisplayMode(DisplayMode mode);
 
     /**
-     * Set the fullscreen flag to the specified value
+     * Set the fullscreen flag to the specified value.
      *
      * @param active is true if the display mode should be fullscreen
+     * @return the updater
      */
     ResolutionUpdater setFullscreen(boolean active);
 

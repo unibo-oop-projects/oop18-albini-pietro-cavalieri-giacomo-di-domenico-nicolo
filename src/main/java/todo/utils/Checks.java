@@ -12,6 +12,8 @@ public final class Checks {
      *            be thrown
      * @param type the {@link Class} of the exception to be thrown
      * @param message a message the exception will receive when created
+     * @param <T> the type of the exception
+     * @throws T the exception that may be thrown
      */
     public static <T extends Exception> void require(final boolean condition, final Class<T> type, final String message)
             throws T {
@@ -30,6 +32,8 @@ public final class Checks {
      *            be thrown
      * @param type the {@link Class} of the exception to be thrown without a
      *            specific message
+     * @param <T> the type of the exception
+     * @throws T the exception that may be thrown
      */
     public static <T extends Exception> void require(final boolean condition, final Class<T> type) throws T {
         if (!condition) {
@@ -47,6 +51,9 @@ public final class Checks {
      *            be thrown for each element inspected
      * @param type the {@link Class} of the exception to be thrown
      * @param message a message the exception will receive when created
+     * @param <X> the type of the elements of the Iterable
+     * @param <T> the type of the exception
+     * @throws T the exception that may be thrown
      */
     public static <X, T extends Exception> void requireOnIterable(final Iterable<X> iterable, final Predicate<X> p,
             final Class<T> type, final String message) throws T {
@@ -61,6 +68,9 @@ public final class Checks {
      *            be thrown for each element inspected
      * @param type the {@link Class} of the exception to be thrown without a
      *            specific message
+     * @param <X> the type of the elements of the Iterable
+     * @param <T> the type of the exception
+     * @throws T the exception that may be thrown
      */
     public static <X, T extends Exception> void requireOnIterable(final Iterable<X> iterable, final Predicate<X> p,
             final Class<T> type) throws T {

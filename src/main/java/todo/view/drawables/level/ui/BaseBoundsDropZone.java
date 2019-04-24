@@ -21,13 +21,13 @@ abstract class BaseBoundsDropZone extends BaseDropZone {
     private final Supplier<Integer> addPositionGetter;
     private final Supplier<Integer> movePositionGetter;
 
-    public BaseBoundsDropZone(final RoomController roomController, final ProgramUI programUI, final float width,
+    BaseBoundsDropZone(final RoomController roomController, final ProgramUI programUI, final float width,
             final float height, final Supplier<Integer> addPositionGetter, final Supplier<Integer> movePositionGetter) {
         this(roomController, programUI, new Image(UIConstants.TRANSPARENT_PATCH), width, height, addPositionGetter,
                 movePositionGetter);
     }
 
-    public BaseBoundsDropZone(final RoomController roomController, final ProgramUI programUI, final Image image,
+    BaseBoundsDropZone(final RoomController roomController, final ProgramUI programUI, final Image image,
             final float width, final float height, final Supplier<Integer> addPositionGetter,
             final Supplier<Integer> movePositionGetter) {
         super(Objects.requireNonNull(programUI).getDragAndDrop(), image, width, height);

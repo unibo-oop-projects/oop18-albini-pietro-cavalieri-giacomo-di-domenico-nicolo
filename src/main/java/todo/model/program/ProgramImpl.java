@@ -27,7 +27,7 @@ import todo.vm.printer.PrinterImpl;
  * removing one.
  */
 public class ProgramImpl implements Program {
-    private final static int MAX_HISTORY_LAYERS = 20;
+    private static final int MAX_HISTORY_LAYERS = 20;
 
     private final Set<Class<? extends Instruction>> allowedInstructions;
     private final List<ProgramCommand> commandsHistory;

@@ -16,10 +16,10 @@ public class Span implements Comparable<Span> {
     private final int end;
 
     /**
-     * Create a new span
+     * Create a new span.
      *
      * @param start the start position of the span
-     * @param end   the end position of the span
+     * @param end the end position of the span
      */
     public Span(final int start, final int end) {
         Checks.require(start >= 0, IllegalArgumentException.class, "the span start is negative");
@@ -69,6 +69,11 @@ public class Span implements Comparable<Span> {
     @Override
     public boolean equals(final Object other) {
         return other instanceof Span && ((Span) other).start == this.start && ((Span) other).end == this.end;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(this.start, this.end);
     }
 
     @Override

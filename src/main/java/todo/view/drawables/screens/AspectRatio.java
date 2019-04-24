@@ -5,15 +5,15 @@ package todo.view.drawables.screens;
  */
 public enum AspectRatio {
     /**
-     * 16:9 aspect ratio
+     * 16:9 aspect ratio.
      */
     SIXTEEN_NINTHS("assets/rooms/16-9"),
     /**
-     * 16:10 aspect ratio
+     * 16:10 aspect ratio.
      */
     SIXTEEN_TENTHS("assets/rooms/16-10"),
     /**
-     * 21:9 aspect ratio
+     * 21:9 aspect ratio.
      */
     TWENTYONE_NINTHS("assets/rooms/21-9");
 

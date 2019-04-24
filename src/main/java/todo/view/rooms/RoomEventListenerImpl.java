@@ -21,8 +21,8 @@ import todo.vm.parser.ParserException;
 import todo.vm.parser.Span;
 
 public class RoomEventListenerImpl implements RoomEventListener {
-    private final static String RED = "#CC0404";
-    private final static String GREEN = "#157115";
+    private static final String RED = "#CC0404";
+    private static final String GREEN = "#157115";
     private final RoomController roomController;
     private final MenuObserver menuObserver;
     private final RoomScreen roomScreen;

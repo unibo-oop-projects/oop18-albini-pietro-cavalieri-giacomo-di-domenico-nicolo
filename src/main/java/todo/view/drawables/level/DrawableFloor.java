@@ -17,7 +17,7 @@ public final class DrawableFloor extends BaseDrawable<Floor> {
     private final Texture walls;
 
     /**
-     * Create a drawable floor
+     * Create a drawable floor.
      *
      * @param entity is the floor entity associated with this drawable
      */

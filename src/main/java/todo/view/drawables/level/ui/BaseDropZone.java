@@ -29,7 +29,7 @@ abstract class BaseDropZone implements Disposable, ActorHolder {
      *
      * @param dragAndDrop is the drag and drop utility of the UI
      */
-    public BaseDropZone(final DragAndDrop dragAndDrop) {
+    BaseDropZone(final DragAndDrop dragAndDrop) {
         this(dragAndDrop, new Image(UIConstants.TRANSPARENT_PATCH));
     }
 
@@ -39,7 +39,7 @@ abstract class BaseDropZone implements Disposable, ActorHolder {
      * @param dragAndDrop is the drag and drop utility of the UI
      * @param image is the image of the zone
      */
-    public BaseDropZone(final DragAndDrop dragAndDrop, final Image image) {
+    BaseDropZone(final DragAndDrop dragAndDrop, final Image image) {
         this(dragAndDrop, image, 0f, 0f);
     }
 
@@ -51,7 +51,7 @@ abstract class BaseDropZone implements Disposable, ActorHolder {
      * @param width is the width of the zone
      * @param height is the height of the zone
      */
-    public BaseDropZone(final DragAndDrop dragAndDrop, final Image image, final float width, final float height) {
+    BaseDropZone(final DragAndDrop dragAndDrop, final Image image, final float width, final float height) {
         this.dragAndDrop = Objects.requireNonNull(dragAndDrop);
         this.image = buildContainer(image, width, height);
         this.dropTarget = new Target(this.image) {

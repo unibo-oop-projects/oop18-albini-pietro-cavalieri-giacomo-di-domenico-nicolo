@@ -177,7 +177,7 @@ public class SettingsScreen implements ObservableScreen {
         this.observer = Objects.requireNonNull(observer);
     }
 
-    private static class ComparableDisplayMode {
+    private static final class ComparableDisplayMode {
         private final DisplayMode mode;
 
         private ComparableDisplayMode(final DisplayMode mode) {

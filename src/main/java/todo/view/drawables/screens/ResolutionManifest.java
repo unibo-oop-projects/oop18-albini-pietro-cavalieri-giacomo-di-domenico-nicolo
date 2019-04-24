@@ -18,7 +18,7 @@ public interface ResolutionManifest {
     int getOriginalWidth();
 
     /**
-     * Get the original height of the room from which the sprites are created
+     * Get the original height of the room from which the sprites are created.
      *
      * @return the original height of the room
      */

@@ -14,7 +14,7 @@ class XPathDocument {
     private final Document document;
     private final String rootName;
 
-    public XPathDocument(final Document document, final String rootName) {
+    XPathDocument(final Document document, final String rootName) {
         this.document = document;
         this.rootName = rootName;
     }

@@ -16,14 +16,15 @@ import todo.utils.Checks;
  * parameter.
  *
  * @param <T> is the {@link java.util.Collection} of
- *            {@link todo.view.entities.tasks.LoopableTask} that will hold the tasks.
+ *            {@link todo.view.entities.tasks.LoopableTask} that will hold the
+ *            tasks.
  */
 public abstract class BaseLoopableTaskManager<T extends Collection<LoopableTask>> implements LoopableTaskManager {
 
     private final T container;
 
     /**
-     * Create a new base loopable task manager with the given task container
+     * Create a new base loopable task manager with the given task container.
      *
      * @param container is a collection of tasks
      */

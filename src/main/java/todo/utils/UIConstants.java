@@ -16,7 +16,6 @@ import com.badlogic.gdx.scenes.scene2d.ui.TextButton.TextButtonStyle;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
 
-import todo.model.level.Level;
 import todo.view.menu.MenuScreen;
 
 public final class UIConstants {
@@ -104,7 +103,7 @@ public final class UIConstants {
     }
 
     /**
-     * Generate a {@link LabelStyle} from a {@link FileHandle} of a font
+     * Generate a {@link LabelStyle} from a {@link FileHandle} of a font.
      *
      * @param font the font for the {@link LabelStyle}
      * @param color the {@link Color} for the {@link LabelStyle}
@@ -118,7 +117,7 @@ public final class UIConstants {
     }
 
     /**
-     * Generate a {@link BitmapFont} from a {@link FileHandle} of a font
+     * Generate a {@link BitmapFont} from a {@link FileHandle} of a font.
      *
      * @param fontName the {@link FileHandle} for the font
      * @param color the {@link Color} for the {@link BitmapFont}
@@ -130,9 +129,9 @@ public final class UIConstants {
     }
 
     /**
-     * Generate a {@link TextButton} for a {@link Level} in the {@link MenuScreen}
+     * Generate a {@link TextButton} for a {@link Level} in the {@link MenuScreen}.
      *
-     * @param level the {@link Level} for this button
+     * @param index the index for this button
      * @return a new {@link TextButton} for the {@link Level}
      */
     public static TextButton fromLevelToButton(final int index) {
@@ -146,7 +145,7 @@ public final class UIConstants {
 
     /**
      * Generate a {@link ImageButton} with an interaction specified by
-     * {@link onClick}
+     * {@link onClick}.
      *
      * @param patch the {@link NinePatch} of the {@link ImageButton}
      * @param onClick specifies the interaction for this button

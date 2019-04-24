@@ -28,5 +28,5 @@ abstract class BaseMicroJumpCondition implements MicroInstruction {
         return false;
     }
 
-    abstract protected boolean decide(int asNumber);
+    protected abstract boolean decide(int asNumber);
 }

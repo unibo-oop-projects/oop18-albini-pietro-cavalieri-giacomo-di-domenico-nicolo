@@ -5,7 +5,7 @@ package todo.view.drawables.level.ui.dialogs;
  */
 public enum DialogResponse {
     /**
-     * The user pressed the OK button
+     * The user pressed the OK button.
      */
     OK("OK"), GO_TO_MENU("Go back to the menu");
 

@@ -67,6 +67,11 @@ public final class Value {
 
     /**
      * Return the value if it's present, otherwise throw the provided exception.
+     *
+     * @param <E> the type of the exception to be thrown
+     * @param type the class of the exception to be thrown
+     * @return the Value
+     * @throws E the exception that may be thrown
      */
     public <E extends Exception> Value orThrow(final Class<E> type) throws E {
         Checks.require(isPresent(), type);
@@ -75,6 +80,12 @@ public final class Value {
 
     /**
      * Return the value if it's present, otherwise throw the provided exception.
+     *
+     * @param <E> the type of the exception to be thrown
+     * @param type the class of the exception to be thrown
+     * @param message a message to be associated with the exception thrown
+     * @return the Value
+     * @throws E the exception that may be thrown
      */
     public <E extends Exception> Value orThrow(final Class<E> type, final String message) throws E {
         Checks.require(isPresent(), type, message);
