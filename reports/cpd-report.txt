@@ -1,0 +1,333 @@
+Found a 44 line (166 tokens) duplication in the following files: 
+Starting at line 92 of /home/danysk/git/oop18-albini-pietro-cavalieri-giacomo-di-domenico-nicolo/src/main/java/todo/view/menu/MenuScreen.java
+Starting at line 134 of /home/danysk/git/oop18-albini-pietro-cavalieri-giacomo-di-domenico-nicolo/src/main/java/todo/view/menu/SettingsScreen.java
+
+    }
+
+    @Override
+    public void render(final float delta) {
+        Gdx.gl.glClear(GL30.GL_COLOR_BUFFER_BIT);
+        this.stage.act(delta);
+        this.stage.draw();
+    }
+
+    @Override
+    public void resize(final int width, final int height) {
+        this.stage.setViewport(ResolutionManagerImpl.getInstance().getCurrentViewport());
+        this.stage.getViewport().update(width, height, true);
+    }
+
+    @Override
+    public void pause() {
+    }
+
+    @Override
+    public void resume() {
+    }
+
+    @Override
+    public void hide() {
+    }
+
+    @Override
+    public void dispose() {
+    }
+
+    @Override
+    public void show() {
+    }
+
+    @Override
+    public Stage getStage() {
+        return this.stage;
+    }
+
+    @Override
+    public void setObserver(final MenuObserver observer) {
+        this.observer = Objects.requireNonNull(observer);
+    }
+=====================================================================
+Found a 14 line (125 tokens) duplication in the following files: 
+Starting at line 45 of /home/danysk/git/oop18-albini-pietro-cavalieri-giacomo-di-domenico-nicolo/src/main/java/todo/view/entities/level/InputBeltImpl.java
+Starting at line 38 of /home/danysk/git/oop18-albini-pietro-cavalieri-giacomo-di-domenico-nicolo/src/main/java/todo/view/entities/level/OutputBeltImpl.java
+
+            polled.get().removeParent();
+            // Move the other ones
+            final List<Vector2> from = super.getModifiableCollection().stream()
+                                                                      .map(vb -> vb.getRelativePosition())
+                                                                      .collect(Collectors.toList());
+            final Consumer<List<Vector2>> setter = list -> {
+                final Iterator<Vector2> interpolated = list.iterator();
+                final Iterator<ValueBox> toApply = super.getModifiableCollection().iterator();
+                while (toApply.hasNext() && interpolated.hasNext()) {
+                    toApply.next().setRelativePosition(interpolated.next());
+                }
+            };
+            getLoopableTaskManager().add(
+                    new ListDeltaVector2InterpolateTask(from, new Vector2(0f, getVerticalBoxMargin()), setter,
+=====================================================================
+Found a 25 line (125 tokens) duplication in the following files: 
+Starting at line 134 of /home/danysk/git/oop18-albini-pietro-cavalieri-giacomo-di-domenico-nicolo/src/main/java/todo/vm/VmImpl.java
+Starting at line 54 of /home/danysk/git/oop18-albini-pietro-cavalieri-giacomo-di-domenico-nicolo/src/test/java/todo/vm/DummyVmState.java
+
+            this.registers.put(register, Objects.requireNonNull(value));
+        }
+
+        @Override
+        public Value getMemoryAddress(final int address) throws VmRuntimeException {
+            return this.memoryAddresses.get(validateMemoryAddress(address));
+        }
+
+        @Override
+        public void setMemoryAddress(final int address, final Value value) throws VmRuntimeException {
+            this.memoryAddresses.set(validateMemoryAddress(address), Objects.requireNonNull(value));
+        }
+
+        @Override
+        public boolean memoryAddressExists(final int address) {
+            return address >= 0 && address < this.memoryAddresses.size();
+        }
+
+        private int validateMemoryAddress(final int address) throws VmRuntimeException {
+            Checks.require(memoryAddressExists(address), InvalidMemoryAddressException.class);
+            return address;
+        }
+
+        @Override
+        public Value getInput() {
+=====================================================================
+Found a 9 line (94 tokens) duplication in the following files: 
+Starting at line 46 of /home/danysk/git/oop18-albini-pietro-cavalieri-giacomo-di-domenico-nicolo/src/test/java/todo/vm/parser/tokenizer/TokenizerTest.java
+Starting at line 55 of /home/danysk/git/oop18-albini-pietro-cavalieri-giacomo-di-domenico-nicolo/src/test/java/todo/vm/parser/tokenizer/TokenizerTest.java
+
+        final List<Token<?>> tokens = expect("foo\nbar", FOO, NL, BAR, EOI);
+        assertEquals(new Span(0, 3), tokens.get(0).getSpan());
+        assertEquals(new Span(3, 4), tokens.get(1).getSpan());
+        assertEquals(new Span(4, 7), tokens.get(2).getSpan());
+        assertEquals(new Span(7, 7), tokens.get(3).getSpan());
+    }
+
+    @Test
+    public void testColons() {
+=====================================================================
+Found a 9 line (90 tokens) duplication in the following files: 
+Starting at line 15 of /home/danysk/git/oop18-albini-pietro-cavalieri-giacomo-di-domenico-nicolo/src/main/java/todo/model/level/inputs/EnsureNegatives.java
+Starting at line 10 of /home/danysk/git/oop18-albini-pietro-cavalieri-giacomo-di-domenico-nicolo/src/main/java/todo/model/level/inputs/EnsurePositives.java
+
+public class EnsureNegatives extends AbstractModifierWithCount implements ModifierWithBound {
+    private Optional<Integer> bound;
+
+    @Override
+    protected void modify(final List<Value> input) {
+        Checks.require(this.bound.isPresent(), IllegalStateException.class);
+        input.sort(new EmptyValueComparator());
+        for (int i = 0; i < getCount(); i++) {
+            input.set(i, Value.number(new Random().nextInt(this.bound.get()) - this.bound.get()));
+=====================================================================
+Found a 23 line (86 tokens) duplication in the following files: 
+Starting at line 98 of /home/danysk/git/oop18-albini-pietro-cavalieri-giacomo-di-domenico-nicolo/src/main/java/todo/view/menu/MenuScreen.java
+Starting at line 140 of /home/danysk/git/oop18-albini-pietro-cavalieri-giacomo-di-domenico-nicolo/src/main/java/todo/view/menu/SettingsScreen.java
+Starting at line 151 of /home/danysk/git/oop18-albini-pietro-cavalieri-giacomo-di-domenico-nicolo/src/main/java/todo/view/screens/RoomScreenImpl.java
+
+        this.stage.draw();
+    }
+
+    @Override
+    public void resize(final int width, final int height) {
+        this.stage.setViewport(ResolutionManagerImpl.getInstance().getCurrentViewport());
+        this.stage.getViewport().update(width, height, true);
+    }
+
+    @Override
+    public void pause() {
+    }
+
+    @Override
+    public void resume() {
+    }
+
+    @Override
+    public void hide() {
+    }
+
+    @Override
+    public void dispose() {
+=====================================================================
+Found a 10 line (64 tokens) duplication in the following files: 
+Starting at line 28 of /home/danysk/git/oop18-albini-pietro-cavalieri-giacomo-di-domenico-nicolo/src/test/java/todo/vm/instructions/BaseMicroUnaryTest.java
+Starting at line 20 of /home/danysk/git/oop18-albini-pietro-cavalieri-giacomo-di-domenico-nicolo/src/test/java/todo/vm/instructions/BaseUnaryTest.java
+
+        fallibleExecute(getInstance());
+    }
+
+    @Test(expected = UnaryOpOnCharException.class)
+    public void testAsciiDisallowed() throws VmRuntimeException {
+        unary(Value.ascii('a'), Value.empty());
+    }
+
+    protected void unary(final Value from, final Value to) throws VmRuntimeException {
+        this.state.setMemoryAddresses(Arrays.asList(from));
+=====================================================================
+Found a 6 line (63 tokens) duplication in the following files: 
+Starting at line 96 of /home/danysk/git/oop18-albini-pietro-cavalieri-giacomo-di-domenico-nicolo/src/main/java/todo/view/drawables/BaseDrawable.java
+Starting at line 145 of /home/danysk/git/oop18-albini-pietro-cavalieri-giacomo-di-domenico-nicolo/src/main/java/todo/view/drawables/BaseDrawable.java
+
+    protected final void draw(final SpriteBatch batch, final Texture texture, final Vector2 posDelta,
+            final float rotDelta, final Vector2 scaleDelta) {
+        final Vector2 pos = getEntity().getPosition().add(posDelta);
+        final float rot = getEntity().getRotation() + rotDelta;
+        final Vector2 scl = getEntity().getScale().add(scaleDelta);
+        batch.draw(texture, pos.x, pos.y, 0f, 0f, getUnscaledWidth(), getUnscaledHeight(), scl.x, scl.y, rot, 0, 0,
+=====================================================================
+Found a 8 line (62 tokens) duplication in the following files: 
+Starting at line 69 of /home/danysk/git/oop18-albini-pietro-cavalieri-giacomo-di-domenico-nicolo/src/test/java/todo/controller/SimpleLevelTest.java
+Starting at line 81 of /home/danysk/git/oop18-albini-pietro-cavalieri-giacomo-di-domenico-nicolo/src/test/java/todo/controller/SimpleLevelTest.java
+
+        assertTrue(this.lastSuccessfulEvent.get().getInstructionsGoal().isReached());
+        assertTrue(this.lastSuccessfulEvent.get().getStepsGoal().isReached());
+        assertTrue(this.errorsLog.isEmpty());
+        assertEquals(1, this.successLog.size());
+    }
+
+    @Test
+    public void testProgramWithNoInstructionGoal() {
+=====================================================================
+Found a 10 line (60 tokens) duplication in the following files: 
+Starting at line 125 of /home/danysk/git/oop18-albini-pietro-cavalieri-giacomo-di-domenico-nicolo/src/main/java/todo/vm/VmImpl.java
+Starting at line 45 of /home/danysk/git/oop18-albini-pietro-cavalieri-giacomo-di-domenico-nicolo/src/test/java/todo/vm/DummyVmState.java
+
+        }
+
+        @Override
+        public Value getRegister(final Register register) {
+            return this.registers.containsKey(register) ? this.registers.get(register) : Value.empty();
+        }
+
+        @Override
+        public void setRegister(final Register register, final Value value) {
+            this.registers.put(register, Objects.requireNonNull(value));
+=====================================================================
+Found a 7 line (60 tokens) duplication in the following files: 
+Starting at line 21 of /home/danysk/git/oop18-albini-pietro-cavalieri-giacomo-di-domenico-nicolo/src/test/java/todo/utils/PeekableIteratorTest.java
+Starting at line 33 of /home/danysk/git/oop18-albini-pietro-cavalieri-giacomo-di-domenico-nicolo/src/test/java/todo/utils/PeekableIteratorTest.java
+
+        final PeekableIterator<String> iter = new PeekableIteratorImpl<>(Arrays.asList("foo").iterator());
+        assertTrue(iter.hasNext());
+        assertEquals("foo", iter.peek());
+        assertTrue(iter.hasNext());
+        assertEquals("foo", iter.peek());
+        assertTrue(iter.hasNext());
+        assertEquals("foo", iter.next());
+=====================================================================
+Found a 2 line (59 tokens) duplication in the following files: 
+Starting at line 77 of /home/danysk/git/oop18-albini-pietro-cavalieri-giacomo-di-domenico-nicolo/src/test/java/todo/controller/SimpleLevelTest.java
+Starting at line 78 of /home/danysk/git/oop18-albini-pietro-cavalieri-giacomo-di-domenico-nicolo/src/test/java/todo/controller/SimpleLevelTest.java
+
+        runProgram(new Input(), new Output(), new Input(), new Output(), new Input(), new Output(), new Input(),
+                new Output(), new Input(), new Output(), new Input(), new Output(), new Input(), new Output(),
+=====================================================================
+Found a 7 line (58 tokens) duplication in the following files: 
+Starting at line 86 of /home/danysk/git/oop18-albini-pietro-cavalieri-giacomo-di-domenico-nicolo/src/main/java/todo/view/menu/MenuScreen.java
+Starting at line 110 of /home/danysk/git/oop18-albini-pietro-cavalieri-giacomo-di-domenico-nicolo/src/main/java/todo/view/menu/SettingsScreen.java
+
+        mainTable.add(scrollPane).grow();
+        mainTable.row();
+        mainTable.add(bottomTable).bottom().left().expandX().height(60);
+
+        this.stage.addActor(mainTable);
+        this.stage.setDebugAll(LauncherOptions.getInstance().isDebugModeEnabled());
+    }
+=====================================================================
+Found a 14 line (56 tokens) duplication in the following files: 
+Starting at line 83 of /home/danysk/git/oop18-albini-pietro-cavalieri-giacomo-di-domenico-nicolo/src/test/java/todo/model/level/parser/AbsolutePositivityTest.java
+Starting at line 88 of /home/danysk/git/oop18-albini-pietro-cavalieri-giacomo-di-domenico-nicolo/src/test/java/todo/model/level/parser/ZeroTerminatedSumTest.java
+
+                                                       .addToSolution(ifPositive)
+                                                       .build();
+    }
+
+    @Override
+    protected String getFilePath() {
+        return FILE_PATH;
+    }
+
+    @Override
+    @Test
+    public void testInput() {
+        final List<Value> values = super.parsedLevel.getInput();
+        values.stream().map(Value::asNumber).forEach(nat -> assertTrue(nat >= -10 && nat <= 10));
+=====================================================================
+Found a 10 line (55 tokens) duplication in the following files: 
+Starting at line 13 of /home/danysk/git/oop18-albini-pietro-cavalieri-giacomo-di-domenico-nicolo/src/test/java/todo/view/entities/tasks/ParallelLoopableTaskManagerTest.java
+Starting at line 84 of /home/danysk/git/oop18-albini-pietro-cavalieri-giacomo-di-domenico-nicolo/src/test/java/todo/view/entities/tasks/QueuedLoopableTaskManagerTest.java
+
+        super(new ParallelLoopableTaskManager(), TASKS, TICKS_PER_TASK);
+    }
+
+    @Override
+    public String getExpectedMultipleTasksOutput(final int tasksCount, final int loops) {
+        final StringBuilder result = new StringBuilder();
+        // Initialize all
+        IntStream.range(0, tasksCount).forEach(i -> appendWithID(result, i, "I"));
+        // Tick all
+        for (int i = 0; i < loops; i++) {
+=====================================================================
+Found a 9 line (53 tokens) duplication in the following files: 
+Starting at line 7 of /home/danysk/git/oop18-albini-pietro-cavalieri-giacomo-di-domenico-nicolo/src/main/java/todo/launcher/platforms/Linux.java
+Starting at line 7 of /home/danysk/git/oop18-albini-pietro-cavalieri-giacomo-di-domenico-nicolo/src/main/java/todo/launcher/platforms/MacOs.java
+
+class Linux implements Platform {
+    @Override
+    public String getJvmExecutable() {
+        return System.getProperty("java.home") + File.separator + "bin" + File.separator + "java";
+    }
+
+    @Override
+    public boolean isCurrent() {
+        return System.getProperty("os.name").toLowerCase().contains("linux");
+=====================================================================
+Found a 6 line (53 tokens) duplication in the following files: 
+Starting at line 40 of /home/danysk/git/oop18-albini-pietro-cavalieri-giacomo-di-domenico-nicolo/src/main/java/todo/view/drawables/level/ui/BaseBoundsDropZone.java
+Starting at line 28 of /home/danysk/git/oop18-albini-pietro-cavalieri-giacomo-di-domenico-nicolo/src/main/java/todo/view/drawables/level/ui/DeleteDropZone.java
+
+    protected final void onDrop(final Source source, final Payload payload, final float x, final float y,
+            final int pointer) {
+        final DragPayload dragPayload = (DragPayload) payload.getObject();
+        if (dragPayload.getProgramInstructionActor().isPresent()) {
+            // Move to the desired position
+            this.roomController.move(dragPayload.getInstruction(), this.movePositionGetter.get());
+=====================================================================
+Found a 7 line (52 tokens) duplication in the following files: 
+Starting at line 70 of /home/danysk/git/oop18-albini-pietro-cavalieri-giacomo-di-domenico-nicolo/src/test/java/todo/controller/ExecutionControllerTest.java
+Starting at line 86 of /home/danysk/git/oop18-albini-pietro-cavalieri-giacomo-di-domenico-nicolo/src/test/java/todo/controller/ExecutionControllerTest.java
+
+    public void testWrongOutputInfiniteLoop() throws IOException {
+        final LevelController level = loadLevel(LEVEL_TITLE);
+        final Program program = level.getProgram();
+        // a JumpTarget is later moved here
+        program.add(0, new CopyFrom(4));
+        program.add(1, new Output());
+        program.add(2, new Jump());
+=====================================================================
+Found a 5 line (50 tokens) duplication in the following files: 
+Starting at line 120 of /home/danysk/git/oop18-albini-pietro-cavalieri-giacomo-di-domenico-nicolo/src/main/java/todo/view/drawables/level/ui/ProgramInstructionActorFactoryImpl.java
+Starting at line 131 of /home/danysk/git/oop18-albini-pietro-cavalieri-giacomo-di-domenico-nicolo/src/main/java/todo/view/drawables/level/ui/ProgramInstructionActorFactoryImpl.java
+
+        final int label = this.instructionsToLabels.get(instruction.getId());
+        return new LabelledProgramInstructionActorImpl(instruction, this.roomController, this.programUI,
+                this.styling.patchFromClass(instruction.getClass()), this.styling.nameFromClass(instruction.getClass()),
+                this.width, label);
+    }
+=====================================================================
+Found a 8 line (50 tokens) duplication in the following files: 
+Starting at line 34 of /home/danysk/git/oop18-albini-pietro-cavalieri-giacomo-di-domenico-nicolo/src/test/java/todo/model/level/LevelBuilderTest.java
+Starting at line 44 of /home/danysk/git/oop18-albini-pietro-cavalieri-giacomo-di-domenico-nicolo/src/test/java/todo/model/level/LevelBuilderTest.java
+
+        final LevelBuilder builder = new LevelBuilder();
+        builder.setTitle("Mail Room")
+               .setInputGenerator(new RandomIntegersGenerator(new ArrayList<>()))
+               .addAllowedInstruction(Input.class)
+               .setDescription("Foo")
+               .addAllowedInstruction(Output.class)
+               .addToSolution(new Input())
+               .setMemoryColumns(1)

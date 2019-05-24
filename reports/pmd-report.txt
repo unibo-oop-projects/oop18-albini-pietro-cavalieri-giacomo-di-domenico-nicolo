@@ -1,0 +1,146 @@
+src/main/java/todo/controller/ExecutionControllerImpl.java:99:	Avoid empty catch blocks
+src/main/java/todo/controller/ExecutionControllerImpl.java:99:	Avoid empty catch blocks
+src/main/java/todo/controller/SaveManager.java:59:	Avoid empty catch blocks
+src/main/java/todo/controller/SaveManager.java:59:	Avoid empty catch blocks
+src/main/java/todo/controller/clipboard/SystemClipboard.java:19:	Singleton is not thread safe
+src/main/java/todo/controller/clipboard/SystemClipboard.java:19:	Singleton is not thread safe
+src/main/java/todo/launcher/ConfirmDialog.java:22:	A getX() method which returns a boolean should be named isX()
+src/main/java/todo/launcher/ConfirmDialog.java:22:	A getX() method which returns a boolean should be named isX()
+src/main/java/todo/launcher/platforms/Linux.java:15:	When doing a String.toLowerCase()/toUpperCase() call, use a Locale
+src/main/java/todo/launcher/platforms/Linux.java:15:	When doing a String.toLowerCase()/toUpperCase() call, use a Locale
+src/main/java/todo/launcher/platforms/MacOs.java:16:	When doing a String.toLowerCase()/toUpperCase() call, use a Locale
+src/main/java/todo/launcher/platforms/MacOs.java:16:	When doing a String.toLowerCase()/toUpperCase() call, use a Locale
+src/main/java/todo/launcher/platforms/Windows.java:15:	When doing a String.toLowerCase()/toUpperCase() call, use a Locale
+src/main/java/todo/launcher/platforms/Windows.java:15:	When doing a String.toLowerCase()/toUpperCase() call, use a Locale
+src/main/java/todo/model/level/LevelImpl.java:17:	Class cannot be instantiated and does not provide any static methods or fields
+src/main/java/todo/model/level/LevelImpl.java:17:	Class cannot be instantiated and does not provide any static methods or fields
+src/main/java/todo/model/level/parser/LevelParserImpl.java:136:	When doing a String.toLowerCase()/toUpperCase() call, use a Locale
+src/main/java/todo/model/level/parser/LevelParserImpl.java:136:	When doing a String.toLowerCase()/toUpperCase() call, use a Locale
+src/main/java/todo/model/level/parser/LevelParserImpl.java:163:	When doing a String.toLowerCase()/toUpperCase() call, use a Locale
+src/main/java/todo/model/level/parser/LevelParserImpl.java:163:	When doing a String.toLowerCase()/toUpperCase() call, use a Locale
+src/main/java/todo/model/level/parser/LevelParserImpl.java:183:	When doing a String.toLowerCase()/toUpperCase() call, use a Locale
+src/main/java/todo/model/level/parser/LevelParserImpl.java:183:	When doing a String.toLowerCase()/toUpperCase() call, use a Locale
+src/main/java/todo/model/level/parser/LevelParserImpl.java:266:	Avoid empty catch blocks
+src/main/java/todo/model/level/parser/LevelParserImpl.java:266:	Avoid empty catch blocks
+src/main/java/todo/model/level/parser/Target.java:31:	Ensure you override both equals() and hashCode()
+src/main/java/todo/model/level/parser/Target.java:31:	Ensure you override both equals() and hashCode()
+src/main/java/todo/view/drawables/level/DrawableMemoryArea.java:25:	Perhaps 'tileSize' could be replaced by a local variable.
+src/main/java/todo/view/drawables/level/DrawableMemoryArea.java:25:	Perhaps 'tileSize' could be replaced by a local variable.
+src/main/java/todo/view/drawables/screens/ResolutionManagerImpl.java:24:	Singleton is not thread safe
+src/main/java/todo/view/drawables/screens/ResolutionManagerImpl.java:24:	Singleton is not thread safe
+src/main/java/todo/view/entities/BaseEntity.java:160:	The String literal "unchecked" appears 7 times in this file; the first occurrence is on line 160
+src/main/java/todo/view/entities/BaseEntity.java:160:	The String literal "unchecked" appears 7 times in this file; the first occurrence is on line 160
+src/main/java/todo/view/entities/level/FloorImpl.java:8:	Class cannot be instantiated and does not provide any static methods or fields
+src/main/java/todo/view/entities/level/FloorImpl.java:8:	Class cannot be instantiated and does not provide any static methods or fields
+src/main/java/todo/view/entities/level/InputBeltImpl.java:25:	Class cannot be instantiated and does not provide any static methods or fields
+src/main/java/todo/view/entities/level/InputBeltImpl.java:25:	Class cannot be instantiated and does not provide any static methods or fields
+src/main/java/todo/view/entities/level/OutputBeltImpl.java:20:	Class cannot be instantiated and does not provide any static methods or fields
+src/main/java/todo/view/entities/level/OutputBeltImpl.java:20:	Class cannot be instantiated and does not provide any static methods or fields
+src/main/java/todo/view/entities/level/PlayerImpl.java:15:	Class cannot be instantiated and does not provide any static methods or fields
+src/main/java/todo/view/entities/level/PlayerImpl.java:15:	Class cannot be instantiated and does not provide any static methods or fields
+src/main/java/todo/view/entities/level/ValueBoxImpl.java:14:	Class cannot be instantiated and does not provide any static methods or fields
+src/main/java/todo/view/entities/level/ValueBoxImpl.java:14:	Class cannot be instantiated and does not provide any static methods or fields
+src/main/java/todo/view/rooms/RoomEventListenerImpl.java:52:	Avoid unused method parameters such as 'event'.
+src/main/java/todo/view/rooms/RoomEventListenerImpl.java:52:	Avoid unused method parameters such as 'event'.
+src/main/java/todo/view/rooms/RoomEventListenerImpl.java:64:	Avoid unused method parameters such as 'event'.
+src/main/java/todo/view/rooms/RoomEventListenerImpl.java:64:	Avoid unused method parameters such as 'event'.
+src/main/java/todo/view/rooms/RoomImpl.java:28:	Class cannot be instantiated and does not provide any static methods or fields
+src/main/java/todo/view/rooms/RoomImpl.java:28:	Class cannot be instantiated and does not provide any static methods or fields
+src/main/java/todo/view/rooms/tasks/AbstractRoomTask.java:104:	Avoid unused method parameters such as 'action'.
+src/main/java/todo/view/rooms/tasks/AbstractRoomTask.java:104:	Avoid unused method parameters such as 'action'.
+src/main/java/todo/view/rooms/tasks/AbstractRoomTask.java:114:	Avoid unused method parameters such as 'action'.
+src/main/java/todo/view/rooms/tasks/AbstractRoomTask.java:114:	Avoid unused method parameters such as 'action'.
+src/main/java/todo/view/rooms/tasks/AbstractRoomTask.java:125:	Avoid unused method parameters such as 'action'.
+src/main/java/todo/view/rooms/tasks/AbstractRoomTask.java:125:	Avoid unused method parameters such as 'action'.
+src/main/java/todo/view/rooms/tasks/AbstractRoomTask.java:165:	Avoid unused method parameters such as 'action'.
+src/main/java/todo/view/rooms/tasks/AbstractRoomTask.java:165:	Avoid unused method parameters such as 'action'.
+src/main/java/todo/view/screens/RoomScreenImpl.java:227:	Avoid unused method parameters such as 'event'.
+src/main/java/todo/view/screens/RoomScreenImpl.java:227:	Avoid unused method parameters such as 'event'.
+src/main/java/todo/vm/instructions/Add.java:29:	Ensure you override both equals() and hashCode()
+src/main/java/todo/vm/instructions/Add.java:29:	Ensure you override both equals() and hashCode()
+src/main/java/todo/vm/instructions/BaseJump.java:45:	Ensure you override both equals() and hashCode()
+src/main/java/todo/vm/instructions/BaseJump.java:45:	Ensure you override both equals() and hashCode()
+src/main/java/todo/vm/instructions/CopyFrom.java:30:	Ensure you override both equals() and hashCode()
+src/main/java/todo/vm/instructions/CopyFrom.java:30:	Ensure you override both equals() and hashCode()
+src/main/java/todo/vm/instructions/CopyTo.java:29:	Ensure you override both equals() and hashCode()
+src/main/java/todo/vm/instructions/CopyTo.java:29:	Ensure you override both equals() and hashCode()
+src/main/java/todo/vm/instructions/Decr.java:31:	Ensure you override both equals() and hashCode()
+src/main/java/todo/vm/instructions/Decr.java:31:	Ensure you override both equals() and hashCode()
+src/main/java/todo/vm/instructions/Incr.java:31:	Ensure you override both equals() and hashCode()
+src/main/java/todo/vm/instructions/Incr.java:31:	Ensure you override both equals() and hashCode()
+src/main/java/todo/vm/instructions/Input.java:19:	Ensure you override both equals() and hashCode()
+src/main/java/todo/vm/instructions/Input.java:19:	Ensure you override both equals() and hashCode()
+src/main/java/todo/vm/instructions/Jump.java:17:	Ensure you override both equals() and hashCode()
+src/main/java/todo/vm/instructions/Jump.java:17:	Ensure you override both equals() and hashCode()
+src/main/java/todo/vm/instructions/JumpNegative.java:18:	Ensure you override both equals() and hashCode()
+src/main/java/todo/vm/instructions/JumpNegative.java:18:	Ensure you override both equals() and hashCode()
+src/main/java/todo/vm/instructions/JumpZero.java:18:	Ensure you override both equals() and hashCode()
+src/main/java/todo/vm/instructions/JumpZero.java:18:	Ensure you override both equals() and hashCode()
+src/main/java/todo/vm/instructions/Output.java:17:	Ensure you override both equals() and hashCode()
+src/main/java/todo/vm/instructions/Output.java:17:	Ensure you override both equals() and hashCode()
+src/main/java/todo/vm/instructions/Sub.java:29:	Ensure you override both equals() and hashCode()
+src/main/java/todo/vm/instructions/Sub.java:29:	Ensure you override both equals() and hashCode()
+src/main/java/todo/vm/parser/ParserImpl.java:191:	Avoid empty while statements
+src/main/java/todo/vm/parser/ParserImpl.java:191:	Avoid empty while statements
+src/main/java/todo/vm/parser/ParserImpl.java:212:	Ensure you override both equals() and hashCode()
+src/main/java/todo/vm/parser/ParserImpl.java:212:	Ensure you override both equals() and hashCode()
+src/main/java/todo/vm/parser/tokenizer/Keyword.java:16:	Ensure you override both equals() and hashCode()
+src/main/java/todo/vm/parser/tokenizer/Keyword.java:16:	Ensure you override both equals() and hashCode()
+src/main/java/todo/vm/parser/tokenizer/Number.java:14:	Ensure you override both equals() and hashCode()
+src/main/java/todo/vm/parser/tokenizer/Number.java:14:	Ensure you override both equals() and hashCode()
+src/main/java/todo/vm/parser/tokenizer/Symbol.java:14:	Ensure you override both equals() and hashCode()
+src/main/java/todo/vm/parser/tokenizer/Symbol.java:14:	Ensure you override both equals() and hashCode()
+src/main/java/todo/vm/parser/tokenizer/Tokenizer.java:15:	StringBuffers can grow quite a lot, and so may become a source of memory leak (if the owning class has a long life time).
+src/main/java/todo/vm/parser/tokenizer/Tokenizer.java:15:	StringBuffers can grow quite a lot, and so may become a source of memory leak (if the owning class has a long life time).
+src/main/java/todo/vm/parser/tokenizer/Tokenizer.java:47:	A high ratio of statements to labels in a switch statement.  Consider refactoring.
+src/main/java/todo/vm/parser/tokenizer/Tokenizer.java:47:	A high ratio of statements to labels in a switch statement.  Consider refactoring.
+src/main/java/todo/vm/parser/tokenizer/Tokenizer.java:50:	Avoid empty if statements
+src/main/java/todo/vm/parser/tokenizer/Tokenizer.java:50:	Avoid empty if statements
+src/test/java/todo/controller/events/EventManagerTest.java:13:	No need to import a type that lives in the same package
+src/test/java/todo/controller/events/EventManagerTest.java:13:	No need to import a type that lives in the same package
+src/test/java/todo/controller/events/EventManagerTest.java:14:	No need to import a type that lives in the same package
+src/test/java/todo/controller/events/EventManagerTest.java:14:	No need to import a type that lives in the same package
+src/test/java/todo/controller/events/EventManagerTest.java:15:	No need to import a type that lives in the same package
+src/test/java/todo/controller/events/EventManagerTest.java:15:	No need to import a type that lives in the same package
+src/test/java/todo/model/level/inputs/ModifierTest.java:35:	Use assertSame(x, y) instead of assertTrue(x==y), or assertNotSame(x,y) vs assertFalse(x==y)
+src/test/java/todo/model/level/inputs/ModifierTest.java:35:	Use assertSame(x, y) instead of assertTrue(x==y), or assertNotSame(x,y) vs assertFalse(x==y)
+src/test/java/todo/model/level/inputs/ModifierTest.java:48:	Use assertSame(x, y) instead of assertTrue(x==y), or assertNotSame(x,y) vs assertFalse(x==y)
+src/test/java/todo/model/level/inputs/ModifierTest.java:48:	Use assertSame(x, y) instead of assertTrue(x==y), or assertNotSame(x,y) vs assertFalse(x==y)
+src/test/java/todo/model/level/inputs/ModifierTest.java:60:	Use assertSame(x, y) instead of assertTrue(x==y), or assertNotSame(x,y) vs assertFalse(x==y)
+src/test/java/todo/model/level/inputs/ModifierTest.java:60:	Use assertSame(x, y) instead of assertTrue(x==y), or assertNotSame(x,y) vs assertFalse(x==y)
+src/test/java/todo/model/level/inputs/ModifierTest.java:69:	Use assertSame(x, y) instead of assertTrue(x==y), or assertNotSame(x,y) vs assertFalse(x==y)
+src/test/java/todo/model/level/inputs/ModifierTest.java:69:	Use assertSame(x, y) instead of assertTrue(x==y), or assertNotSame(x,y) vs assertFalse(x==y)
+src/test/java/todo/model/level/parser/BaseParserTest.java:14:	No need to import a type that lives in the same package
+src/test/java/todo/model/level/parser/BaseParserTest.java:14:	No need to import a type that lives in the same package
+src/test/java/todo/model/level/parser/BaseParserTest.java:15:	No need to import a type that lives in the same package
+src/test/java/todo/model/level/parser/BaseParserTest.java:15:	No need to import a type that lives in the same package
+src/test/java/todo/model/program/CommandTest.java:13:	No need to import a type that lives in the same package
+src/test/java/todo/model/program/CommandTest.java:13:	No need to import a type that lives in the same package
+src/test/java/todo/model/program/ProgramTest.java:20:	No need to import a type that lives in the same package
+src/test/java/todo/model/program/ProgramTest.java:20:	No need to import a type that lives in the same package
+src/test/java/todo/model/program/ProgramTest.java:21:	No need to import a type that lives in the same package
+src/test/java/todo/model/program/ProgramTest.java:21:	No need to import a type that lives in the same package
+src/test/java/todo/utils/PeekableIteratorTest.java:21:	The String literal "foo" appears 8 times in this file; the first occurrence is on line 21
+src/test/java/todo/utils/PeekableIteratorTest.java:21:	The String literal "foo" appears 8 times in this file; the first occurrence is on line 21
+src/test/java/todo/utils/PeekableIteratorTest.java:33:	The String literal "bar" appears 4 times in this file; the first occurrence is on line 33
+src/test/java/todo/utils/PeekableIteratorTest.java:33:	The String literal "bar" appears 4 times in this file; the first occurrence is on line 33
+src/test/java/todo/view/entities/tasks/BaseLoopableTaskManagerTest.java:18:	StringBuffers can grow quite a lot, and so may become a source of memory leak (if the owning class has a long life time).
+src/test/java/todo/view/entities/tasks/BaseLoopableTaskManagerTest.java:18:	StringBuffers can grow quite a lot, and so may become a source of memory leak (if the owning class has a long life time).
+src/test/java/todo/view/entities/tasks/InterpolateTaskTest.java:16:	No need to import a type that lives in the same package
+src/test/java/todo/view/entities/tasks/InterpolateTaskTest.java:16:	No need to import a type that lives in the same package
+src/test/java/todo/view/entities/tasks/InterpolateTaskTest.java:17:	No need to import a type that lives in the same package
+src/test/java/todo/view/entities/tasks/InterpolateTaskTest.java:17:	No need to import a type that lives in the same package
+src/test/java/todo/view/entities/tasks/ParallelLoopableTaskManagerTest.java:5:	No need to import a type that lives in the same package
+src/test/java/todo/view/entities/tasks/ParallelLoopableTaskManagerTest.java:5:	No need to import a type that lives in the same package
+src/test/java/todo/view/entities/tasks/ParallelLoopableTaskManagerTest.java:6:	No need to import a type that lives in the same package
+src/test/java/todo/view/entities/tasks/ParallelLoopableTaskManagerTest.java:6:	No need to import a type that lives in the same package
+src/test/java/todo/view/entities/tasks/QueuedLoopableTaskManagerTest.java:9:	No need to import a type that lives in the same package
+src/test/java/todo/view/entities/tasks/QueuedLoopableTaskManagerTest.java:9:	No need to import a type that lives in the same package
+src/test/java/todo/view/entities/tasks/QueuedLoopableTaskManagerTest.java:10:	No need to import a type that lives in the same package
+src/test/java/todo/view/entities/tasks/QueuedLoopableTaskManagerTest.java:10:	No need to import a type that lives in the same package
+src/test/java/todo/vm/TestValue.java:32:	Consider simply returning the value vs storing it in local variable 'e'
+src/test/java/todo/vm/TestValue.java:32:	Consider simply returning the value vs storing it in local variable 'e'
+src/test/java/todo/vm/VmTest.java:217:	Consider simply returning the value vs storing it in local variable 'vm'
+src/test/java/todo/vm/VmTest.java:217:	Consider simply returning the value vs storing it in local variable 'vm'
+src/test/java/todo/vm/parser/ParserTest.java:125:	Consider simply returning the value vs storing it in local variable 'e'
+src/test/java/todo/vm/parser/ParserTest.java:125:	Consider simply returning the value vs storing it in local variable 'e'
